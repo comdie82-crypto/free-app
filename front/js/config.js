@@ -1,8 +1,9 @@
 // 프론트엔드 설정 — 공개 값만 둔다 (비밀 키 금지).
 // 배포 때는 Render 빌드 명령이 환경 변수로 이 파일을 만든다 (TECH_SPEC 11장).
 export const CONFIG = Object.freeze({
-  SUPABASE_URL: '',              // WU-07에서 채움 (공개)
-  SUPABASE_PUBLISHABLE_KEY: '',  // WU-07에서 채움 (공개 키, anon)
+  // 로컬 값 (npx supabase --workdir DB status 의 API_URL·PUBLISHABLE_KEY). 배포 때 바뀐다.
+  SUPABASE_URL: 'http://127.0.0.1:54321',
+  SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH', // 공개 키 (anon)
   API_BASE_URL: 'http://localhost:3000',
 });
 

@@ -2,7 +2,7 @@
 // USE_MOCK이면 브라우저 안의 목업 백엔드로, 아니면 CONFIG.API_BASE_URL로 보낸다.
 // 실패하면 ApiError(status, message)를 던진다. status: 400 / 401 / 404 / 409 / 500, 네트워크 오류는 0.
 import { CONFIG, USE_MOCK } from './config.js';
-import { getSession } from './auth.js';
+import { getSession, clearLocalSession } from './auth.js';
 import { mockRequest } from './mock/mockApi.js';
 
 export class ApiError extends Error {
@@ -45,6 +45,7 @@ async function request(method, path, body) {
     }
   }
   if (status >= 200 && status < 300) return data;
+  if (status === 401) await clearLocalSession();
   const known = status in DEFAULT_MESSAGE ? status : 500;
   // 400은 서버 안내 문구를 보여 주고, 나머지는 정해 둔 문구를 쓴다.
   const message = known === 400 && data && typeof data.error === 'string' ? data.error : DEFAULT_MESSAGE[known];

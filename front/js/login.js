@@ -1,7 +1,7 @@
 // 로그인·가입 화면
 import { USE_MOCK } from './config.js';
 import {
-  getSession, signIn, signUp, normalizeEmail, validateEmail, validatePassword, safeNext, REAL_NOT_READY,
+  getSession, signIn, signUp, normalizeEmail, validateEmail, validatePassword, safeNext,
 } from './auth.js';
 import { $, showMessage } from './ui.js';
 
@@ -12,7 +12,6 @@ const next = safeNext(new URLSearchParams(location.search).get('next'));
 let busy = false;
 
 $('#mockBadge').hidden = !USE_MOCK;
-if (!USE_MOCK) showMessage(message, REAL_NOT_READY, 'info');
 
 // 이미 로그인했으면 목록(또는 가려던 곳)으로 (X-10)
 if (await getSession()) location.replace(next);

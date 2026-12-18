@@ -73,7 +73,7 @@
 | WU-04 | 완료 | [handoff/WU-04.md](handoff/WU-04.md) | `git log --grep "WU-04"` | 목업은 `?mock=1`, 그림 확대 보기 추가 |
 | WU-05 | 완료 | [handoff/WU-05.md](handoff/WU-05.md) | `git log --grep "WU-05"` | RLS 테스트 31개 통과. 설정 파일은 `config.jsonc`(CLI 3.7) |
 | WU-06 | 완료 | [handoff/WU-06.md](handoff/WU-06.md) | `git log --grep "WU-06"` | 스모크 88개 통과. 포트 3000, API phase는 `accusing`(DB는 `final`) |
-| WU-07 | 대기 | | | |
+| WU-07 | 완료 | [handoff/WU-07.md](handoff/WU-07.md) | `git log --grep "WU-07"` | supabase-js 2.120.1(CDN+SRI), 로컬 S1~S7 확인 |
 | WU-08 | 대기 | | | |
 | WU-09 | 대기 | | | 쓰기 가능한 Render 키 필요, 배포 전 push 필요 |
 | WU-10 | 대기 | | | |
