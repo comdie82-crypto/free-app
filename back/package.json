@@ -2,12 +2,20 @@
   "name": "picture-mystery-back",
   "version": "0.1.0",
   "private": true,
-  "description": "그림 추리 게임 백엔드 (Express) — 게임 엔진은 src/engine/",
+  "description": "그림 추리 게임 백엔드 (Express) — API는 src/server.js, 게임 엔진은 src/engine/",
   "type": "module",
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test"
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js",
+    "test:api": "node test/api.smoke.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.1",
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "helmet": "^9.0.0"
   }
 }

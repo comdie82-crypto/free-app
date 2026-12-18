@@ -1,0 +1,171 @@
+// 시나리오 목록과 게임 API (TECH_SPEC 7장).
+// 규칙 판단(턴·힌트·판정)은 모두 여기와 engine/에서 한다. 요청 본문의 turn·hints·phase·verdict 같은 값은 읽지 않는다.
+
+import { Router } from 'express';
+
+import { judgeQuestion } from '../engine/judgeQuestion.js';
+import { hintsToReveal } from '../engine/hints.js';
+import { judgeFinal, FINAL_ITEMS } from '../engine/judgeFinal.js';
+import { publicState, openHints } from './publicState.js';
+import { badRequest, notFound, conflict } from './errors.js';
+
+const MAX_LEN = 200;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const VERDICT_RANK = { perfect: 3, partial: 2, unsolved: 1 };
+const FINAL_LABEL = { culprit: '범인', method: '범행 방식', contradiction: '결정적 모순' };
+
+/** 글자 수 (DB char_length와 같게 코드 포인트로 센다) */
+const charCount = (s) => Array.from(s).length;
+
+/** 본문을 객체로만 받는다 (없거나 배열이면 빈 객체) */
+const bodyOf = (req) =>
+  req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
+
+/**
+ * @param {{ scenarios: Map<string, object>, db: ReturnType<import('../db.js').createDb> }} deps
+ */
+export function gamesRouter({ scenarios, db }) {
+  const router = Router();
+
+  /** 내 판을 불러온다. 형식이 틀린 id, 없는 판, 남의 판은 모두 같은 404 */
+  async function loadGame(userId, rawId) {
+    if (typeof rawId !== 'string' || !UUID.test(rawId)) throw notFound();
+    const game = await db.getGame(userId, rawId.toLowerCase());
+    if (!game) throw notFound();
+    const scenario = scenarios.get(game.scenario_id);
+    if (!scenario) throw new Error(`시나리오가 없습니다: ${game.scenario_id}`);
+    return { game, scenario };
+  }
+
+  async function stateOf(userId, scenario, game) {
+    const questions = await db.listQuestions(userId, game.id);
+    return publicState(scenario, game, questions);
+  }
+
+  // GET /api/scenarios — 시나리오 목록 + 내 진행 중 판·최고 판정
+  router.get('/scenarios', async (req, res) => {
+    const games = await db.listGames(req.user.id);
+    const list = [...scenarios.values()].map((s) => {
+      const mine = games.filter((g) => g.scenario_id === s.id);
+      const active = mine.find((g) => g.phase !== 'done');
+      const best = mine
+        .filter((g) => g.phase === 'done' && VERDICT_RANK[g.verdict])
+        .map((g) => g.verdict)
+        .sort((a, b) => VERDICT_RANK[b] - VERDICT_RANK[a])[0];
+      return { id: s.id, title: s.title, inProgressGameId: active ? active.id : null, bestVerdict: best ?? null };
+    });
+    res.json(list);
+  });
+
+  // POST /api/games { scenarioId } — 진행 중 판이 있으면 그 판, 없으면 새 판
+  router.post('/games', async (req, res) => {
+    const { scenarioId } = bodyOf(req);
+    if (typeof scenarioId !== 'string' || !scenarios.has(scenarioId)) {
+      throw badRequest('알 수 없는 시나리오입니다.');
+    }
+    const scenario = scenarios.get(scenarioId);
+    const userId = req.user.id;
+
+    let game = await db.getActiveGame(userId, scenarioId);
+    let created = false;
+    if (!game) {
+      try {
+        game = await db.createGame(userId, scenarioId);
+        created = true;
+      } catch (err) {
+        // 같은 순간 다른 요청이 먼저 만들었다 (부분 유니크 인덱스) → 그 판을 돌려준다
+        if (err.code !== '23505') throw err;
+        game = await db.getActiveGame(userId, scenarioId);
+        if (!game) throw err;
+      }
+    }
+    res.status(created ? 201 : 200).json(await stateOf(userId, scenario, game));
+  });
+
+  // GET /api/games/:id — 판 상태 (끝난 판이면 결과 포함)
+  router.get('/games/:id', async (req, res) => {
+    const { game, scenario } = await loadGame(req.user.id, req.params.id);
+    res.json(await stateOf(req.user.id, scenario, game));
+  });
+
+  // POST /api/games/:id/questions { question } — 질문 1개
+  router.post('/games/:id/questions', async (req, res) => {
+    const userId = req.user.id;
+    const { question } = bodyOf(req);
+    if (typeof question !== 'string') throw badRequest('질문은 글자로 입력하세요.');
+    const text = question.trim();
+    if (text === '') throw badRequest('질문을 입력하세요.');
+    if (charCount(text) > MAX_LEN) throw badRequest(`질문은 ${MAX_LEN}자까지 입력할 수 있습니다.`);
+
+    const { game, scenario } = await loadGame(userId, req.params.id);
+    if (game.phase !== 'asking' || game.turn >= scenario.maxTurns) {
+      throw conflict('지금은 질문할 수 없는 단계입니다.');
+    }
+
+    const fromTurn = game.turn;
+    const toTurn = fromTurn + 1;
+    const { answer, matched } = judgeQuestion(scenario, text);
+    const before = new Set(game.revealed_hints ?? []);
+    const revealedHints = hintsToReveal(scenario, toTurn);
+
+    // 현재 턴을 조건으로 올린다. 동시에 온 같은 턴 질문은 하나만 통과한다 (TECH_SPEC 6.3)
+    const updated = await db.advanceTurn(userId, game.id, {
+      fromTurn,
+      toTurn,
+      revealedHints,
+      phase: toTurn >= scenario.maxTurns ? 'final' : 'asking', // 10번째 질문 뒤 최종 추리로 (R6)
+    });
+    if (!updated) throw conflict('지금은 질문할 수 없는 단계입니다.');
+
+    try {
+      await db.insertQuestion(userId, game.id, { turn: toTurn, question: text, answer, matched: matched.length > 0 });
+    } catch (err) {
+      await db.revertTurn(userId, game.id, { fromTurn: toTurn, toTurn: fromTurn, revealedHints: [...before] }).catch(() => {});
+      if (err.code === '23505') throw conflict('지금은 질문할 수 없는 단계입니다.');
+      throw err;
+    }
+
+    if (answer === 'irrelevant') {
+      // 키워드 보강용 기록 (WU-02 메모 P1). 질문 글만 남기고 사용자 정보는 남기지 않는다
+      console.info(`[irrelevant] ${scenario.id}: ${JSON.stringify(text)}`);
+    }
+
+    const newHint = openHints(scenario, revealedHints.filter((no) => !before.has(no)))[0] ?? null;
+    res.json({ answer, newHint, state: await stateOf(userId, scenario, updated) });
+  });
+
+  // POST /api/games/:id/finalize — 질문을 끝내고 최종 추리 단계로
+  router.post('/games/:id/finalize', async (req, res) => {
+    const userId = req.user.id;
+    const { game, scenario } = await loadGame(userId, req.params.id);
+    if (game.phase !== 'asking') throw conflict('이미 최종 추리 단계입니다.');
+    const updated = await db.finalizeGame(userId, game.id);
+    if (!updated) throw conflict('이미 최종 추리 단계입니다.');
+    res.json(await stateOf(userId, scenario, updated));
+  });
+
+  // POST /api/games/:id/accusation { culprit, method, contradiction } — 최종 추리 (한 번만)
+  router.post('/games/:id/accusation', async (req, res) => {
+    const userId = req.user.id;
+    const body = bodyOf(req);
+    const finalInput = {};
+    for (const key of FINAL_ITEMS) {
+      const value = body[key] ?? '';
+      if (typeof value !== 'string') throw badRequest(`${FINAL_LABEL[key]}은(는) 글자로 입력하세요.`);
+      const text = value.trim();
+      if (charCount(text) > MAX_LEN) throw badRequest(`${FINAL_LABEL[key]}은(는) ${MAX_LEN}자까지 입력할 수 있습니다.`);
+      finalInput[key] = text;
+    }
+
+    const { game, scenario } = await loadGame(userId, req.params.id);
+    if (game.phase !== 'final') throw conflict('지금은 최종 추리를 제출할 수 없는 단계입니다.');
+
+    const { items, verdict } = judgeFinal(scenario, finalInput);
+    const itemResults = Object.fromEntries(FINAL_ITEMS.map((k) => [k, items[k].met]));
+    const updated = await db.finishGame(userId, game.id, { finalInput, itemResults, verdict });
+    if (!updated) throw conflict('지금은 최종 추리를 제출할 수 없는 단계입니다.');
+    res.json(await stateOf(userId, scenario, updated));
+  });
+
+  return router;
+}
