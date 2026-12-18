@@ -1,6 +1,6 @@
 # 2. 기술명세서 (TECH SPEC)
 
-> 문서 상태: v0.3 (2026-12-18) — Supabase 설정 파일을 `config.jsonc`로 표기 (CLI 3.7 기본)
+> 문서 상태: v0.4 (2026-12-18) — 게임 화면 개편: 질문 20번, 강한 힌트 API·`strong_hints` 컬럼, 캐릭터·근접 사진 필드 (D5)
 > 이전 문서: [1_PRD.md](1_PRD.md) · 다음 문서: [3_WORK_UNITS.md](3_WORK_UNITS.md)
 
 ## 1. 전체 구성
@@ -127,7 +127,8 @@ Supabase CLI 3.7부터 `supabase init`은 `config.toml` 대신 `config.jsonc`(JS
 | `user_id` | `uuid` NOT NULL, FK → `auth.users(id)` ON DELETE CASCADE | 판의 주인 |
 | `scenario_id` | `text` NOT NULL | 시나리오 JSON 파일 이름 |
 | `phase` | `text` NOT NULL, `asking` / `final` / `done` | 진행 단계 |
-| `turn` | `int` NOT NULL 기본 0, 0~10 | 처리한 질문 수 |
+| `turn` | `int` NOT NULL 기본 0, 0~50 | 쓴 질문 기회 수 (질문 1, 강한 힌트 2). 상한은 시나리오 `maxTurns`로 백엔드가 지킨다 |
+| `strong_hints` | `int[]` NOT NULL 기본 `{}` | 열린 강한 힌트 번호 (2026-12-18 추가, 새 마이그레이션) |
 | `revealed_hints` | `int[]` NOT NULL 기본 `{}` | 열린 힌트 번호 |
 | `final_input` | `jsonb` | 범인·범행 방식·결정적 모순 입력 |
 | `item_results` | `jsonb` | 항목별 충족 여부 |
@@ -142,7 +143,7 @@ Supabase CLI 3.7부터 `supabase init`은 `config.toml` 대신 `config.jsonc`(JS
 | `id` | `bigint` PK identity | |
 | `game_id` | `uuid` NOT NULL, FK → `games(id)` ON DELETE CASCADE | |
 | `user_id` | `uuid` NOT NULL | RLS 검사를 단순하게 하려고 함께 저장 |
-| `turn` | `int` NOT NULL, 1~10 | `(game_id, turn)` 유니크 |
+| `turn` | `int` NOT NULL, 1~50 | `(game_id, turn)` 유니크. 강한 힌트로 넘긴 턴은 기록이 없어 번호가 건너뛸 수 있다 |
 | `question` | `text` NOT NULL, 200자 이하 | |
 | `answer` | `text` NOT NULL, `yes` / `no` / `partial` / `irrelevant` | |
 | `matched` | `boolean` NOT NULL | 키워드에 걸렸는지 (D-03 보강용) |
@@ -173,16 +174,21 @@ Supabase CLI 3.7부터 `supabase init`은 `config.toml` 대신 `config.jsonc`(JS
 | POST | `/api/games` | `{ scenarioId }` 진행 중 판이 있으면 그 판, 없으면 새 판 | 공개 상태 |
 | GET | `/api/games/:id` | 판 상태 | 공개 상태 (끝난 판이면 결과 포함) |
 | POST | `/api/games/:id/questions` | `{ question }` 질문 1개 처리 | `{ answer, newHint, state }` |
+| POST | `/api/games/:id/strong-hints` | 본문 없음. 강한 힌트 1개를 열고 `turn`을 2 올린다 (R13) | `{ strongHint, newHints, state }` |
 | POST | `/api/games/:id/finalize` | 질문을 끝내고 최종 추리 단계로 | 공개 상태 |
 | POST | `/api/games/:id/accusation` | `{ culprit, method, contradiction }` 최종 추리 | 결과 |
 
 **공개 상태** (게임 중 브라우저로 보내는 것)
 ```json
 {
-  "id": "…", "phase": "asking", "turn": 3, "maxTurns": 10, "remaining": 7,
-  "scenario": { "title": "…", "intro": "…", "image": "assets/scenarios/cafe-after-hours.png", "sceneText": "…" },
+  "id": "…", "phase": "asking", "turn": 3, "maxTurns": 20, "remaining": 17,
+  "scenario": { "title": "…", "intro": "…", "image": "assets/scenarios/cafe-after-hours.png", "sceneText": "…",
+                "character": { "name": "윤서하 경위", "image": "assets/characters/yoon-seoha.png" },
+                "closeups": [{ "id": "receipt", "label": "영수증", "rect": { "x": 61.5, "y": 46, "w": 4, "h": 13 }, "image": "assets/scenarios/closeups/receipt.svg" }] },
   "history": [{ "turn": 1, "question": "…", "answer": "no" }],
-  "hints": [{ "no": 1, "text": "…" }]
+  "hints": [{ "no": 1, "text": "…" }],
+  "strongHints": [{ "no": 1, "text": "…" }],
+  "strongHintsLeft": 1, "strongHintCost": 2
 }
 ```
 - **결과** (`phase = done`일 때만): `verdict`, `itemResults`, `truth`, `clueExplanations`, `decoyExplanations`.
@@ -194,7 +200,7 @@ Supabase CLI 3.7부터 `supabase init`은 `config.toml` 대신 `config.jsonc`(JS
 | 400 | 입력 검증 실패 (빈 값, 200자 초과, 모르는 시나리오) |
 | 401 | 토큰 없음·만료·위조 |
 | 404 | 판이 없거나 **내 판이 아님** (남의 판이 있는지도 알려 주지 않음) |
-| 409 | 단계가 맞지 않음 (10턴 소진 뒤 질문, 최종 추리 두 번 등) |
+| 409 | 단계가 맞지 않음 (20턴 소진 뒤 질문, 강한 힌트를 다 썼거나 남은 질문이 2번 미만, 최종 추리 두 번 등) |
 | 500 | 서버 오류 (내부 정보·스택은 응답에 넣지 않음) |
 
 ## 8. 게임 엔진 (`back/src/engine/`)
@@ -205,7 +211,8 @@ DB와 상관없는 **순수 함수**로 만들어 단위 테스트한다.
 |------|-------------|------|
 | `normalize(text)` | 문자열 → 문자열 | 공백·문장부호 제거, 영문 소문자 |
 | `judgeQuestion(scenario, question)` | → `{ answer, matched }` | ① 조합 규칙 → ② `no` → `partial` → `yes` 순서 키워드 → ③ 없으면 `irrelevant` |
-| `hintsToReveal(scenario, turn)` | → 힌트 번호 목록 | 시나리오의 `hints[].afterTurn`이 `turn` 이하인 것 |
+| `hintsToReveal(scenario, turn)` | → 힌트 번호 목록 | 시나리오의 `hints[].afterTurn`이 `turn` 이하인 것 (강한 힌트로 턴을 넘겨도 같은 규칙) |
+| `canUseStrongHint(scenario, game)` | → `boolean` | `phase = asking`, 남은 강한 힌트 ≥ 1, `maxTurns - turn` ≥ `strongHintCost` |
 | `judgeFinal(scenario, input)` | → `{ items, verdict }` | 항목별 `any`/`allGroups` 조건, 충족 3 = `perfect`, 2 = `partial`, 1 이하 = `unsolved` |
 
 ## 9. 시나리오 JSON 형식 (`back/scenarios/*.json`)
@@ -217,7 +224,7 @@ DB와 상관없는 **순수 함수**로 만들어 단위 테스트한다.
   "intro": "…",
   "image": "assets/scenarios/cafe-after-hours.png",
   "sceneText": "그림을 글로 묘사한 장면 설명",
-  "maxTurns": 10,
+  "maxTurns": 20,
   "options": { "hintPenalty": { "enabled": false, "points": 0 }, "timeLimit": { "enabled": false, "seconds": 0 } },
   "answerRules": {
     "combos": [{ "all": [["사고", "미끄러"], ["꾸미", "위장", "조작"]], "answer": "yes" }],
@@ -225,7 +232,11 @@ DB와 상관없는 **순수 함수**로 만들어 단위 테스트한다.
     "partial": ["물", "머리"],
     "yes": ["살인", "타살", "동업자", "탬퍼"]
   },
-  "hints": [{ "no": 1, "afterTurn": 3, "text": "…" }],
+  "hints": [{ "no": 1, "afterTurn": 5, "text": "…" }],
+  "strongHints": [{ "no": 1, "text": "…" }],
+  "strongHintCost": 2,
+  "character": { "name": "윤서하 경위", "image": "assets/characters/yoon-seoha.png" },
+  "closeups": [{ "id": "receipt", "label": "영수증", "rect": { "x": 61.5, "y": 46, "w": 4, "h": 13 }, "image": "assets/scenarios/closeups/receipt.svg" }],
   "final": {
     "culprit": { "type": "any", "keywords": ["서지안", "동업자"] },
     "method": { "type": "allGroups", "groups": [["탬퍼", "둔기"], ["위장", "사고처럼"]] },
@@ -238,6 +249,8 @@ DB와 상관없는 **순수 함수**로 만들어 단위 테스트한다.
 ```
 - 서버가 켜질 때 모든 시나리오 파일의 형식을 검사한다. 틀리면 서버를 시작하지 않는다.
 - `back/scenarios/`는 정적 파일로 제공하지 않는다.
+- `strongHints`의 문장은 열린 것만 응답에 넣는다. `character`, `closeups`는 그림에 보이는 것만 담으므로 처음부터 공개 상태에 넣는다. `closeups.rect`는 사진 크기에 대한 백분율(%)이다.
+- 캐릭터 대사(4종 답마다 2~3문장)는 화면 코드(`front/`)에 둔다. 답의 뜻은 백엔드가 준 코드(`yes`/`no`/`partial`/`irrelevant`)로만 정한다.
 
 ## 10. 보안 구현
 
@@ -291,3 +304,4 @@ DB와 상관없는 **순수 함수**로 만들어 단위 테스트한다.
 | D2 | Render 배포 형태 | 서비스 2개: `front/` Static Site + `back/` Web Service | CORS에 프론트 주소 등록, 프론트 `API_BASE_URL`에 백엔드 주소 |
 | D3 | 배포용 Supabase 프로젝트 | 서울 리전(`ap-northeast-2`)에 새 프로젝트 생성 | MCP `create_project` 전에 비용(무료) 확인. 기존 프랑크푸르트 프로젝트는 건드리지 않음 |
 | D4 | Render API 키 | 쓰기 가능한 키를 사용자가 새로 발급해 `RENDER_API_KEY` 교체 | 기존 읽기 전용 키는 교체 후 폐기. 배포는 MCP로 진행 |
+| D5 | 게임 화면 개편 (2026-12-18) | 질문 20번, 강한 힌트 API, `strong_hints` 컬럼·턴 상한 변경은 **새 마이그레이션 파일**로. 소리는 Web Audio로 생성 | 로컬 `db reset`으로 확인 후 클라우드는 MCP `apply_migration`. 프론트 CSP에 Web Audio·새 이미지 경로가 막히지 않는지 확인 |

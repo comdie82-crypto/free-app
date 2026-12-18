@@ -1,11 +1,11 @@
 # 문서 목록과 작업 인덱스
 
-> 문서 상태: v0.3 (2026-12-18) — Supabase 설정 파일 이름 `config.jsonc` 반영
+> 문서 상태: v0.4 (2026-12-18) — 게임 화면 개편 WU-11·WU-12 추가
 > 모든 세션은 이 파일부터 읽는다. 여기서 **지금 할 작업에 필요한 문서와 절만** 골라 읽는다.
 
 ## 1. 프로젝트 한 줄 요약
 
-가입한 사용자가 그림 한 장을 보고 10번 질문해 `예/아니요/일부 맞음/무관함` 답과 자동 힌트로 단서를 모은 뒤 범인·범행 방식·결정적 모순을 맞히는 **웹 '그림 추리 게임'** MVP.
+가입한 사용자가 현장 사진 한 장을 보고 형사에게 최대 20번 질문해 `예/아니요/일부 맞음/무관함` 답과 자동 힌트로 단서를 모은 뒤 범인·범행 방식·결정적 모순을 맞히는 **웹 '그림 추리 게임'** MVP.
 프론트엔드 `front/`(HTML·JS), 백엔드 `back/`(Express), DB `DB/`(Supabase). 로컬에서 만든 뒤 Render + Supabase로 배포한다.
 
 ## 2. 세션 시작 순서 (모든 세션 공통)
@@ -40,7 +40,9 @@
 | WU-07 | 프론트 ↔ 백엔드·로그인 연결 | WORK_UNITS WU-07 · TECH_SPEC 5, 11 · PRD 2.3 · CHECKLIST 2.1~2.2 | WU-04, WU-06 |
 | WU-08 | Supabase 클라우드 이식 | WORK_UNITS WU-08 · TECH_SPEC 12, 13 · CHECKLIST 3.2, 3.6 | WU-07 |
 | WU-09 | Render 배포 | WORK_UNITS WU-09 · TECH_SPEC 4, 11, 12 · CHECKLIST 3.3, 3.5, 4 | WU-08 |
-| WU-10 | 최종 점검 | CHECKLIST 전체 · PRD 2.3 | WU-09 |
+| WU-11 | 게임 규칙 개편 (백엔드·DB·시나리오) | WORK_UNITS WU-11 · PRD 4.2, 4.6~4.7, 4.9, 7 · TECH_SPEC 6~9, 13 | WU-09 |
+| WU-12 | 게임 화면 개편 (프론트엔드) | WORK_UNITS WU-12 · PRD 4.7, 4.9 · TECH_SPEC 7, 9 · CHECKLIST 1, 3.4~3.5 | WU-11 |
+| WU-10 | 최종 점검 (WU-12 뒤에 진행) | CHECKLIST 전체 · PRD 2.3 | WU-12 (WU-09도 참고) |
 
 - 표에 없는 절은 **필요할 때만** 찾아 읽는다. 문서 전체를 처음부터 끝까지 읽지 않는다.
 
@@ -76,7 +78,9 @@
 | WU-07 | 완료 | [handoff/WU-07.md](handoff/WU-07.md) | `git log --grep "WU-07"` | supabase-js 2.120.1(CDN+SRI), 로컬 S1~S7 확인 |
 | WU-08 | 완료 | [handoff/WU-08.md](handoff/WU-08.md) | `git log --grep "WU-08"` | ref `kulfcjzsbniqtwsbhafv`(서울), advisor security 0, 클라우드 스모크 88개 통과 |
 | WU-09 | 완료 | [handoff/WU-09.md](handoff/WU-09.md) | `git log --grep "WU-09"` | 프론트 `https://free-app-web.onrender.com`, 백엔드 `https://free-app-api.onrender.com`(Free). S1~S7은 API 점검, 로그인 화면 플레이는 WU-10 |
-| WU-10 | 대기 | | | |
+| WU-11 | 대기 | | | 2026-12-18 추가. WU-10보다 먼저 |
+| WU-12 | 대기 | | | 캐릭터 이미지는 사용자가 Gemini로 생성 |
+| WU-10 | 대기 | | | WU-12 뒤에 진행. 사용자가 개편 전 화면으로 한 판 해 봄 |
 
 ### 사용자가 해야 할 일
 | 할 일 | 필요한 WU | 상태 |
@@ -99,3 +103,4 @@
 | 2026-12-18 | CLAUDE.md | 루트에 작성. 모든 세션이 docs/README.md부터 읽고 작업하도록 규칙화 |
 | 2026-12-18 | PRD·TECH_SPEC | 시나리오 그림을 SVG에서 Gemini 실사형 이미지(`cafe-after-hours.png`)로 변경. 장면 설명에 영수증·메모 글자와 작은 단서 보완 |
 | 2026-12-18 | TECH_SPEC·WORK_UNITS·CHECKLIST | Supabase 설정 파일 `config.toml` → `config.jsonc` (CLI 3.7 `init` 기본 형식, 항목은 같음). 사용자 확인 후 반영 |
+| 2026-12-18 | PRD·TECH_SPEC·WORK_UNITS·CHECKLIST | 사용자 요청으로 게임 화면 개편 결정: 질문 20번(힌트 5·10·14·17턴), 강한 힌트(질문 2번 차감, 2개), 여성 형사 캐릭터 윤서하 경위, 전체 화면 사진·부드러운 줌·근접 사진(미끼 포함), Web Audio 배경음·효과음. WU-11·WU-12를 WU-10 앞에 추가 |
