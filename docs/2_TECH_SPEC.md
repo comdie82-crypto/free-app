@@ -1,6 +1,6 @@
 # 2. 기술명세서 (TECH SPEC)
 
-> 문서 상태: v0.2 (2026-12-18) — 결정 사항 D1~D4 반영 (13장)
+> 문서 상태: v0.3 (2026-12-18) — Supabase 설정 파일을 `config.jsonc`로 표기 (CLI 3.7 기본)
 > 이전 문서: [1_PRD.md](1_PRD.md) · 다음 문서: [3_WORK_UNITS.md](3_WORK_UNITS.md)
 
 ## 1. 전체 구성
@@ -73,7 +73,7 @@
 │  └─ test/                    엔진 단위 테스트
 └─ DB/                         DB (Supabase CLI 작업 폴더)
    └─ supabase/
-      ├─ config.toml           로컬 설정 + Auth 설정(비밀번호 정책 등)
+      ├─ config.jsonc          로컬 설정 + Auth 설정(비밀번호 정책 등)
       └─ migrations/           테이블·RLS SQL
 ```
 
@@ -91,7 +91,7 @@
 **이식을 쉽게 하는 원칙**
 - 코드에 주소나 키를 적지 않는다. 모두 환경 변수나 `front/js/config.js`에서 읽는다.
 - DB 변경은 `DB/supabase/migrations/`의 SQL 파일로만 한다. 로컬에서 쓴 SQL을 클라우드에 그대로 적용한다.
-- Auth 설정(비밀번호 정책, 이메일 확인 끔, 돌아올 주소)은 `DB/supabase/config.toml`에 적어 로컬과 클라우드를 같게 맞춘다.
+- Auth 설정(비밀번호 정책, 이메일 확인 끔, 돌아올 주소)은 `DB/supabase/config.jsonc`에 적어 로컬과 클라우드를 같게 맞춘다.
 
 ## 5. 로그인 (Supabase Auth)
 
@@ -102,7 +102,10 @@
 4. `api.js`가 모든 백엔드 요청에 `Authorization: Bearer <액세스 토큰>`을 붙인다.
 5. 백엔드 `auth.js`가 `supabase.auth.getUser(token)`으로 토큰을 검증하고 `req.user.id`를 정한다. 실패하면 401.
 
-### 5.2 Auth 설정 (`config.toml` → 로컬·클라우드 동일)
+### 5.2 Auth 설정 (`config.jsonc` → 로컬·클라우드 동일)
+
+Supabase CLI 3.7부터 `supabase init`은 `config.toml` 대신 `config.jsonc`(JSON + 주석)를 만든다. 항목 이름과 의미는 같다.
+
 | 설정 | 값 | 근거 |
 |------|-----|------|
 | `auth.minimum_password_length` | `8` | SEC-02 |
@@ -241,7 +244,7 @@ DB와 상관없는 **순수 함수**로 만들어 단위 테스트한다.
 | PRD ID | 구현 |
 |--------|------|
 | SEC-01 | Supabase Auth만 사용. 백엔드는 비밀번호를 받지 않는다 |
-| SEC-02 | `config.toml` Auth 설정 (5.2) + 가입 화면에 규칙 안내 |
+| SEC-02 | `config.jsonc` Auth 설정 (5.2) + 가입 화면에 규칙 안내 |
 | SEC-03 | `auth.js` 미들웨어가 `/api/*` 전체에 적용 |
 | SEC-04 | 비밀 키는 `back/.env`·Render 환경 변수에만. `front/js/config.js`에는 공개 키만. 커밋 전 `sb_secret_`, `service_role`, `rnd_` 문자열 검색 |
 | SEC-05 | 6.2 RLS. 배포 뒤 계정 2개로 확인 |

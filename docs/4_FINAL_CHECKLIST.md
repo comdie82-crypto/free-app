@@ -1,6 +1,6 @@
 # 4. 최종 프로젝트 체크리스트
 
-> 문서 상태: v0.3 (2026-12-18) — 비정상 사용 대응 추가, 보안 항목 강화, 결정 K1~K5 반영
+> 문서 상태: v0.4 (2026-12-18) — Supabase 설정 파일을 `config.jsonc`로 표기
 > 이전 문서: [3_WORK_UNITS.md](3_WORK_UNITS.md) · 문서 목록: [README.md](README.md)
 
 ## 0. 이 문서의 역할과 사용 방법
@@ -181,7 +181,7 @@
 |----|------|-----------|------|------|
 | D-01 | Supabase 프로젝트 | 서울 리전 새 프로젝트. 기존 프랑크푸르트 프로젝트는 그대로 | ☐ | |
 | D-02 | 마이그레이션 일치 | 클라우드 마이그레이션 목록 = `DB/supabase/migrations/` 파일 목록 | ☐ | |
-| D-03 | Auth 설정 일치 | 클라우드 Auth 설정 = `DB/supabase/config.toml` (비밀번호 정책, 이메일 확인 끔, 주소) | ☐ | |
+| D-03 | Auth 설정 일치 | 클라우드 Auth 설정 = `DB/supabase/config.jsonc` (비밀번호 정책, 이메일 확인 끔, 주소) | ☐ | |
 | D-04 | Render 서비스 | Static Site(front), Web Service(back) 최근 배포 성공 | ☐ | |
 | D-05 | 환경 변수 이름 | 백엔드: `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `ALLOWED_ORIGINS` / 프론트: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `API_BASE_URL` | ☐ | |
 | D-06 | 헬스 체크 | `GET /api/health` → `{ ok: true }` | ☐ | |

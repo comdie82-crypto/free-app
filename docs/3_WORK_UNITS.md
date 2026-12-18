@@ -1,6 +1,6 @@
 # 3. 단위 작업 명세서 (WORK UNITS)
 
-> 문서 상태: v0.2 (2026-12-18) — 결정 사항 C1~C4 반영
+> 문서 상태: v0.3 (2026-12-18) — Supabase 설정 파일을 `config.jsonc`로 표기
 > 이전 문서: [2_TECH_SPEC.md](2_TECH_SPEC.md) · 다음 문서: [4_FINAL_CHECKLIST.md](4_FINAL_CHECKLIST.md)
 
 ## 1. 이 문서의 목적
@@ -139,7 +139,7 @@ WU-03 그림 ─▶ WU-04 화면(목업) ┘        ▲
 | 목표 | Docker 위에 Supabase 로컬 스택을 띄우고 테이블·RLS·Auth 설정을 마이그레이션으로 만든다 |
 | 선행 조건 | 사용자가 WSL2·Docker Desktop 설치 완료 (`docker run --rm hello-world` 성공) |
 | 읽을 문서 | TECH_SPEC 4장, 5.2, 6장 |
-| 작업 범위 | `DB/supabase/config.toml`, `DB/supabase/migrations/*.sql`, `DB/supabase/tests/` (RLS 확인 SQL) |
+| 작업 범위 | `DB/supabase/config.jsonc`, `DB/supabase/migrations/*.sql`, `DB/supabase/tests/` (RLS 확인 SQL) |
 | 하지 않는 것 | 백엔드 코드, 클라우드 프로젝트 |
 | 완료 기준 | ① `npx supabase --workdir DB start` 성공 ② `db reset`으로 마이그레이션이 처음부터 적용된다 ③ 두 테이블 모두 RLS 켜짐 ④ 사용자 A로는 A의 행만 SELECT, INSERT/UPDATE/DELETE는 거부 ⑤ `anon`은 아무것도 못 읽음 ⑥ 비밀번호 정책·이메일 확인 끔이 config에 반영 |
 | 테스트 | RLS 확인 SQL (역할·JWT 클레임을 바꿔 가며 조회) 실행 결과 기록 |
@@ -175,7 +175,7 @@ WU-03 그림 ─▶ WU-04 화면(목업) ┘        ▲
 |------|------|
 | 목표 | 서울 리전 새 프로젝트에 같은 마이그레이션과 Auth 설정을 적용한다 |
 | 읽을 문서 | TECH_SPEC 12장, 13장 · `docs/handoff/WU-07.md` |
-| 작업 범위 | Supabase 클라우드 (MCP 우선), `DB/supabase/config.toml`의 원격용 값 |
+| 작업 범위 | Supabase 클라우드 (MCP 우선), `DB/supabase/config.jsonc`의 원격용 값 |
 | 하지 않는 것 | Render 배포 |
 | 완료 기준 | ① 프로젝트 생성(비용 확인 후) ② MCP `apply_migration`으로 마이그레이션 적용 ③ `list_tables`로 RLS 켜짐 확인 ④ CLI `config push`로 Auth 설정 반영 ⑤ MCP `get_advisors` 보안 경고 0개 (남으면 이유 기록) ⑥ 로컬 백엔드를 클라우드 DB에 붙여 스모크 테스트 통과 |
 | 테스트 | `api.smoke.mjs`를 클라우드 대상으로 실행 |
