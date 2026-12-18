@@ -1,0 +1,147 @@
+// 시나리오 로더 테스트 — 실제 시나리오가 통과하고, 형식이 틀린 파일은 거부되는지 본다.
+import { test, describe, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, writeFileSync, rmSync, readFileSync, mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import {
+  SCENARIO_DIR,
+  ScenarioError,
+  validateScenario,
+  loadScenarioFile,
+  loadAllScenarios,
+} from '../src/scenarios.js';
+import { hintsToReveal } from '../src/engine/hints.js';
+
+const CAFE_PATH = join(SCENARIO_DIR, 'cafe-after-hours.json');
+const base = () => JSON.parse(readFileSync(CAFE_PATH, 'utf8'));
+
+let tmp;
+before(() => { tmp = mkdtempSync(join(tmpdir(), 'scenario-test-')); });
+after(() => rmSync(tmp, { recursive: true, force: true }));
+
+function writeScenario(dirName, fileName, content) {
+  const dir = join(tmp, dirName);
+  mkdirSync(dir, { recursive: true });
+  const text = typeof content === 'string' ? content : JSON.stringify(content);
+  writeFileSync(join(dir, fileName), text, 'utf8');
+  return dir;
+}
+
+describe('실제 시나리오 cafe-after-hours', () => {
+  test('형식 검사 통과', () => assert.deepEqual(validateScenario(base()), []));
+
+  test('loadAllScenarios가 id로 찾아 준다', () => {
+    const map = loadAllScenarios();
+    assert.ok(map.has('cafe-after-hours'));
+    const s = map.get('cafe-after-hours');
+    assert.equal(s.title, '마감 후 카페');
+    assert.equal(s.image, 'assets/scenarios/cafe-after-hours.svg');
+    assert.equal(s.maxTurns, 10);
+  });
+
+  test('읽은 시나리오는 고칠 수 없다(freeze)', () => {
+    const s = loadScenarioFile(CAFE_PATH);
+    assert.ok(Object.isFrozen(s));
+    assert.ok(Object.isFrozen(s.answerRules.yes));
+  });
+
+  test('힌트 4개가 3·5·7·9턴에 열린다', () => {
+    const s = loadScenarioFile(CAFE_PATH);
+    assert.equal(s.hints.length, 4);
+    assert.deepEqual(hintsToReveal(s, 2), []);
+    assert.deepEqual(hintsToReveal(s, 3), [1]);
+    assert.deepEqual(hintsToReveal(s, 5), [1, 2]);
+    assert.deepEqual(hintsToReveal(s, 7), [1, 2, 3]);
+    assert.deepEqual(hintsToReveal(s, 9), [1, 2, 3, 4]);
+    assert.deepEqual(hintsToReveal(s, 10), [1, 2, 3, 4]);
+  });
+
+  test('확장 옵션은 꺼져 있다', () => {
+    const s = loadScenarioFile(CAFE_PATH);
+    assert.equal(s.options.hintPenalty.enabled, false);
+    assert.equal(s.options.timeLimit.enabled, false);
+  });
+
+  test('단서 7개, 미끼 3개', () => {
+    const s = loadScenarioFile(CAFE_PATH);
+    assert.equal(s.clues.length, 7);
+    assert.equal(s.decoys.length, 3);
+  });
+});
+
+describe('형식이 틀린 시나리오는 거부한다', () => {
+  const broken = [
+    ['객체가 아님', () => []],
+    ['id 없음', (s) => { delete s.id; }],
+    ['id에 대문자·공백', (s) => { s.id = 'Cafe After'; }],
+    ['title 빈 문자열', (s) => { s.title = '  '; }],
+    ['intro 없음', (s) => { delete s.intro; }],
+    ['sceneText 없음', (s) => { delete s.sceneText; }],
+    ['truth 숫자', (s) => { s.truth = 3; }],
+    ['image가 폴더 밖을 가리킴', (s) => { s.image = '../secret.svg'; }],
+    ['image가 외부 주소', (s) => { s.image = 'https://example.com/a.svg'; }],
+    ['maxTurns 0', (s) => { s.maxTurns = 0; }],
+    ['maxTurns 문자열', (s) => { s.maxTurns = '10'; }],
+    ['options 없음', (s) => { delete s.options; }],
+    ['options.hintPenalty.enabled 문자열', (s) => { s.options.hintPenalty.enabled = 'no'; }],
+    ['answerRules 없음', (s) => { delete s.answerRules; }],
+    ['answerRules.yes 비어 있음', (s) => { s.answerRules.yes = []; }],
+    ['answerRules.no가 문자열', (s) => { s.answerRules.no = '사고'; }],
+    ['키워드가 문장부호뿐', (s) => { s.answerRules.partial.push('?!'); }],
+    ['조합 규칙 answer가 잘못됨', (s) => { s.answerRules.combos[0].answer = 'maybe'; }],
+    ['조합 규칙 all이 비어 있음', (s) => { s.answerRules.combos[0].all = []; }],
+    ['조합 규칙 그룹이 비어 있음', (s) => { s.answerRules.combos[0].all = [[], ['a']]; }],
+    ['hints 비어 있음', (s) => { s.hints = []; }],
+    ['힌트 번호 중복', (s) => { s.hints[1].no = 1; }],
+    ['힌트 afterTurn이 maxTurns보다 큼', (s) => { s.hints[0].afterTurn = 11; }],
+    ['힌트 text 없음', (s) => { delete s.hints[0].text; }],
+    ['final.method 없음', (s) => { delete s.final.method; }],
+    ['final 조건 type 잘못됨', (s) => { s.final.culprit.type = 'some'; }],
+    ['final any 키워드 비어 있음', (s) => { s.final.contradiction.keywords = []; }],
+    ['final allGroups 그룹 비어 있음', (s) => { s.final.method.groups = [['탬퍼'], []]; }],
+    ['clues 비어 있음', (s) => { s.clues = []; }],
+    ['decoy에 explanation 없음', (s) => { delete s.decoys[0].explanation; }],
+    ['알 수 없는 최상위 항목', (s) => { s.answer = '서지안'; }],
+  ];
+
+  for (const [name, mutate] of broken) {
+    test(name, () => {
+      let s = base();
+      const replaced = mutate(s);
+      if (replaced !== undefined) s = replaced;
+      assert.ok(validateScenario(s).length > 0, `${name}: 오류가 나와야 함`);
+    });
+  }
+
+  test('JSON 문법 오류 파일 → ScenarioError', () => {
+    const dir = writeScenario('bad-json', 'cafe-after-hours.json', '{ "id": "cafe-after-hours", ');
+    assert.throws(() => loadScenarioFile(join(dir, 'cafe-after-hours.json')), ScenarioError);
+  });
+
+  test('파일 이름과 id가 다르면 거부', () => {
+    const dir = writeScenario('id-mismatch', 'other-name.json', base());
+    assert.throws(() => loadScenarioFile(join(dir, 'other-name.json')), /파일 이름과 같아야/);
+  });
+
+  test('폴더에 틀린 파일이 하나라도 있으면 loadAllScenarios 전체 거부', () => {
+    const s = base();
+    s.id = 'broken-one';
+    delete s.final;
+    const dir = writeScenario('mixed', 'cafe-after-hours.json', base());
+    writeScenario('mixed', 'broken-one.json', s);
+    assert.throws(() => loadAllScenarios(dir), (err) => err instanceof ScenarioError && err.source === 'broken-one.json');
+  });
+
+  test('시나리오 파일이 없는 폴더 → 거부', () => {
+    const dir = join(tmp, 'empty');
+    mkdirSync(dir, { recursive: true });
+    assert.throws(() => loadAllScenarios(dir), ScenarioError);
+  });
+
+  test('올바른 파일만 있는 임시 폴더는 통과', () => {
+    const dir = writeScenario('ok', 'cafe-after-hours.json', base());
+    assert.deepEqual([...loadAllScenarios(dir).keys()], ['cafe-after-hours']);
+  });
+});

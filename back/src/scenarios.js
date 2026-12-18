@@ -1,0 +1,223 @@
+// 시나리오 JSON 로더와 형식 검사 (PRD 4.5~4.6, TECH_SPEC 9).
+// 서버가 켜질 때 loadAllScenarios()로 모든 파일을 읽는다. 하나라도 틀리면 오류를 던져 서버를 시작하지 않는다.
+// 시나리오에는 정답이 들어 있으므로 이 모듈이 돌려준 객체를 그대로 브라우저에 보내지 않는다.
+
+import { readFileSync, readdirSync } from 'node:fs';
+import { join, basename, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { normalize } from './engine/normalize.js';
+import { ANSWERS } from './engine/judgeQuestion.js';
+import { FINAL_ITEMS } from './engine/judgeFinal.js';
+
+export const SCENARIO_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'scenarios');
+
+const TOP_KEYS = [
+  'id', 'title', 'intro', 'image', 'sceneText', 'maxTurns', 'options',
+  'answerRules', 'hints', 'final', 'truth', 'clues', 'decoys',
+];
+const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const IMAGE_PATTERN = /^assets\/scenarios\/[a-z0-9][a-z0-9-]*\.(svg|png|jpg|jpeg|webp)$/;
+
+export class ScenarioError extends Error {
+  constructor(source, errors) {
+    super(`시나리오 형식 오류 (${source}):\n- ${errors.join('\n- ')}`);
+    this.name = 'ScenarioError';
+    this.source = source;
+    this.errors = errors;
+  }
+}
+
+const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const isText = (v) => typeof v === 'string' && v.trim().length > 0;
+const isInt = (v, min, max = Infinity) => Number.isInteger(v) && v >= min && v <= max;
+
+/** 키워드 목록: 비어 있지 않은 배열, 각 항목은 정리 후에도 글자가 남는 문자열 */
+function checkKeywords(list, path, errors, { allowEmpty = false } = {}) {
+  if (!Array.isArray(list)) {
+    errors.push(`${path}: 배열이어야 합니다`);
+    return;
+  }
+  if (!allowEmpty && list.length === 0) errors.push(`${path}: 키워드가 1개 이상 있어야 합니다`);
+  list.forEach((kw, i) => {
+    if (typeof kw !== 'string' || normalize(kw).length === 0) {
+      errors.push(`${path}[${i}]: 공백·문장부호만이 아닌 문자열이어야 합니다`);
+    }
+  });
+}
+
+function checkGroups(groups, path, errors) {
+  if (!Array.isArray(groups) || groups.length === 0) {
+    errors.push(`${path}: 그룹이 1개 이상 있는 배열이어야 합니다`);
+    return;
+  }
+  groups.forEach((g, i) => checkKeywords(g, `${path}[${i}]`, errors));
+}
+
+function checkOptions(options, errors) {
+  if (!isObject(options)) {
+    errors.push('options: 객체여야 합니다');
+    return;
+  }
+  const specs = { hintPenalty: 'points', timeLimit: 'seconds' };
+  for (const [name, numKey] of Object.entries(specs)) {
+    const opt = options[name];
+    if (!isObject(opt)) {
+      errors.push(`options.${name}: 객체여야 합니다`);
+      continue;
+    }
+    if (typeof opt.enabled !== 'boolean') errors.push(`options.${name}.enabled: true/false여야 합니다`);
+    if (!isInt(opt[numKey], 0)) errors.push(`options.${name}.${numKey}: 0 이상의 정수여야 합니다`);
+  }
+}
+
+function checkAnswerRules(rules, errors) {
+  if (!isObject(rules)) {
+    errors.push('answerRules: 객체여야 합니다');
+    return;
+  }
+  if (rules.combos !== undefined) {
+    if (!Array.isArray(rules.combos)) {
+      errors.push('answerRules.combos: 배열이어야 합니다');
+    } else {
+      rules.combos.forEach((c, i) => {
+        const p = `answerRules.combos[${i}]`;
+        if (!isObject(c)) {
+          errors.push(`${p}: 객체여야 합니다`);
+          return;
+        }
+        checkGroups(c.all, `${p}.all`, errors);
+        if (!ANSWERS.includes(c.answer)) errors.push(`${p}.answer: ${ANSWERS.join('/')} 중 하나여야 합니다`);
+      });
+    }
+  }
+  for (const key of ['no', 'partial', 'yes']) checkKeywords(rules[key], `answerRules.${key}`, errors);
+}
+
+function checkHints(hints, maxTurns, errors) {
+  if (!Array.isArray(hints) || hints.length === 0) {
+    errors.push('hints: 힌트가 1개 이상 있는 배열이어야 합니다');
+    return;
+  }
+  const seen = new Set();
+  hints.forEach((h, i) => {
+    const p = `hints[${i}]`;
+    if (!isObject(h)) {
+      errors.push(`${p}: 객체여야 합니다`);
+      return;
+    }
+    if (!isInt(h.no, 1)) errors.push(`${p}.no: 1 이상의 정수여야 합니다`);
+    else if (seen.has(h.no)) errors.push(`${p}.no: 번호 ${h.no}가 중복됩니다`);
+    else seen.add(h.no);
+    const limit = Number.isInteger(maxTurns) ? maxTurns : Infinity;
+    if (!isInt(h.afterTurn, 1, limit)) errors.push(`${p}.afterTurn: 1 이상 maxTurns 이하의 정수여야 합니다`);
+    if (!isText(h.text)) errors.push(`${p}.text: 비어 있지 않은 문자열이어야 합니다`);
+  });
+}
+
+function checkFinal(final, errors) {
+  if (!isObject(final)) {
+    errors.push('final: 객체여야 합니다');
+    return;
+  }
+  for (const key of FINAL_ITEMS) {
+    const cond = final[key];
+    const p = `final.${key}`;
+    if (!isObject(cond)) errors.push(`${p}: 객체여야 합니다`);
+    else if (cond.type === 'any') checkKeywords(cond.keywords, `${p}.keywords`, errors);
+    else if (cond.type === 'allGroups') checkGroups(cond.groups, `${p}.groups`, errors);
+    else errors.push(`${p}.type: any 또는 allGroups여야 합니다`);
+  }
+}
+
+function checkNamedList(list, path, errors, { allowEmpty }) {
+  if (!Array.isArray(list) || (!allowEmpty && list.length === 0)) {
+    errors.push(`${path}: ${allowEmpty ? '' : '항목이 1개 이상 있는 '}배열이어야 합니다`);
+    return;
+  }
+  list.forEach((item, i) => {
+    if (!isObject(item) || !isText(item.name) || !isText(item.explanation)) {
+      errors.push(`${path}[${i}]: name과 explanation이 비어 있지 않은 문자열이어야 합니다`);
+    }
+  });
+}
+
+/**
+ * 시나리오 객체의 형식을 검사한다.
+ * @param {unknown} s
+ * @returns {string[]} 오류 목록. 비어 있으면 통과.
+ */
+export function validateScenario(s) {
+  const errors = [];
+  if (!isObject(s)) return ['시나리오는 JSON 객체여야 합니다'];
+
+  for (const key of Object.keys(s)) {
+    if (!TOP_KEYS.includes(key)) errors.push(`${key}: 알 수 없는 항목입니다`);
+  }
+  if (typeof s.id !== 'string' || !ID_PATTERN.test(s.id)) {
+    errors.push('id: 영문 소문자·숫자·하이픈만 쓴 문자열이어야 합니다');
+  }
+  for (const key of ['title', 'intro', 'sceneText', 'truth']) {
+    if (!isText(s[key])) errors.push(`${key}: 비어 있지 않은 문자열이어야 합니다`);
+  }
+  if (typeof s.image !== 'string' || !IMAGE_PATTERN.test(s.image)) {
+    errors.push('image: assets/scenarios/<이름>.svg 형식의 경로여야 합니다');
+  }
+  if (!isInt(s.maxTurns, 1, 100)) errors.push('maxTurns: 1~100 사이의 정수여야 합니다');
+
+  checkOptions(s.options, errors);
+  checkAnswerRules(s.answerRules, errors);
+  checkHints(s.hints, s.maxTurns, errors);
+  checkFinal(s.final, errors);
+  checkNamedList(s.clues, 'clues', errors, { allowEmpty: false });
+  checkNamedList(s.decoys, 'decoys', errors, { allowEmpty: true });
+  return errors;
+}
+
+function deepFreeze(obj) {
+  for (const v of Object.values(obj)) {
+    if (v && typeof v === 'object') deepFreeze(v);
+  }
+  return Object.freeze(obj);
+}
+
+/**
+ * 파일 하나를 읽고 검사한다. 파일 이름(확장자 제외)과 id가 같아야 한다.
+ * @param {string} filePath
+ * @returns {object} 고정(freeze)된 시나리오 객체
+ * @throws {ScenarioError}
+ */
+export function loadScenarioFile(filePath) {
+  const source = basename(filePath);
+  let data;
+  try {
+    data = JSON.parse(readFileSync(filePath, 'utf8'));
+  } catch (err) {
+    throw new ScenarioError(source, [`JSON을 읽을 수 없습니다: ${err.message}`]);
+  }
+  const errors = validateScenario(data);
+  const expectedId = source.replace(/\.json$/i, '');
+  if (errors.length === 0 && data.id !== expectedId) {
+    errors.push(`id: 파일 이름과 같아야 합니다 (기대 "${expectedId}", 실제 "${data.id}")`);
+  }
+  if (errors.length > 0) throw new ScenarioError(source, errors);
+  return deepFreeze(data);
+}
+
+/**
+ * 폴더의 모든 *.json 시나리오를 읽는다. 하나라도 틀리면 오류를 던진다.
+ * @param {string} [dir]
+ * @returns {Map<string, object>} id → 시나리오
+ * @throws {ScenarioError}
+ */
+export function loadAllScenarios(dir = SCENARIO_DIR) {
+  const files = readdirSync(dir).filter((f) => f.toLowerCase().endsWith('.json')).sort();
+  if (files.length === 0) throw new ScenarioError(dir, ['시나리오 파일이 하나도 없습니다']);
+  const map = new Map();
+  for (const file of files) {
+    const scenario = loadScenarioFile(join(dir, file));
+    if (map.has(scenario.id)) throw new ScenarioError(file, [`id "${scenario.id}"가 중복됩니다`]);
+    map.set(scenario.id, scenario);
+  }
+  return map;
+}
