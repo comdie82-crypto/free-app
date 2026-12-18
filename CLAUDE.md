@@ -1,4 +1,4 @@
-# CLAUDE.md — 그림 추리 게임 (Aiffel_Agent4th_MQ1)
+# CLAUDE.md — 그림 추리 게임 (free-app)
 
 ## 0. 작업 전에 반드시 할 일
 
