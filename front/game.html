@@ -2,113 +2,189 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>게임 — 그림 추리 게임</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/game.css">
 </head>
-<body>
+<body class="game-page">
   <!-- 로그인 확인 전에는 아무것도 보이지 않는다 (X-11) -->
-  <header class="topbar" hidden>
-    <a href="index.html">← 사건 목록</a>
+  <header class="hud" hidden>
+    <a class="hud-link" href="index.html" aria-label="사건 목록으로">← 목록</a>
     <span id="mockBadge" class="badge" hidden>목업</span>
+    <span id="caseTitle" class="hud-title"></span>
     <span class="spacer"></span>
-    <button type="button" id="logoutBtn" class="link">로그아웃</button>
+    <span id="remainingBox" class="hud-remaining" aria-live="polite">남은 질문 <strong id="remainingText">-</strong></span>
+    <button type="button" id="soundBtn" class="hud-btn" aria-pressed="true">소리 켜짐</button>
+    <button type="button" id="logoutBtn" class="hud-btn">로그아웃</button>
   </header>
 
   <main hidden>
-    <p id="loading" class="muted">불러오는 중…</p>
+    <p id="loading" class="center-note">불러오는 중…</p>
 
-    <section id="notFound" hidden>
+    <section id="notFound" class="center-note" hidden>
       <h1>게임을 찾을 수 없습니다</h1>
-      <p class="muted">주소가 잘못되었거나 없는 게임입니다.</p>
+      <p>주소가 잘못되었거나 없는 게임입니다.</p>
       <a class="button" href="index.html">사건 목록으로</a>
     </section>
 
     <section id="game" hidden>
-      <div class="statusbar" aria-live="polite">
-        <span>현재 턴 <strong id="turnText">0/10</strong></span>
-        <span>남은 질문 <strong id="remainingText">10</strong></span>
-        <span id="phaseText" class="muted"></span>
-      </div>
-
-      <h1 id="title"></h1>
-      <p id="intro" class="intro"></p>
-
-      <figure class="scene">
-        <button type="button" id="zoomBtn" class="scene-button" aria-label="그림 크게 보기">
-          <img id="sceneImg" alt="" width="1600" height="900">
-        </button>
-        <figcaption class="muted">그림을 누르면 크게 볼 수 있습니다.</figcaption>
-      </figure>
-
-      <p id="gameMessage" class="message" role="alert"></p>
-
-      <section id="askSection" hidden>
-        <form id="askForm" novalidate>
-          <label for="question">질문 (예/아니요로 답할 수 있게)</label>
-          <textarea id="question" rows="2" maxlength="200" placeholder="예: 범인은 가족인가요?"></textarea>
-          <div class="row">
-            <span id="counter" class="muted">0/200</span>
-            <span class="spacer"></span>
-            <button type="submit" id="askBtn">질문하기</button>
-          </div>
-        </form>
-        <div id="lastAnswer" class="last-answer" hidden>
-          <span class="muted">방금 질문:</span> <span id="lastQuestion"></span>
-          <div>답: <strong id="lastAnswerText"></strong></div>
+      <!-- 현장 사진: 화면 전체 -->
+      <div id="viewport" class="viewport" role="img" aria-roledescription="확대 가능한 사진">
+        <div id="canvas" class="canvas">
+          <img id="sceneImg" alt="" draggable="false">
+          <div id="hotspots" class="hotspots"></div>
         </div>
-        <p id="nextHint" class="muted"></p>
-        <button type="button" id="finalizeBtn" class="secondary">최종 추리하기</button>
+      </div>
+      <div class="vignette" aria-hidden="true"></div>
+
+      <div class="zoom-controls" aria-label="확대 조절">
+        <button type="button" id="zoomInBtn" aria-label="확대">+</button>
+        <button type="button" id="zoomOutBtn" aria-label="축소">−</button>
+        <button type="button" id="zoomResetBtn" aria-label="원래 크기">⤢</button>
+      </div>
+      <p id="zoomTip" class="zoom-tip" aria-hidden="true">확대하면 자세히 볼 수 있는 곳이 표시됩니다</p>
+
+      <p id="toast" class="toast" role="status" aria-live="polite"></p>
+
+      <!-- 아래 조작 줄 -->
+      <nav id="actionbar" class="actionbar" aria-label="게임 조작">
+        <button type="button" id="askOpenBtn" class="act primary">질문하기</button>
+        <button type="button" id="strongBtn" class="act">강한 힌트 <span id="strongLeft" class="pill">2</span></button>
+        <button type="button" id="notebookBtn" class="act">수첩 <span id="notebookCount" class="pill" hidden></span></button>
+        <button type="button" id="finalizeBtn" class="act">최종 추리</button>
+        <button type="button" id="accuseOpenBtn" class="act primary" hidden>최종 추리 쓰기</button>
+        <button type="button" id="resultOpenBtn" class="act primary" hidden>결과 보기</button>
+      </nav>
+
+      <!-- 진행자 하린 -->
+      <aside id="host" class="host" aria-label="진행자" aria-hidden="true">
+        <div class="host-figure">
+          <img id="hostImg" alt="" draggable="false">
+        </div>
+        <div class="host-talk">
+          <div class="host-head">
+            <strong id="hostName" class="host-name"></strong>
+            <span class="spacer"></span>
+            <button type="button" id="hostClose" class="icon-btn" aria-label="진행자 닫기">✕</button>
+          </div>
+          <p id="hostLine" class="host-line" aria-live="polite"></p>
+          <p id="hostAnswer" class="host-answer" hidden></p>
+          <div id="hostExtra" class="host-extra" hidden>
+            <p id="hostExtraIntro" class="host-extra-intro"></p>
+            <p id="hostExtraText" class="host-extra-text"></p>
+          </div>
+          <form id="askForm" class="ask-form" novalidate>
+            <label for="question" class="sr-only">질문 (예/아니요로 답할 수 있게)</label>
+            <textarea id="question" rows="2" maxlength="200" placeholder="예: 그날 밤 사장은 혼자였나요?"></textarea>
+            <div class="ask-row">
+              <span id="counter" class="counter">0/200</span>
+              <span class="spacer"></span>
+              <button type="submit" id="askBtn">묻기</button>
+            </div>
+          </form>
+        </div>
+      </aside>
+
+      <!-- 수첩 -->
+      <aside id="notebook" class="notebook" aria-label="수첩" aria-hidden="true">
+        <div class="notebook-head">
+          <h2>수첩</h2>
+          <span class="spacer"></span>
+          <button type="button" id="notebookClose" class="icon-btn" aria-label="수첩 닫기">✕</button>
+        </div>
+        <div class="notebook-body">
+          <section>
+            <h3>사건 개요</h3>
+            <p id="intro" class="intro"></p>
+          </section>
+          <section>
+            <h3>힌트</h3>
+            <ol id="hintList" class="plain hint-list"></ol>
+          </section>
+          <section>
+            <h3>강한 힌트</h3>
+            <ol id="strongHintList" class="plain hint-list"></ol>
+            <p id="noStrongHints" class="muted-note">아직 쓰지 않았습니다. 하나에 질문 2번이 줄어듭니다.</p>
+          </section>
+          <section>
+            <h3>질문 기록</h3>
+            <ol id="historyList" class="plain history"></ol>
+            <p id="noHistory" class="muted-note">아직 질문하지 않았습니다.</p>
+          </section>
+        </div>
+      </aside>
+
+      <!-- 최종 추리 -->
+      <section id="accuseSection" class="sheet" aria-labelledby="accuseTitle" hidden>
+        <div class="sheet-inner">
+          <div class="sheet-head">
+            <h2 id="accuseTitle">최종 추리</h2>
+            <span class="spacer"></span>
+            <button type="button" class="ghost sheet-hide">현장 다시 보기</button>
+          </div>
+          <p class="sheet-lead">기회는 한 번입니다. 세 항목을 각각 글로 쓰세요.</p>
+          <form id="accuseForm" novalidate>
+            <label for="culprit">1. 범인</label>
+            <textarea id="culprit" rows="2" maxlength="200"></textarea>
+            <label for="method">2. 범행 방식</label>
+            <textarea id="method" rows="3" maxlength="200"></textarea>
+            <label for="contradiction">3. 결정적 모순</label>
+            <textarea id="contradiction" rows="3" maxlength="200"></textarea>
+            <button type="submit" id="accuseBtn" class="wide">제출하기</button>
+          </form>
+        </div>
       </section>
 
-      <section id="accuseSection" hidden>
-        <h2>최종 추리</h2>
-        <p class="muted">기회는 한 번입니다. 세 항목을 각각 글로 쓰세요.</p>
-        <form id="accuseForm" novalidate>
-          <label for="culprit">1. 범인</label>
-          <textarea id="culprit" rows="2" maxlength="200"></textarea>
-          <label for="method">2. 범행 방식</label>
-          <textarea id="method" rows="3" maxlength="200"></textarea>
-          <label for="contradiction">3. 결정적 모순</label>
-          <textarea id="contradiction" rows="3" maxlength="200"></textarea>
-          <button type="submit" id="accuseBtn">제출하기</button>
-        </form>
+      <!-- 결과 -->
+      <section id="resultSection" class="sheet" aria-labelledby="resultTitle" hidden>
+        <div class="sheet-inner">
+          <div class="sheet-head">
+            <h2 id="resultTitle">판정: <span id="verdictText"></span></h2>
+            <span class="spacer"></span>
+            <button type="button" class="ghost sheet-hide">현장 다시 보기</button>
+          </div>
+          <ul id="itemResults" class="plain item-results"></ul>
+          <h3>전체 진실</h3>
+          <p id="truthText" class="truth"></p>
+          <h3>그림 속 단서</h3>
+          <ul id="clueList" class="explain"></ul>
+          <h3>미끼</h3>
+          <ul id="decoyList" class="explain"></ul>
+          <a class="button wide" href="index.html">사건 목록으로</a>
+        </div>
       </section>
 
-      <section id="resultSection" hidden>
-        <h2>판정: <span id="verdictText"></span></h2>
-        <ul id="itemResults" class="plain"></ul>
-        <h3>전체 진실</h3>
-        <p id="truthText"></p>
-        <h3>그림 속 단서</h3>
-        <ul id="clueList"></ul>
-        <h3>미끼</h3>
-        <ul id="decoyList"></ul>
-        <a class="button" href="index.html">사건 목록으로</a>
-      </section>
-
-      <section>
-        <h2>열린 힌트</h2>
-        <ol id="hintList" class="plain"></ol>
-        <p id="noHints" class="muted">아직 열린 힌트가 없습니다. 3·5·7·9번째 질문 뒤에 자동으로 열립니다.</p>
-      </section>
-
-      <section>
-        <h2>질문 기록</h2>
-        <ol id="historyList" class="plain history"></ol>
-        <p id="noHistory" class="muted">아직 질문하지 않았습니다.</p>
-      </section>
+      <!-- 시작 안내 -->
+      <div id="briefing" class="briefing" hidden>
+        <div class="briefing-card" role="dialog" aria-modal="true" aria-labelledby="briefTitle">
+          <p class="brief-kicker">사건 파일</p>
+          <h1 id="briefTitle"></h1>
+          <p id="briefIntro" class="intro"></p>
+          <ul class="brief-tips">
+            <li>사진은 휠·핀치·두 번 누르기로 확대하고 끌어서 둘러봅니다.</li>
+            <li>확대하면 자세히 볼 수 있는 곳이 표시됩니다.</li>
+            <li>[질문하기]를 누르면 진행자에게 예/아니요 질문을 할 수 있습니다.</li>
+          </ul>
+          <button type="button" id="briefStart" class="wide">현장 조사 시작</button>
+        </div>
+      </div>
     </section>
   </main>
 
-  <dialog id="zoomDialog">
-    <div class="row">
-      <strong>그림 크게 보기</strong>
-      <span class="spacer"></span>
-      <button type="button" id="zoomClose">닫기</button>
-    </div>
-    <div class="zoom-area">
-      <img id="zoomImg" alt="" width="1600" height="900">
+  <dialog id="closeupDialog" class="closeup" aria-labelledby="closeupLabel">
+    <figure>
+      <img id="closeupImg" alt="" width="800" height="600">
+      <figcaption id="closeupLabel"></figcaption>
+    </figure>
+    <button type="button" id="closeupClose" class="ghost">닫기</button>
+  </dialog>
+
+  <dialog id="confirmDialog" class="confirm">
+    <p id="confirmText"></p>
+    <div class="confirm-row">
+      <button type="button" id="confirmCancel" class="ghost">취소</button>
+      <button type="button" id="confirmOk">확인</button>
     </div>
   </dialog>
 

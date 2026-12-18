@@ -1,5 +1,17 @@
 // 목업 전용 가짜 시나리오. 진짜 시나리오(back/scenarios/)의 내용은 하나도 쓰지 않는다.
 // 답·힌트·정답·해설은 모두 화면 확인용으로 지어낸 것이다.
+// 캐릭터·근접 사진 위치는 그림에 보이는 것만 담은 공개 정보라 실제 화면과 같게 둔다 (WU-11 메모 표).
+const CHARACTER = { name: '진행자 하린', image: 'assets/characters/host-harin.png' };
+const CAFE_CLOSEUPS = [
+  ['receipt', '영수증', 63.5, 46, 3, 12.5],
+  ['memo', '계산대 메모', 67.2, 54, 2.8, 5],
+  ['cups', '싱크대 컵', 91.5, 69.5, 8.5, 7.5],
+  ['cctv', 'CCTV 선반', 65.5, 19.5, 7, 20],
+  ['tamper-holder', '에스프레소 머신 옆', 92, 58, 8, 8.5],
+  ['beans', '쏟아진 원두', 23, 81.5, 15.5, 12],
+  ['menu', '메뉴판', 53, 23, 6, 16],
+].map(([id, label, x, y, w, h]) => ({ id, label, rect: { x, y, w, h }, image: `assets/scenarios/closeups/${id}.svg` }));
+
 export const MOCK_SCENARIOS = [
   {
     id: 'mock-missing-cake',
@@ -7,7 +19,9 @@ export const MOCK_SCENARIOS = [
     intro: '파티 직전, 냉장고에 넣어 둔 생일 케이크가 사라졌다.\n누가, 어떻게 가져갔을까?',
     image: 'assets/scenarios/placeholder.svg',
     sceneText: '그림 준비 중',
-    maxTurns: 10,
+    maxTurns: 20,
+    strongHintCost: 2,
+    character: CHARACTER,
     // 앞에서부터 처음 맞는 규칙의 답을 쓴다. 맞는 게 없으면 irrelevant.
     rules: [
       { words: ['고양이', '동물'], answer: 'no' },
@@ -15,11 +29,16 @@ export const MOCK_SCENARIOS = [
       { words: ['냉장고', '부엌'], answer: 'partial' },
     ],
     hints: [
-      { no: 1, afterTurn: 3, text: '(가짜 힌트) 냉장고 문에 작은 손자국이 있다.' },
-      { no: 2, afterTurn: 5, text: '(가짜 힌트) 쓰레기통에 케이크 상자 끈이 버려져 있다.' },
-      { no: 3, afterTurn: 7, text: '(가짜 힌트) 동생 방에서 생크림 냄새가 난다.' },
-      { no: 4, afterTurn: 9, text: '(가짜 힌트) 의자 하나가 냉장고 앞으로 옮겨져 있다.' },
+      { no: 1, afterTurn: 5, text: '(가짜 힌트) 냉장고 문에 작은 손자국이 있다.' },
+      { no: 2, afterTurn: 10, text: '(가짜 힌트) 쓰레기통에 케이크 상자 끈이 버려져 있다.' },
+      { no: 3, afterTurn: 14, text: '(가짜 힌트) 동생 방에서 생크림 냄새가 난다.' },
+      { no: 4, afterTurn: 17, text: '(가짜 힌트) 의자 하나가 냉장고 앞으로 옮겨져 있다.' },
     ],
+    strongHints: [
+      { no: 1, text: '(가짜 강한 힌트 1) 냉장고 앞 의자를 보세요.' },
+      { no: 2, text: '(가짜 강한 힌트 2) 생크림 냄새가 나는 방을 떠올리세요.' },
+    ],
+    closeups: [],
     final: {
       culprit: ['동생'],
       method: ['의자'],
@@ -38,20 +57,27 @@ export const MOCK_SCENARIOS = [
     id: 'mock-cafe-picture',
     title: '그림 확인용 사건 (목업 — 답은 가짜)',
     intro: '목업 화면 확인용 사건입니다. 그림만 실제 그림이고,\n도입부·답·힌트·정답·해설은 모두 가짜입니다.',
-    image: 'assets/scenarios/cafe-after-hours.svg',
+    image: 'assets/scenarios/cafe-after-hours.png',
     sceneText: '목업 장면 설명',
-    maxTurns: 10,
+    maxTurns: 20,
+    strongHintCost: 2,
+    character: CHARACTER,
     rules: [
       { words: ['외계인', '유령'], answer: 'no' },
       { words: ['목업', '가짜'], answer: 'yes' },
       { words: ['그림'], answer: 'partial' },
     ],
     hints: [
-      { no: 1, afterTurn: 3, text: '(가짜 힌트 1) 이 힌트는 화면 확인용입니다.' },
-      { no: 2, afterTurn: 5, text: '(가짜 힌트 2) 이 힌트는 화면 확인용입니다.' },
-      { no: 3, afterTurn: 7, text: '(가짜 힌트 3) 이 힌트는 화면 확인용입니다.' },
-      { no: 4, afterTurn: 9, text: '(가짜 힌트 4) 이 힌트는 화면 확인용입니다.' },
+      { no: 1, afterTurn: 5, text: '(가짜 힌트 1) 이 힌트는 화면 확인용입니다.' },
+      { no: 2, afterTurn: 10, text: '(가짜 힌트 2) 이 힌트는 화면 확인용입니다.' },
+      { no: 3, afterTurn: 14, text: '(가짜 힌트 3) 이 힌트는 화면 확인용입니다.' },
+      { no: 4, afterTurn: 17, text: '(가짜 힌트 4) 이 힌트는 화면 확인용입니다.' },
     ],
+    strongHints: [
+      { no: 1, text: '(가짜 강한 힌트 1) 이 강한 힌트는 화면 확인용입니다.' },
+      { no: 2, text: '(가짜 강한 힌트 2) 이 강한 힌트는 화면 확인용입니다.' },
+    ],
+    closeups: CAFE_CLOSEUPS,
     final: {
       culprit: ['테스트'],
       method: ['목업'],

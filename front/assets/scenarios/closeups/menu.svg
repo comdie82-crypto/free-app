@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="메뉴판 근접 사진: 칠판 메뉴">
+  <defs>
+    <radialGradient id="light" cx="0.5" cy="0.35" r="0.8">
+      <stop offset="0" stop-color="#ffd9a0" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.55"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="#d6cab4"/>
+  <rect x="150" y="30" width="500" height="540" rx="6" fill="#3a2414"/>
+  <rect x="172" y="52" width="456" height="496" fill="#1f2421"/>
+  <g font-family="'Malgun Gothic','Apple SD Gothic Neo',sans-serif" fill="#ecebe4">
+    <text x="400" y="118" font-size="46" text-anchor="middle" font-family="Georgia,serif" font-style="italic">Coffee</text>
+    <path d="M300 136 Q400 148 500 136" stroke="#ecebe4" stroke-width="2" fill="none" opacity="0.7"/>
+    <text x="210" y="196" font-size="26">아메리카노</text><text x="590" y="196" font-size="26" text-anchor="end">4,500</text>
+    <text x="210" y="244" font-size="26">카페라테</text><text x="590" y="244" font-size="26" text-anchor="end">5,000</text>
+    <text x="210" y="292" font-size="26">카푸치노</text><text x="590" y="292" font-size="26" text-anchor="end">5,000</text>
+    <text x="210" y="340" font-size="26">바닐라라테</text><text x="590" y="340" font-size="26" text-anchor="end">5,500</text>
+    <text x="210" y="388" font-size="26">에스프레소</text><text x="590" y="388" font-size="26" text-anchor="end">4,000</text>
+    <path d="M210 416 H590" stroke="#ecebe4" stroke-width="2" stroke-dasharray="8 8" opacity="0.5"/>
+    <text x="210" y="460" font-size="24" fill="#f2d98a">오늘의 디저트</text>
+    <text x="210" y="502" font-size="24">치즈케이크</text><text x="590" y="502" font-size="24" text-anchor="end">6,000</text>
+  </g>
+  <rect width="800" height="600" fill="url(#light)"/>
+</svg>

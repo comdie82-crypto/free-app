@@ -1,20 +1,47 @@
-// 게임 화면: 질문 → 최종 추리 → 결과. 규칙 판단은 모두 서버(목업 포함)가 하고,
-// 이 파일은 서버가 준 공개 상태를 그리기만 한다.
+// 게임 화면 (PRD 4.9): 전체 화면 현장 사진 + 진행자 하린 + 수첩 → 최종 추리 → 결과.
+// 규칙 판단(답, 턴, 힌트, 강한 힌트 가능 여부, 판정)은 모두 서버(목업 포함)가 하고,
+// 이 파일은 서버가 준 공개 상태를 그리기만 한다. 사용자 입력은 textContent로만 넣는다.
 import { USE_MOCK } from './config.js';
 import { requireLogin, signOut, goToLogin } from './auth.js';
-import { getGame, askQuestion, finalizeGame, submitAccusation, ANSWER_LABEL, VERDICT_LABEL } from './api.js';
-import { $, el, showMessage, showOnly } from './ui.js';
+import {
+  getGame,
+  askQuestion,
+  useStrongHint,
+  finalizeGame,
+  submitAccusation,
+  ANSWER_LABEL,
+  VERDICT_LABEL,
+} from './api.js';
+import { $, el, showOnly } from './ui.js';
+import { createScene } from './scene.js';
+import * as sound from './sound.js';
+import * as host from './host.js';
 
-const HINT_TURNS = [3, 5, 7, 9]; // PRD R5 (공개 규칙)
+const HINT_TURNS = [5, 10, 14, 17]; // PRD R5 (공개 규칙: 몇 번째 질문 뒤에 힌트가 열리는지)
 const MAX_LEN = 200;
 const ITEM_LABEL = { culprit: '범인', method: '범행 방식', contradiction: '결정적 모순' };
-const PHASE_LABEL = { asking: '질문 중', accusing: '최종 추리', done: '종료' };
+const HOST_ANSWER_MS = 3600; // 답만 말하고 들어가기까지
+const HOST_HINT_MS = 9000; // 자동 힌트까지 말했을 때
 
 const gameId = new URLSearchParams(location.search).get('id') || '';
-const message = $('#gameMessage');
 const mainSections = [$('#loading'), $('#notFound'), $('#game')];
 let state = null;
 let busy = false; // 요청 하나가 끝나기 전에는 다음 요청을 보내지 않는다 (연타 방지)
+let sheetHidden = false; // 최종 추리·결과 시트를 잠깐 내리고 현장을 다시 보는 중
+let hostTimer = 0;
+let toastTimer = 0;
+let seenNotes = 0; // 수첩에서 이미 본 힌트 수
+
+const scene = createScene({
+  viewport: $('#viewport'),
+  canvas: $('#canvas'),
+  image: $('#sceneImg'),
+  hotspotLayer: $('#hotspots'),
+  onOpenCloseup: openCloseup,
+  onScaleChange: (s) => {
+    if (s >= 1.5) $('#zoomTip').classList.add('gone');
+  },
+});
 
 const session = await requireLogin();
 if (session) {
@@ -22,15 +49,19 @@ if (session) {
   $('main').hidden = false;
   $('#mockBadge').hidden = !USE_MOCK;
   $('#logoutBtn').addEventListener('click', signOut);
+  sound.unlockOnFirstGesture();
   bindEvents();
   await load();
 }
+
+// ---------------------------------------------------------------- 불러오기·오류
 
 async function load(infoText = '') {
   if (!gameId) return showOnly(mainSections, $('#notFound')); // X-16 (id=)
   try {
     render(await getGame(gameId));
-    showMessage(message, infoText, 'info');
+    if (infoText) toast(infoText);
+    maybeBrief();
   } catch (err) {
     handleError(err);
   }
@@ -39,8 +70,11 @@ async function load(infoText = '') {
 function handleError(err) {
   if (err.status === 401) return goToLogin();
   if (err.status === 404) return showOnly(mainSections, $('#notFound'));
-  if (err.status === 409) return load(err.message); // 다른 탭 등으로 단계가 바뀜 → 최신 상태로
-  showMessage(message, err.message || '잠시 후 다시 시도하세요.');
+  if (err.status === 409) {
+    closeHost();
+    return load(err.message); // 다른 탭 등으로 단계가 바뀜 → 최신 상태로
+  }
+  toast(err.message || '잠시 후 다시 시도하세요.', 'error');
 }
 
 /** 요청 하나를 잠금 상태로 실행한다. */
@@ -54,14 +88,53 @@ async function run(button, task) {
     handleError(err);
   } finally {
     busy = false;
-    button.disabled = false;
+    if (state) renderControls();
+    else button.disabled = false;
   }
 }
 
+// ---------------------------------------------------------------- 이벤트
+
 function bindEvents() {
+  // 소리
+  const soundBtn = $('#soundBtn');
+  const showSound = (muted) => {
+    soundBtn.textContent = muted ? '소리 꺼짐' : '소리 켜짐';
+    soundBtn.setAttribute('aria-pressed', String(!muted));
+  };
+  showSound(sound.isMuted());
+  sound.onMuteChange(showSound);
+  soundBtn.addEventListener('click', () => sound.toggleMuted());
+
+  // 버튼을 누를 때마다 작은 효과음
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('button') && !e.target.closest('#soundBtn')) sound.play('click');
+  });
+
+  // 확대 버튼
+  $('#zoomInBtn').addEventListener('click', () => scene.zoomBy(1.6));
+  $('#zoomOutBtn').addEventListener('click', () => scene.zoomBy(1 / 1.6));
+  $('#zoomResetBtn').addEventListener('click', () => scene.reset());
+
+  // 시작 안내
+  $('#briefStart').addEventListener('click', () => {
+    $('#briefing').hidden = true;
+    sessionStorage.setItem(briefKey(), '1');
+    sound.unlock();
+  });
+
+  // 질문하기
+  $('#askOpenBtn').addEventListener('click', () => {
+    if (!state || state.phase !== 'asking') return;
+    closeNotebook();
+    openHost({ line: host.greeting(state.remaining), form: true });
+  });
+  $('#hostClose').addEventListener('click', closeHost);
+
   const question = $('#question');
   question.addEventListener('input', () => {
     $('#counter').textContent = `${question.value.length}/${MAX_LEN}`;
+    clearTimeout(hostTimer); // 입력 중에는 들어가지 않는다
   });
   // Enter로 보내기, Shift+Enter는 줄바꿈 (한글 조합 중 Enter는 무시)
   question.addEventListener('keydown', (e) => {
@@ -70,38 +143,81 @@ function bindEvents() {
       $('#askForm').requestSubmit();
     }
   });
-
   $('#askForm').addEventListener('submit', (e) => {
     e.preventDefault();
     if (busy) return;
     const text = question.value;
-    if (text.trim() === '') return showMessage(message, '질문을 입력하세요'); // X-20
-    if (text.length > MAX_LEN) return showMessage(message, `질문은 ${MAX_LEN}자까지 쓸 수 있습니다`); // X-21
+    if (text.trim() === '') return toast('질문을 입력하세요', 'error'); // X-20
+    if (text.length > MAX_LEN) return toast(`질문은 ${MAX_LEN}자까지 쓸 수 있습니다`, 'error'); // X-21
     run($('#askBtn'), async () => {
+      setHostLine('…', null);
       const res = await askQuestion(gameId, text);
       question.value = '';
       $('#counter').textContent = `0/${MAX_LEN}`;
-      $('#lastQuestion').textContent = text;
-      $('#lastAnswerText').textContent = ANSWER_LABEL[res.answer] || res.answer;
-      $('#lastAnswer').hidden = false;
       render(res.state);
-      const notes = [];
-      if (res.newHint) notes.push(`힌트 ${res.newHint.no}/4가 열렸습니다.`);
-      if (res.state.phase === 'accusing') notes.push('질문 10번을 모두 썼습니다. 최종 추리를 입력하세요.');
-      showMessage(message, notes.join(' '), 'info');
+      sayAnswer(res.answer, res.newHint ? [res.newHint] : []);
     });
   });
 
-  $('#finalizeBtn').addEventListener('click', () => {
-    if (busy) return;
-    if (!confirm('최종 추리로 넘어가면 다시 질문할 수 없습니다. 넘어갈까요?')) return;
+  // 강한 힌트
+  $('#strongBtn').addEventListener('click', async () => {
+    if (busy || !canUseStrongHint()) return;
+    const ok = await confirmBox(
+      `강한 힌트를 들으면 질문 ${state.strongHintCost}번이 줄어듭니다.\n(남은 질문 ${state.remaining} → ${state.remaining - state.strongHintCost}, 남은 강한 힌트 ${state.strongHintsLeft}개)`,
+      '듣기',
+    );
+    if (!ok) return;
+    run($('#strongBtn'), async () => {
+      const res = await useStrongHint(gameId);
+      render(res.state);
+      closeNotebook();
+      openHost({
+        line: host.STRONG_HINT_INTRO,
+        extra: { intro: `강한 힌트 ${res.strongHint.no}`, text: res.strongHint.text },
+      });
+      sound.play('hint');
+      const newHints = res.newHints || [];
+      if (newHints.length) toast(`힌트 ${newHints.map((h) => h.no).join(', ')}/4도 열렸습니다. 수첩에서 확인하세요.`);
+      if (res.state.phase === 'accusing') afterOutOfQuestions(HOST_HINT_MS);
+    });
+  });
+
+  // 수첩
+  $('#notebookBtn').addEventListener('click', () => {
+    if ($('#notebook').classList.contains('open')) return closeNotebook();
+    closeHost();
+    openNotebook();
+  });
+  $('#notebookClose').addEventListener('click', closeNotebook);
+
+  // 최종 추리로
+  $('#finalizeBtn').addEventListener('click', async () => {
+    if (busy || !state || state.phase !== 'asking') return;
+    const ok = await confirmBox('최종 추리로 넘어가면 다시 질문할 수 없습니다. 넘어갈까요?', '넘어가기');
+    if (!ok) return;
     run($('#finalizeBtn'), async () => {
+      closeHost();
+      sheetHidden = false;
       render(await finalizeGame(gameId));
-      showMessage(message, '');
     });
   });
 
-  $('#accuseForm').addEventListener('submit', (e) => {
+  // 시트 내리기/올리기
+  for (const btn of document.querySelectorAll('.sheet-hide')) {
+    btn.addEventListener('click', () => {
+      sheetHidden = true;
+      renderSheets();
+    });
+  }
+  for (const id of ['#accuseOpenBtn', '#resultOpenBtn']) {
+    $(id).addEventListener('click', () => {
+      sheetHidden = false;
+      closeNotebook();
+      renderSheets();
+    });
+  }
+
+  $('#accuseForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     if (busy) return;
     const values = {
@@ -110,63 +226,126 @@ function bindEvents() {
       contradiction: $('#contradiction').value,
     };
     if (Object.values(values).some((v) => v.length > MAX_LEN)) {
-      return showMessage(message, `각 칸은 ${MAX_LEN}자까지 쓸 수 있습니다`);
+      return toast(`각 칸은 ${MAX_LEN}자까지 쓸 수 있습니다`, 'error');
     }
     // K5: 빈 칸은 확인 후 미충족으로 판정
-    if (Object.values(values).some((v) => v.trim() === '') && !confirm('빈 칸이 있습니다. 그대로 제출할까요?')) return;
+    if (Object.values(values).some((v) => v.trim() === '')) {
+      const ok = await confirmBox('빈 칸이 있습니다. 그대로 제출할까요?', '제출');
+      if (!ok) return;
+    }
     run($('#accuseBtn'), async () => {
+      sheetHidden = false;
       render(await submitAccusation(gameId, values));
-      showMessage(message, '');
-      $('#resultSection').scrollIntoView({ block: 'start' });
+      sound.play('verdict');
+      $('#resultSection').scrollTop = 0;
     });
   });
 
-  const dialog = $('#zoomDialog');
-  $('#zoomBtn').addEventListener('click', () => dialog.showModal());
-  $('#zoomClose').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('click', (e) => {
-    if (e.target === dialog) dialog.close(); // 바깥(배경) 누르면 닫기
+  // 근접 사진
+  const closeup = $('#closeupDialog');
+  $('#closeupClose').addEventListener('click', () => closeup.close());
+  closeup.addEventListener('click', (e) => {
+    if (e.target === closeup) closeup.close(); // 바깥(배경) 누르면 닫기
+  });
+  closeup.addEventListener('close', () => sound.play('close'));
+
+  // Esc: 열린 패널 닫기 (대화 상자는 브라우저가 닫는다)
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+    if ($('#host').classList.contains('open')) closeHost();
+    else if ($('#notebook').classList.contains('open')) closeNotebook();
   });
 }
 
+// ---------------------------------------------------------------- 그리기
+
 function render(next) {
+  const prevPhase = state && state.phase;
+  if (!state) seenNotes = next.hints.length + (next.strongHints || []).length; // 처음 불러온 것은 '새 것'이 아님
   state = next;
   showOnly(mainSections, $('#game'));
   document.title = `${state.scenario.title} — 그림 추리 게임`;
+  if (prevPhase && prevPhase !== state.phase) sheetHidden = false;
 
-  $('#turnText').textContent = `${state.turn}/${state.maxTurns}`;
+  $('#caseTitle').textContent = state.scenario.title;
+  scene.setImage(state.scenario.image, state.scenario.sceneText || '사건 현장 사진');
+  scene.setHotspots(state.scenario.closeups);
+  $('#viewport').setAttribute('aria-label', `사건 현장 사진. ${state.scenario.sceneText || ''}`);
+  const character = state.scenario.character || { name: '진행자', image: '' };
+  $('#hostName').textContent = character.name;
+  if ($('#hostImg').getAttribute('src') !== character.image) $('#hostImg').src = character.image;
+  $('#hostImg').alt = character.name;
+
   $('#remainingText').textContent = String(state.remaining);
-  $('#phaseText').textContent = PHASE_LABEL[state.phase] || '';
-  $('#title').textContent = state.scenario.title;
+  $('#remainingBox').classList.toggle('low', state.phase === 'asking' && state.remaining <= 5);
+
+  renderNotebook();
+  renderControls();
+  renderSheets();
+  if (state.phase === 'done') renderResult();
+}
+
+function canUseStrongHint() {
+  // 화면에서 버튼을 끄는 조건. 실제 판단은 서버가 다시 한다.
+  return Boolean(
+    state && state.phase === 'asking' && state.strongHintsLeft > 0 && state.remaining >= state.strongHintCost,
+  );
+}
+
+function renderControls() {
+  const phase = state.phase;
+  $('#askOpenBtn').hidden = phase !== 'asking';
+  $('#strongBtn').hidden = phase !== 'asking';
+  $('#finalizeBtn').hidden = phase !== 'asking';
+  $('#accuseOpenBtn').hidden = phase !== 'accusing' || !sheetHidden;
+  $('#resultOpenBtn').hidden = phase !== 'done' || !sheetHidden;
+
+  $('#askOpenBtn').disabled = busy;
+  $('#askBtn').disabled = busy || phase !== 'asking';
+  $('#question').disabled = phase !== 'asking';
+  $('#finalizeBtn').disabled = busy;
+  $('#strongBtn').disabled = busy || !canUseStrongHint();
+  $('#strongLeft').textContent = String(state.strongHintsLeft ?? 0);
+  $('#strongBtn').title = canUseStrongHint()
+    ? `질문 ${state.strongHintCost}번을 쓰고 강한 힌트를 듣습니다`
+    : state.strongHintsLeft > 0
+      ? `남은 질문이 ${state.strongHintCost}번보다 적어 쓸 수 없습니다`
+      : '강한 힌트를 모두 썼습니다';
+  $('#accuseBtn').disabled = busy;
+}
+
+function renderSheets() {
+  $('#accuseSection').hidden = state.phase !== 'accusing' || sheetHidden;
+  $('#resultSection').hidden = state.phase !== 'done' || sheetHidden;
+  renderControls();
+}
+
+function renderNotebook() {
   $('#intro').textContent = state.scenario.intro;
-  for (const img of [$('#sceneImg'), $('#zoomImg')]) {
-    if (img.getAttribute('src') !== state.scenario.image) img.src = state.scenario.image;
-    img.alt = state.scenario.sceneText || '사건 그림';
-  }
 
-  $('#askSection').hidden = state.phase !== 'asking';
-  $('#accuseSection').hidden = state.phase !== 'accusing';
-  $('#resultSection').hidden = state.phase !== 'done';
-  $('#question').disabled = state.phase !== 'asking';
-
-  const upcoming = HINT_TURNS.find((t) => t > state.turn);
-  $('#nextHint').textContent = upcoming ? `다음 힌트는 ${upcoming}번째 질문 뒤에 열립니다.` : '';
-
+  const open = new Map(state.hints.map((h) => [h.no, h]));
   $('#hintList').replaceChildren(
-    ...state.hints.map((h) =>
-      el('li', { className: 'hint' }, [el('strong', { text: `힌트 ${h.no}/4 ` }), el('span', { text: h.text })]),
+    ...HINT_TURNS.map((turn, i) => {
+      const no = i + 1;
+      const h = open.get(no);
+      if (h) return el('li', {}, [el('span', { text: `${no}`, className: 'no' }), el('span', { text: h.text })]);
+      const note = state.phase === 'asking' ? `${turn}번째 질문 뒤에 열립니다` : '열리지 않았습니다';
+      return el('li', { className: 'locked', text: `힌트 ${no} — ${note}` });
+    }),
+  );
+
+  const strong = state.strongHints || [];
+  $('#strongHintList').replaceChildren(
+    ...strong.map((h) =>
+      el('li', { className: 'strong' }, [el('span', { text: `${h.no}`, className: 'no' }), el('span', { text: h.text })]),
     ),
   );
-  $('#noHints').hidden = state.hints.length > 0;
-  $('#noHints').textContent =
-    state.phase === 'asking'
-      ? '아직 열린 힌트가 없습니다. 3·5·7·9번째 질문 뒤에 자동으로 열립니다.'
-      : '열린 힌트가 없습니다.';
+  $('#noStrongHints').hidden = strong.length > 0;
 
   $('#historyList').replaceChildren(
     ...[...state.history].reverse().map((h) =>
       el('li', {}, [
-        el('span', { text: `${h.turn}턴`, className: 'turn' }),
+        el('span', { text: `${h.turn}`, className: 'turn' }),
         el('span', { text: h.question, className: 'q' }), // 사용자 입력 → textContent
         el('strong', { text: ANSWER_LABEL[h.answer] || h.answer, className: `answer a-${h.answer}` }),
       ]),
@@ -174,7 +353,11 @@ function render(next) {
   );
   $('#noHistory').hidden = state.history.length > 0;
 
-  if (state.phase === 'done') renderResult();
+  const notes = state.hints.length + strong.length;
+  const unseen = notes - seenNotes;
+  if ($('#notebook').classList.contains('open')) seenNotes = notes;
+  $('#notebookCount').hidden = !(unseen > 0) || $('#notebook').classList.contains('open');
+  $('#notebookCount').textContent = `+${unseen}`;
 }
 
 function renderResult() {
@@ -186,7 +369,7 @@ function renderResult() {
       const mine = state.accusation ? state.accusation[key] : '';
       return el('li', {}, [
         el('strong', { text: `${ITEM_LABEL[key]}: ${met ? '충족' : '미충족'}`, className: met ? 'ok' : 'ng' }),
-        el('div', { text: `내 답: ${mine && mine.trim() ? mine : '(빈 칸)'}`, className: 'muted' }),
+        el('div', { text: `내 답: ${mine && mine.trim() ? mine : '(빈 칸)'}`, className: 'mine' }),
       ]);
     }),
   );
@@ -195,4 +378,153 @@ function renderResult() {
     (list || []).map((c) => el('li', {}, [el('strong', { text: c.name }), el('span', { text: ` — ${c.explanation}` })]));
   $('#clueList').replaceChildren(...explain(state.clueExplanations));
   $('#decoyList').replaceChildren(...explain(state.decoyExplanations));
+}
+
+// ---------------------------------------------------------------- 진행자
+
+function setHostLine(line, answer) {
+  $('#hostLine').textContent = line;
+  const tag = $('#hostAnswer');
+  tag.hidden = !answer;
+  if (answer) {
+    tag.textContent = ANSWER_LABEL[answer] || answer;
+    tag.className = `host-answer a-${answer}`;
+  }
+}
+
+/**
+ * 진행자를 불러 대사를 보여 준다.
+ * @param {{ line: string, answer?: string, extra?: {intro: string, text: string}, form?: boolean, closeAfter?: number }} o
+ */
+function openHost({ line, answer = null, extra = null, form = false, closeAfter = 0 }) {
+  clearTimeout(hostTimer);
+  const panel = $('#host');
+  if (!panel.classList.contains('open')) sound.play('host');
+  panel.classList.add('open');
+  panel.setAttribute('aria-hidden', 'false');
+
+  setHostLine(line, answer);
+  $('#hostExtra').hidden = !extra;
+  if (extra) {
+    $('#hostExtraIntro').textContent = extra.intro;
+    $('#hostExtraText').textContent = extra.text;
+  }
+  const showForm = form && state && state.phase === 'asking';
+  $('#askForm').hidden = !showForm;
+  if (showForm) setTimeout(() => $('#question').focus({ preventScroll: true }), 300);
+  if (closeAfter) hostTimer = setTimeout(closeHost, closeAfter);
+}
+
+function closeHost() {
+  clearTimeout(hostTimer);
+  const panel = $('#host');
+  if (!panel.classList.contains('open')) return;
+  if (panel.contains(document.activeElement)) document.activeElement.blur();
+  panel.classList.remove('open');
+  panel.setAttribute('aria-hidden', 'true');
+}
+
+function sayAnswer(answer, newHints) {
+  sound.play(ANSWER_LABEL[answer] ? answer : 'irrelevant');
+  const hint = newHints[0];
+  openHost({
+    line: host.answerLine(answer),
+    answer,
+    extra: hint ? { intro: `${host.AUTO_HINT_INTRO} (힌트 ${hint.no}/4)`, text: hint.text } : null,
+    closeAfter: state.phase === 'asking' ? (hint ? HOST_HINT_MS : HOST_ANSWER_MS) : 0,
+  });
+  if (hint) setTimeout(() => sound.play('hint'), 450);
+  if (state.phase === 'accusing') afterOutOfQuestions(hint ? HOST_HINT_MS : 2600);
+}
+
+/** 질문을 다 쓰면: 진행자가 마무리 대사 → 최종 추리 시트 */
+function afterOutOfQuestions(delay) {
+  sheetHidden = true; // 진행자 말을 다 볼 때까지 시트를 띄우지 않는다
+  renderSheets();
+  clearTimeout(hostTimer);
+  hostTimer = setTimeout(() => {
+    openHost({ line: host.OUT_OF_QUESTIONS, closeAfter: 2600 });
+    setTimeout(() => {
+      sheetHidden = false;
+      if (state.phase === 'accusing') renderSheets();
+    }, 2600);
+  }, delay);
+}
+
+// ---------------------------------------------------------------- 수첩·근접 사진·안내
+
+function openNotebook() {
+  const nb = $('#notebook');
+  nb.classList.add('open');
+  nb.setAttribute('aria-hidden', 'false');
+  sound.play('open');
+  seenNotes = state.hints.length + (state.strongHints || []).length;
+  $('#notebookCount').hidden = true;
+  $('#notebookClose').focus({ preventScroll: true });
+}
+
+function closeNotebook() {
+  const nb = $('#notebook');
+  if (!nb.classList.contains('open')) return;
+  if (nb.contains(document.activeElement)) document.activeElement.blur();
+  nb.classList.remove('open');
+  nb.setAttribute('aria-hidden', 'true');
+}
+
+function openCloseup(id) {
+  const c = state && (state.scenario.closeups || []).find((x) => x.id === id);
+  if (!c) return;
+  const dialog = $('#closeupDialog');
+  $('#closeupImg').src = c.image;
+  $('#closeupImg').alt = `${c.label} 근접 사진`;
+  $('#closeupLabel').textContent = c.label;
+  if (!dialog.open) dialog.showModal();
+  sound.play('open');
+}
+
+function briefKey() {
+  return `briefed_${gameId}`;
+}
+
+function maybeBrief() {
+  if (!state || state.phase !== 'asking' || sessionStorage.getItem(briefKey())) return;
+  $('#briefTitle').textContent = state.scenario.title;
+  $('#briefIntro').textContent = state.scenario.intro;
+  $('#briefing').hidden = false;
+  $('#briefStart').focus({ preventScroll: true });
+}
+
+// ---------------------------------------------------------------- 작은 도우미
+
+function toast(text, kind = 'info', ms = 3800) {
+  const t = $('#toast');
+  clearTimeout(toastTimer);
+  t.textContent = text || '';
+  t.className = `toast ${kind}${text ? ' show' : ''}`;
+  if (text) toastTimer = setTimeout(() => t.classList.remove('show'), ms);
+}
+
+/** confirm() 대신 쓰는 확인 상자. 확인이면 true. */
+function confirmBox(text, okLabel = '확인') {
+  const dialog = $('#confirmDialog');
+  $('#confirmText').textContent = text;
+  $('#confirmOk').textContent = okLabel;
+  return new Promise((resolve) => {
+    const onOk = () => dialog.close('ok');
+    const onCancel = () => dialog.close('cancel');
+    dialog.addEventListener(
+      'close',
+      () => {
+        $('#confirmOk').removeEventListener('click', onOk);
+        $('#confirmCancel').removeEventListener('click', onCancel);
+        resolve(dialog.returnValue === 'ok');
+      },
+      { once: true },
+    );
+    $('#confirmOk').addEventListener('click', onOk);
+    $('#confirmCancel').addEventListener('click', onCancel);
+    dialog.returnValue = '';
+    dialog.showModal();
+    $('#confirmCancel').focus();
+  });
 }

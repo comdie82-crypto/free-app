@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="싱크대 컵 근접 사진: 컵 두 개, 하나의 테두리에 붉은 립스틱 자국">
+  <defs>
+    <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9aa1a6"/>
+      <stop offset="1" stop-color="#4c5257"/>
+    </linearGradient>
+    <linearGradient id="cup" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d9d6cf"/>
+      <stop offset="0.45" stop-color="#fbfaf7"/>
+      <stop offset="1" stop-color="#bdb9b0"/>
+    </linearGradient>
+    <radialGradient id="light" cx="0.5" cy="0.35" r="0.8">
+      <stop offset="0" stop-color="#ffe2b8" stop-opacity="0.15"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.6"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#steel)"/>
+  <!-- 싱크대 안쪽 -->
+  <rect x="40" y="60" width="720" height="500" rx="40" fill="#6c7378" stroke="#3a3f43" stroke-width="6"/>
+  <ellipse cx="640" cy="470" rx="38" ry="16" fill="#2c3034"/>
+  <g stroke="#83898e" stroke-width="2" opacity="0.6">
+    <path d="M90 500 L700 500"/><path d="M90 520 L700 520"/>
+  </g>
+  <!-- 물방울 -->
+  <g fill="#c6d6e0" opacity="0.7">
+    <circle cx="160" cy="470" r="6"/><circle cx="420" cy="520" r="5"/><circle cx="600" cy="380" r="4"/><circle cx="250" cy="150" r="4"/>
+  </g>
+  <!-- 컵 1 (자국 없음) -->
+  <g>
+    <path d="M150 230 L170 430 Q180 456 250 456 Q320 456 330 430 L350 230 Z" fill="url(#cup)" stroke="#9c988f" stroke-width="2"/>
+    <path d="M345 270 C410 270 410 370 335 372" fill="none" stroke="#e8e5de" stroke-width="18"/>
+    <ellipse cx="250" cy="230" rx="100" ry="26" fill="#f6f4ef" stroke="#a7a39a" stroke-width="3"/>
+    <ellipse cx="250" cy="234" rx="86" ry="19" fill="#4a2f1d"/>
+  </g>
+  <!-- 컵 2 (립스틱 자국) -->
+  <g transform="rotate(-8 540 330)">
+    <path d="M440 240 L460 440 Q470 466 540 466 Q610 466 620 440 L640 240 Z" fill="url(#cup)" stroke="#9c988f" stroke-width="2"/>
+    <path d="M635 280 C700 280 700 380 625 382" fill="none" stroke="#e8e5de" stroke-width="18"/>
+    <ellipse cx="540" cy="240" rx="100" ry="26" fill="#f6f4ef" stroke="#a7a39a" stroke-width="3"/>
+    <ellipse cx="540" cy="244" rx="86" ry="19" fill="#4a2f1d"/>
+    <!-- 테두리의 붉은 립스틱 자국 -->
+    <path d="M468 252 Q478 268 500 266 Q512 276 528 268 Q540 274 548 262 L546 256 Q530 262 520 258 Q506 264 496 258 Q480 262 470 248 Z" fill="#b3122e" opacity="0.88"/>
+    <path d="M478 268 Q488 286 506 280" stroke="#b3122e" stroke-width="3" fill="none" opacity="0.5"/>
+  </g>
+  <rect width="800" height="600" fill="url(#light)"/>
+</svg>

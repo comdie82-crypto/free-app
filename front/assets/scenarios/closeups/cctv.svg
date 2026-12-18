@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="CCTV 선반 근접 사진: 꺼진 모니터와 콘센트에서 빠진 녹화기 플러그">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d9cdb6"/>
+      <stop offset="1" stop-color="#a89a80"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1e2226"/>
+      <stop offset="1" stop-color="#07080a"/>
+    </linearGradient>
+    <radialGradient id="light" cx="0.5" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#ffd9a0" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.6"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#wall)"/>
+  <!-- 모니터 (꺼짐) -->
+  <rect x="210" y="40" width="380" height="230" rx="10" fill="#151719" stroke="#000" stroke-width="4"/>
+  <rect x="226" y="54" width="348" height="196" fill="url(#screen)"/>
+  <path d="M240 70 L330 70 L250 200 Z" fill="#fff" opacity="0.05"/>
+  <circle cx="560" cy="262" r="4" fill="#333"/>
+  <rect x="385" y="270" width="30" height="28" fill="#111"/>
+  <!-- 선반 -->
+  <rect x="120" y="298" width="560" height="22" fill="#6b4627"/>
+  <rect x="120" y="318" width="560" height="6" fill="#3e2815"/>
+  <path d="M170 324 L170 380 L210 324 Z" fill="#2b2b2b"/>
+  <path d="M630 324 L630 380 L590 324 Z" fill="#2b2b2b"/>
+  <!-- 녹화기 -->
+  <rect x="250" y="248" width="300" height="50" rx="4" fill="#232527" stroke="#0c0c0d" stroke-width="3"/>
+  <circle cx="275" cy="273" r="5" fill="#3b3b3b"/>
+  <text x="300" y="279" font-family="Arial,sans-serif" font-size="16" fill="#7a7a7a">REC</text>
+  <rect x="470" y="266" width="60" height="12" rx="2" fill="#111"/>
+  <!-- 녹화기 전원선 -->
+  <path d="M540 290 C600 300 640 340 620 400 C600 460 470 450 440 500" fill="none" stroke="#111" stroke-width="7" stroke-linecap="round"/>
+  <!-- 빠진 플러그 -->
+  <g transform="rotate(-25 440 510)">
+    <rect x="410" y="492" width="56" height="38" rx="6" fill="#1a1a1a"/>
+    <rect x="466" y="500" width="22" height="6" fill="#c9c9c9"/>
+    <rect x="466" y="516" width="22" height="6" fill="#c9c9c9"/>
+  </g>
+  <!-- 비어 있는 콘센트 -->
+  <rect x="610" y="460" width="110" height="90" rx="8" fill="#eeeae2" stroke="#9c958a" stroke-width="3"/>
+  <circle cx="665" cy="505" r="26" fill="#ddd7cc" stroke="#9c958a" stroke-width="2"/>
+  <circle cx="655" cy="505" r="5" fill="#333"/>
+  <circle cx="675" cy="505" r="5" fill="#333"/>
+  <rect width="800" height="600" fill="url(#light)"/>
+</svg>

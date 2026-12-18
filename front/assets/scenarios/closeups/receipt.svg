@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="포스기 영수증 근접 사진: 23:40 아메리카노 2">
+  <defs>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5a3b22"/>
+      <stop offset="1" stop-color="#2e1d10"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f4f1e8"/>
+      <stop offset="1" stop-color="#dcd6c6"/>
+    </linearGradient>
+    <radialGradient id="light" cx="0.45" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#ffd9a0" stop-opacity="0.25"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.55"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#wood)"/>
+  <g stroke="#24160b" stroke-width="2" opacity="0.5">
+    <path d="M0 120 C200 110 400 135 800 118" fill="none"/>
+    <path d="M0 300 C220 290 500 320 800 296" fill="none"/>
+    <path d="M0 470 C260 460 520 488 800 466" fill="none"/>
+  </g>
+  <!-- 포스기 출력구 -->
+  <rect x="210" y="0" width="380" height="58" rx="6" fill="#1b1b1d"/>
+  <rect x="250" y="40" width="300" height="10" rx="3" fill="#050506"/>
+  <!-- 영수증 (살짝 말림) -->
+  <g transform="rotate(-3 400 320)">
+    <path d="M268 46 L532 46 L536 560 L520 572 L504 560 L488 572 L472 560 L456 572 L440 560 L424 572 L408 560 L392 572 L376 560 L360 572 L344 560 L328 572 L312 560 L296 572 L280 560 L264 572 Z" fill="url(#paper)" stroke="#bdb6a3" stroke-width="1.5"/>
+    <g font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',monospace" fill="#2b2b2b">
+      <text x="400" y="110" font-size="30" font-weight="700" text-anchor="middle">카페 모퉁이</text>
+      <text x="400" y="142" font-size="17" text-anchor="middle" fill="#555">영 수 증</text>
+      <line x1="290" y1="162" x2="510" y2="162" stroke="#777" stroke-width="2" stroke-dasharray="6 5"/>
+      <text x="290" y="196" font-size="17" fill="#555">품목</text>
+      <text x="510" y="196" font-size="17" fill="#555" text-anchor="end">금액</text>
+      <line x1="290" y1="212" x2="510" y2="212" stroke="#777" stroke-width="1.5" stroke-dasharray="6 5"/>
+      <text x="284" y="262" font-size="24" font-weight="700">23:40 아메리카노 2</text>
+      <text x="510" y="300" font-size="22" text-anchor="end">9,000</text>
+      <line x1="290" y1="326" x2="510" y2="326" stroke="#777" stroke-width="2" stroke-dasharray="6 5"/>
+      <text x="290" y="366" font-size="24" font-weight="700">합계</text>
+      <text x="510" y="366" font-size="24" font-weight="700" text-anchor="end">9,000</text>
+      <text x="290" y="404" font-size="17" fill="#555">결제: 현금</text>
+      <line x1="290" y1="430" x2="510" y2="430" stroke="#777" stroke-width="1.5" stroke-dasharray="6 5"/>
+      <text x="400" y="470" font-size="17" text-anchor="middle" fill="#555">감사합니다</text>
+      <g fill="#333">
+        <rect x="300" y="492" width="4" height="40"/><rect x="310" y="492" width="2" height="40"/><rect x="318" y="492" width="6" height="40"/>
+        <rect x="330" y="492" width="2" height="40"/><rect x="338" y="492" width="4" height="40"/><rect x="348" y="492" width="2" height="40"/>
+        <rect x="356" y="492" width="6" height="40"/><rect x="368" y="492" width="2" height="40"/><rect x="376" y="492" width="4" height="40"/>
+        <rect x="386" y="492" width="6" height="40"/><rect x="398" y="492" width="2" height="40"/><rect x="406" y="492" width="4" height="40"/>
+        <rect x="416" y="492" width="2" height="40"/><rect x="424" y="492" width="6" height="40"/><rect x="436" y="492" width="2" height="40"/>
+        <rect x="444" y="492" width="4" height="40"/><rect x="454" y="492" width="6" height="40"/><rect x="466" y="492" width="2" height="40"/>
+        <rect x="474" y="492" width="4" height="40"/><rect x="484" y="492" width="2" height="40"/><rect x="492" y="492" width="6" height="40"/>
+      </g>
+    </g>
+  </g>
+  <rect width="800" height="600" fill="url(#light)"/>
+</svg>

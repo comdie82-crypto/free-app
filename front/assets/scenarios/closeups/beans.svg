@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="쏟아진 원두 근접 사진: 넘어진 원두 봉지와 바닥에 흩어진 원두">
+  <defs>
+    <linearGradient id="floor" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8b7c66"/>
+      <stop offset="1" stop-color="#4f4436"/>
+    </linearGradient>
+    <radialGradient id="light" cx="0.5" cy="0.3" r="0.9">
+      <stop offset="0" stop-color="#ffd9a0" stop-opacity="0.15"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.6"/>
+    </radialGradient>
+    <g id="bean">
+      <ellipse rx="11" ry="7" fill="#3b2214"/>
+      <path d="M-9 0 Q0 -3 9 0" stroke="#1c0f08" stroke-width="2" fill="none"/>
+    </g>
+  </defs>
+  <rect width="800" height="600" fill="url(#floor)"/>
+  <g stroke="#3d3329" stroke-width="3" opacity="0.6"><path d="M0 200 L800 160"/><path d="M0 420 L800 380"/><path d="M260 0 L200 600"/><path d="M600 0 L560 600"/></g>
+  <!-- 넘어진 원두 봉지 -->
+  <g transform="rotate(-14 260 260)">
+    <path d="M80 180 L380 160 Q420 220 400 330 L100 350 Q70 270 80 180 Z" fill="#3a3a3a" stroke="#1a1a1a" stroke-width="3"/>
+    <rect x="150" y="210" width="170" height="90" rx="6" fill="#d8cdb3"/>
+    <text x="235" y="250" font-family="Georgia,'Malgun Gothic',serif" font-size="26" text-anchor="middle" fill="#3a2a1a">COFFEE</text>
+    <text x="235" y="282" font-family="'Malgun Gothic',sans-serif" font-size="18" text-anchor="middle" fill="#3a2a1a">원두 1kg</text>
+    <path d="M380 160 Q430 190 440 250 Q430 310 400 330" fill="#2a2a2a"/>
+  </g>
+  <!-- 흩어진 원두 -->
+  <g>
+    <use href="#bean" x="460" y="300"/><use href="#bean" x="490" y="320" transform="rotate(30 490 320)"/>
+    <use href="#bean" x="520" y="300"/><use href="#bean" x="470" y="340"/><use href="#bean" x="510" y="350" transform="rotate(-20 510 350)"/>
+    <use href="#bean" x="550" y="330"/><use href="#bean" x="540" y="370"/><use href="#bean" x="580" y="350" transform="rotate(50 580 350)"/>
+    <use href="#bean" x="500" y="390"/><use href="#bean" x="600" y="390"/><use href="#bean" x="570" y="410"/>
+    <use href="#bean" x="630" y="370" transform="rotate(10 630 370)"/><use href="#bean" x="650" y="420"/><use href="#bean" x="530" y="430"/>
+    <use href="#bean" x="620" y="450" transform="rotate(-40 620 450)"/><use href="#bean" x="690" y="440"/><use href="#bean" x="580" y="470"/>
+    <use href="#bean" x="460" y="420"/><use href="#bean" x="700" y="490" transform="rotate(70 700 490)"/><use href="#bean" x="420" y="380"/>
+    <use href="#bean" x="640" y="510"/><use href="#bean" x="730" y="400"/><use href="#bean" x="480" y="470"/><use href="#bean" x="560" y="510"/>
+  </g>
+  <rect width="800" height="600" fill="url(#light)"/>
+</svg>

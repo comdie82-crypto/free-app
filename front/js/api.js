@@ -66,6 +66,9 @@ export const getGame = (id) => request('GET', gamePath(id));
 /** POST /api/games/:id/questions → { answer, newHint, state } */
 export const askQuestion = (id, question) => request('POST', gamePath(id) + '/questions', { question });
 
+/** POST /api/games/:id/strong-hints (본문 없음) → { strongHint, newHints, state }. 질문 2번 차감 (R13) */
+export const useStrongHint = (id) => request('POST', gamePath(id) + '/strong-hints');
+
 /** POST /api/games/:id/finalize → 공개 상태 (phase: accusing) */
 export const finalizeGame = (id) => request('POST', gamePath(id) + '/finalize', {});
 

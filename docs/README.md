@@ -1,6 +1,6 @@
 # 문서 목록과 작업 인덱스
 
-> 문서 상태: v0.5 (2026-12-18) — 질문 받는 캐릭터를 진행자 하린으로 변경
+> 문서 상태: v0.6 (2026-12-18) — WU-12 완료, 캐릭터 이미지 크기 메모
 > 모든 세션은 이 파일부터 읽는다. 여기서 **지금 할 작업에 필요한 문서와 절만** 골라 읽는다.
 
 ## 1. 프로젝트 한 줄 요약
@@ -79,7 +79,7 @@
 | WU-08 | 완료 | [handoff/WU-08.md](handoff/WU-08.md) | `git log --grep "WU-08"` | ref `kulfcjzsbniqtwsbhafv`(서울), advisor security 0, 클라우드 스모크 88개 통과 |
 | WU-09 | 완료 | [handoff/WU-09.md](handoff/WU-09.md) | `git log --grep "WU-09"` | 프론트 `https://free-app-web.onrender.com`, 백엔드 `https://free-app-api.onrender.com`(Free). S1~S7은 API 점검, 로그인 화면 플레이는 WU-10 |
 | WU-11 | 완료 | [handoff/WU-11.md](handoff/WU-11.md) | `git log --grep "WU-11"` | 단위 192·RLS 35·스모크 116 통과. 강한 힌트 API, 클라우드 마이그레이션 적용(advisor Auth 경고 1건은 메모 참고). 아직 push 안 함 |
-| WU-12 | 대기 | | | 캐릭터 이미지 `front/assets/characters/host-harin.png`는 생성·저장됨(아직 커밋 안 함, 오른쪽 아래 Gemini 표시 있음) |
+| WU-12 | 완료 | [handoff/WU-12.md](handoff/WU-12.md) | `git log --grep "WU-12"` | 목업·로컬 백엔드로 데스크톱·375px 한 판, 콘솔 오류 0. ⑩ 배포 헤더는 push 때 적용·확인(메모 참고) |
 | WU-10 | 대기 | | | WU-12 뒤에 진행. 사용자가 개편 전 화면으로 한 판 해 봄 |
 
 ### 사용자가 해야 할 일
@@ -105,3 +105,4 @@
 | 2026-12-18 | TECH_SPEC·WORK_UNITS·CHECKLIST | Supabase 설정 파일 `config.toml` → `config.jsonc` (CLI 3.7 `init` 기본 형식, 항목은 같음). 사용자 확인 후 반영 |
 | 2026-12-18 | PRD·TECH_SPEC·WORK_UNITS·CHECKLIST | 사용자 요청으로 게임 화면 개편 결정: 질문 20번(힌트 5·10·14·17턴), 강한 힌트(질문 2번 차감, 2개), 여성 형사 캐릭터 윤서하 경위, 전체 화면 사진·부드러운 줌·근접 사진(미끼 포함), Web Audio 배경음·효과음. WU-11·WU-12를 WU-10 앞에 추가 |
 | 2026-12-18 | PRD·TECH_SPEC·WORK_UNITS·CHECKLIST·시나리오 | 사용자 요청으로 질문 받는 캐릭터를 형사 윤서하 경위 → 카지노 딜러 느낌의 진행자 NPC '하린'(`assets/characters/host-harin.png`)으로 변경. 이미지는 Gemini로 생성해 사용자가 확인 |
+| 2026-12-18 | PRD | WU-12: 캐릭터 이미지를 Gemini 표시가 있는 아래쪽을 잘라 640×846으로 줄임(4.7 캐릭터 표의 크기 설명만 수정) |

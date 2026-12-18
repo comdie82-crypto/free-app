@@ -3,7 +3,7 @@
 // 응답 모양: 성공이면 { status, body }, 실패면 { status, body: { error: '안내 문구' } }.
 import { MOCK_SCENARIOS } from './mockScenarios.js';
 
-const STORE_KEY = 'mock_games_v1';
+const STORE_KEY = 'mock_games_v2'; // v2: 20턴·강한 힌트 (WU-12). v1 판은 쓰지 않는다
 const MAX_LEN = 200;
 const LATENCY_MS = 300; // 연타 테스트를 위해 일부러 조금 늦게 응답
 
@@ -50,12 +50,22 @@ function publicState(game) {
   const state = {
     id: game.id,
     phase: game.phase,
-    turn: game.history.length,
+    turn: game.turn,
     maxTurns: s.maxTurns,
-    remaining: s.maxTurns - game.history.length,
-    scenario: { title: s.title, intro: s.intro, image: s.image, sceneText: s.sceneText },
+    remaining: Math.max(0, s.maxTurns - game.turn),
+    scenario: {
+      title: s.title,
+      intro: s.intro,
+      image: s.image,
+      sceneText: s.sceneText,
+      character: { ...s.character },
+      closeups: s.closeups.map((c) => ({ id: c.id, label: c.label, rect: { ...c.rect }, image: c.image })),
+    },
     history: game.history.map((h) => ({ ...h })),
     hints: s.hints.filter((h) => game.openHints.includes(h.no)).map((h) => ({ no: h.no, text: h.text })),
+    strongHints: s.strongHints.filter((h) => game.strongHints.includes(h.no)).map((h) => ({ no: h.no, text: h.text })),
+    strongHintsLeft: s.strongHints.length - game.strongHints.length,
+    strongHintCost: s.strongHintCost,
   };
   if (game.phase === 'done') {
     Object.assign(state, {
@@ -68,6 +78,13 @@ function publicState(game) {
     });
   }
   return state;
+}
+
+/** afterTurn이 지금 턴 이하인데 아직 안 열린 힌트를 연다. 새로 열린 것을 돌려준다. */
+function revealHints(scenario, game) {
+  const opened = scenario.hints.filter((h) => h.afterTurn <= game.turn && !game.openHints.includes(h.no));
+  for (const h of opened) game.openHints.push(h.no);
+  return opened;
 }
 
 function newId() {
@@ -115,7 +132,10 @@ export async function mockRequest(userKey, method, path, body = {}) {
     if (!scenario) return fail(400, '알 수 없는 시나리오입니다.');
     let game = games.find((g) => g.scenarioId === scenario.id && g.phase !== 'done');
     if (!game) {
-      game = { id: newId(), scenarioId: scenario.id, phase: 'asking', history: [], openHints: [], accusation: null, result: null };
+      game = {
+        id: newId(), scenarioId: scenario.id, phase: 'asking', turn: 0,
+        history: [], openHints: [], strongHints: [], accusation: null, result: null,
+      };
       mine[game.id] = game;
       saveAll(all);
       return ok(publicState(game), 201);
@@ -123,7 +143,7 @@ export async function mockRequest(userKey, method, path, body = {}) {
     return ok(publicState(game));
   }
 
-  const m = path.match(/^\/api\/games\/([^/]+)(\/questions|\/finalize|\/accusation)?$/);
+  const m = path.match(/^\/api\/games\/([^/]+)(\/questions|\/strong-hints|\/finalize|\/accusation)?$/);
   if (!m) return fail(404, '찾을 수 없습니다.');
   const game = Object.prototype.hasOwnProperty.call(mine, m[1]) ? mine[m[1]] : null;
   if (!game) return fail(404, '게임을 찾을 수 없습니다.'); // 남의 판이어도 같은 응답
@@ -135,17 +155,32 @@ export async function mockRequest(userKey, method, path, body = {}) {
   if (method === 'POST' && action === '/questions') {
     const err = checkText(body.question, '질문', { required: true });
     if (err) return fail(400, err);
-    if (game.phase !== 'asking' || game.history.length >= scenario.maxTurns) {
+    if (game.phase !== 'asking' || game.turn >= scenario.maxTurns) {
       return fail(409, '지금은 질문할 수 없는 단계입니다.');
     }
-    const turn = game.history.length + 1;
+    game.turn += 1;
     const answer = judgeQuestion(scenario, body.question);
-    game.history.push({ turn, question: body.question, answer });
-    const hint = scenario.hints.find((h) => h.afterTurn === turn);
-    if (hint) game.openHints.push(hint.no);
-    if (turn >= scenario.maxTurns) game.phase = 'accusing'; // R6
+    game.history.push({ turn: game.turn, question: body.question, answer });
+    const [hint] = revealHints(scenario, game);
+    if (game.turn >= scenario.maxTurns) game.phase = 'accusing'; // R6
     saveAll(all);
     return ok({ answer, newHint: hint ? { no: hint.no, text: hint.text } : null, state: publicState(game) });
+  }
+
+  if (method === 'POST' && action === '/strong-hints') {
+    // R13: 강한 힌트 하나를 열고 턴을 strongHintCost만큼 올린다. 질문 기록은 만들지 않는다.
+    if (game.phase !== 'asking') return fail(409, '지금은 강한 힌트를 쓸 수 없는 단계입니다.');
+    const next = scenario.strongHints.find((h) => !game.strongHints.includes(h.no));
+    if (!next) return fail(409, '강한 힌트를 모두 썼습니다.');
+    if (scenario.maxTurns - game.turn < scenario.strongHintCost) {
+      return fail(409, '남은 질문이 2번보다 적어 강한 힌트를 쓸 수 없습니다.');
+    }
+    game.turn += scenario.strongHintCost;
+    game.strongHints.push(next.no);
+    const newHints = revealHints(scenario, game).map((h) => ({ no: h.no, text: h.text }));
+    if (game.turn >= scenario.maxTurns) game.phase = 'accusing';
+    saveAll(all);
+    return ok({ strongHint: { no: next.no, text: next.text }, newHints, state: publicState(game) });
   }
 
   if (method === 'POST' && action === '/finalize') {

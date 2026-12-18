@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="에스프레소 머신 옆 근접 사진: 비어 있는 탬퍼 받침">
+  <defs>
+    <linearGradient id="counter" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8f969b"/>
+      <stop offset="1" stop-color="#4a4f53"/>
+    </linearGradient>
+    <linearGradient id="chrome" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6d7377"/>
+      <stop offset="0.4" stop-color="#e4e8ea"/>
+      <stop offset="1" stop-color="#7d8387"/>
+    </linearGradient>
+    <radialGradient id="light" cx="0.45" cy="0.4" r="0.8">
+      <stop offset="0" stop-color="#ffe2b8" stop-opacity="0.15"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.6"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="#cfc4b2"/>
+  <g stroke="#b9ad99" stroke-width="2"><path d="M0 100 H800"/><path d="M0 200 H800"/><path d="M200 0 V300"/><path d="M500 0 V300"/></g>
+  <rect y="300" width="800" height="300" fill="url(#counter)"/>
+  <!-- 에스프레소 머신 (오른쪽) -->
+  <rect x="470" y="40" width="330" height="330" rx="14" fill="url(#chrome)" stroke="#3b3f42" stroke-width="4"/>
+  <rect x="520" y="200" width="200" height="40" rx="8" fill="#2a2d30"/>
+  <rect x="560" y="240" width="40" height="50" fill="#1a1c1e"/>
+  <path d="M600 252 H700" stroke="#1a1c1e" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="560" cy="110" r="22" fill="#25282b"/><circle cx="660" cy="110" r="22" fill="#25282b"/>
+  <!-- 고무 탬퍼 받침 (비어 있음) -->
+  <ellipse cx="260" cy="420" rx="160" ry="54" fill="#000" opacity="0.3"/>
+  <path d="M110 400 Q110 360 260 352 Q410 360 410 400 L410 420 Q410 456 260 462 Q110 456 110 420 Z" fill="#1f1f21"/>
+  <ellipse cx="260" cy="398" rx="148" ry="44" fill="#2b2b2e" stroke="#111" stroke-width="3"/>
+  <!-- 탬퍼가 놓이던 둥근 자리 -->
+  <ellipse cx="300" cy="398" rx="62" ry="22" fill="#18181a" stroke="#3a3a3e" stroke-width="3"/>
+  <ellipse cx="300" cy="398" rx="44" ry="14" fill="none" stroke="#4a3a2c" stroke-width="3" opacity="0.7"/>
+  <!-- 받침 위에 남은 커피 가루 고리 -->
+  <g fill="#5a3f28" opacity="0.8">
+    <circle cx="250" cy="392" r="2"/><circle cx="258" cy="404" r="2"/><circle cx="346" cy="408" r="2"/><circle cx="350" cy="390" r="2"/>
+    <circle cx="300" cy="380" r="2"/><circle cx="276" cy="414" r="2"/><circle cx="330" cy="414" r="2"/>
+  </g>
+  <rect width="800" height="600" fill="url(#light)"/>
+</svg>

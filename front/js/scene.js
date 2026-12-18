@@ -1,0 +1,253 @@
+// 현장 사진 보기: 화면 전체에 사진을 두고 부드럽게 확대(1~6배)·이동한다.
+// - 마우스 휠·트랙패드(ctrl+휠 핀치 포함): 커서 위치를 중심으로 확대/축소
+// - 터치 두 손가락 핀치: 손가락 가운데를 중심으로 확대/축소, 함께 이동
+// - 끌기: 이동
+// - 두 번 누르기: 그 자리 2.5배 확대, 확대된 상태면 원래대로
+// - 근접 사진 위치(핫스팟)는 1.5배 이상 확대했을 때만 은은하게 보이고 누를 수 있다
+import { el } from './ui.js';
+
+const MIN_SCALE = 1;
+const MAX_SCALE = 6;
+const DOUBLE_TAP_SCALE = 2.5;
+const HOTSPOT_SCALE = 1.5;
+const TAP_MOVE = 8; // px: 이보다 덜 움직이면 '누르기'
+const DOUBLE_TAP_MS = 320;
+
+export function createScene({ viewport, canvas, image, hotspotLayer, onOpenCloseup, onScaleChange }) {
+  let natural = { w: 16, h: 9 };
+  let base = { w: 0, h: 0 }; // 1배일 때 사진 크기 (화면에 꽉 차게, 비율 유지)
+  const cur = { s: 1, x: 0, y: 0 };
+  const target = { s: 1, x: 0, y: 0 };
+  let raf = 0;
+
+  const pointers = new Map();
+  let gesture = null; // { kind: 'pan'|'pinch', ... }
+  let lastTap = null;
+
+  // ---- 배치 계산 ----
+
+  function layout() {
+    const W = viewport.clientWidth;
+    const H = viewport.clientHeight;
+    const k = Math.min(W / natural.w, H / natural.h);
+    base = { w: natural.w * k, h: natural.h * k };
+    canvas.style.width = `${base.w}px`;
+    canvas.style.height = `${base.h}px`;
+    Object.assign(target, clamp(target.s, target.x, target.y));
+    Object.assign(cur, clamp(cur.s, cur.x, cur.y));
+    apply();
+  }
+
+  function clamp(s, x, y) {
+    const W = viewport.clientWidth;
+    const H = viewport.clientHeight;
+    s = Math.min(MAX_SCALE, Math.max(MIN_SCALE, s));
+    const w = base.w * s;
+    const h = base.h * s;
+    x = w <= W ? (W - w) / 2 : Math.min(0, Math.max(W - w, x));
+    y = h <= H ? (H - h) / 2 : Math.min(0, Math.max(H - h, y));
+    return { s, x, y };
+  }
+
+  function apply() {
+    canvas.style.transform = `translate3d(${cur.x}px, ${cur.y}px, 0) scale(${cur.s})`;
+    const showSpots = cur.s >= HOTSPOT_SCALE;
+    hotspotLayer.classList.toggle('visible', showSpots);
+    // 확대가 커질수록 핫스팟 테두리가 두꺼워지지 않게
+    canvas.style.setProperty('--inv-scale', String(1 / cur.s));
+    if (onScaleChange) onScaleChange(cur.s);
+  }
+
+  /** 즉시 이동 (끌기·핀치) */
+  function setNow(s, x, y) {
+    cancelAnimationFrame(raf);
+    raf = 0;
+    const c = clamp(s, x, y);
+    Object.assign(cur, c);
+    Object.assign(target, c);
+    apply();
+  }
+
+  /** 부드럽게 이동 (휠·두 번 누르기·버튼) */
+  function animateTo(s, x, y) {
+    Object.assign(target, clamp(s, x, y));
+    if (!raf) raf = requestAnimationFrame(step);
+  }
+
+  function step() {
+    const ease = 0.22;
+    cur.s += (target.s - cur.s) * ease;
+    cur.x += (target.x - cur.x) * ease;
+    cur.y += (target.y - cur.y) * ease;
+    const done =
+      Math.abs(target.s - cur.s) < 0.001 && Math.abs(target.x - cur.x) < 0.3 && Math.abs(target.y - cur.y) < 0.3;
+    if (done) Object.assign(cur, target);
+    apply();
+    raf = done ? 0 : requestAnimationFrame(step);
+  }
+
+  /** 화면 좌표 (px, py)를 중심으로 배율 newS가 되도록 (목표값 기준) */
+  function zoomAround(px, py, newS, from = target) {
+    const cx = (px - from.x) / from.s;
+    const cy = (py - from.y) / from.s;
+    const s = Math.min(MAX_SCALE, Math.max(MIN_SCALE, newS));
+    return { s, x: px - s * cx, y: py - s * cy };
+  }
+
+  function localPoint(e) {
+    const r = viewport.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+
+  // ---- 휠 ----
+
+  viewport.addEventListener(
+    'wheel',
+    (e) => {
+      e.preventDefault();
+      let dy = e.deltaY;
+      if (e.deltaMode === 1) dy *= 16;
+      else if (e.deltaMode === 2) dy *= viewport.clientHeight;
+      const speed = e.ctrlKey ? 0.01 : 0.0018; // ctrl+휠 = 트랙패드 핀치
+      const factor = Math.exp(-dy * speed);
+      const p = localPoint(e);
+      const z = zoomAround(p.x, p.y, target.s * factor);
+      animateTo(z.s, z.x, z.y);
+    },
+    { passive: false },
+  );
+
+  // ---- 포인터 (마우스·터치·펜) ----
+
+  viewport.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    viewport.setPointerCapture(e.pointerId);
+    const p = localPoint(e);
+    pointers.set(e.pointerId, p);
+    if (pointers.size === 1) {
+      gesture = { kind: 'pan', start: p, from: { ...cur }, moved: 0, target: e.target };
+    } else if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      gesture = {
+        kind: 'pinch',
+        dist: Math.hypot(a.x - b.x, a.y - b.y) || 1,
+        mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
+        from: { ...cur },
+      };
+    }
+    viewport.classList.add('grabbing');
+  });
+
+  viewport.addEventListener('pointermove', (e) => {
+    if (!pointers.has(e.pointerId) || !gesture) return;
+    const p = localPoint(e);
+    pointers.set(e.pointerId, p);
+    if (gesture.kind === 'pan' && pointers.size === 1) {
+      const dx = p.x - gesture.start.x;
+      const dy = p.y - gesture.start.y;
+      gesture.moved = Math.max(gesture.moved, Math.hypot(dx, dy));
+      if (gesture.moved > TAP_MOVE) setNow(gesture.from.s, gesture.from.x + dx, gesture.from.y + dy);
+    } else if (gesture.kind === 'pinch' && pointers.size >= 2) {
+      const [a, b] = [...pointers.values()];
+      const dist = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+      const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      const z = zoomAround(gesture.mid.x, gesture.mid.y, gesture.from.s * (dist / gesture.dist), gesture.from);
+      setNow(z.s, z.x + (mid.x - gesture.mid.x), z.y + (mid.y - gesture.mid.y));
+    }
+  });
+
+  function endPointer(e) {
+    if (!pointers.has(e.pointerId)) return;
+    const p = localPoint(e);
+    pointers.delete(e.pointerId);
+    if (gesture && gesture.kind === 'pan' && pointers.size === 0 && e.type === 'pointerup') {
+      if (gesture.moved <= TAP_MOVE) handleTap(p, gesture.target);
+    }
+    if (pointers.size === 0) {
+      gesture = null;
+      viewport.classList.remove('grabbing');
+    } else if (pointers.size === 1) {
+      // 핀치 중 한 손가락을 떼면 남은 손가락으로 이어서 이동
+      const [rest] = [...pointers.values()];
+      gesture = { kind: 'pan', start: rest, from: { ...cur }, moved: TAP_MOVE + 1, target: null };
+    }
+  }
+  viewport.addEventListener('pointerup', endPointer);
+  viewport.addEventListener('pointercancel', endPointer);
+
+  function handleTap(p, tapTarget) {
+    const spot = tapTarget && tapTarget.closest && tapTarget.closest('.hotspot');
+    if (spot && hotspotLayer.classList.contains('visible')) {
+      lastTap = null;
+      onOpenCloseup(spot.dataset.id);
+      return;
+    }
+    const now = performance.now();
+    if (lastTap && now - lastTap.t < DOUBLE_TAP_MS && Math.hypot(p.x - lastTap.x, p.y - lastTap.y) < 30) {
+      lastTap = null;
+      if (target.s > 1.05) reset();
+      else {
+        const z = zoomAround(p.x, p.y, DOUBLE_TAP_SCALE);
+        animateTo(z.s, z.x, z.y);
+      }
+      return;
+    }
+    lastTap = { t: now, x: p.x, y: p.y };
+  }
+
+  viewport.addEventListener('dblclick', (e) => e.preventDefault());
+
+  // ---- 공개 함수 ----
+
+  function reset() {
+    animateTo(1, 0, 0);
+  }
+
+  function zoomBy(factor) {
+    const z = zoomAround(viewport.clientWidth / 2, viewport.clientHeight / 2, target.s * factor);
+    animateTo(z.s, z.x, z.y);
+  }
+
+  function setImage(src, alt) {
+    if (image.getAttribute('src') !== src) {
+      image.addEventListener(
+        'load',
+        () => {
+          natural = { w: image.naturalWidth || 16, h: image.naturalHeight || 9 };
+          layout();
+        },
+        { once: true },
+      );
+      image.src = src;
+    }
+    image.alt = alt;
+  }
+
+  /** closeups: [{ id, label, rect: {x,y,w,h} (%) }] */
+  function setHotspots(closeups) {
+    hotspotLayer.replaceChildren(
+      ...(closeups || []).map((c) => {
+        const btn = el('button', {
+          className: 'hotspot',
+          attrs: { type: 'button', 'data-id': c.id, 'aria-label': `${c.label} 자세히 보기`, title: c.label },
+        });
+        btn.style.left = `${c.rect.x}%`;
+        btn.style.top = `${c.rect.y}%`;
+        btn.style.width = `${c.rect.w}%`;
+        btn.style.height = `${c.rect.h}%`;
+        // 키보드 사용자는 배율과 상관없이 Enter로 열 수 있다
+        btn.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onOpenCloseup(c.id);
+          }
+        });
+        return btn;
+      }),
+    );
+  }
+
+  new ResizeObserver(() => layout()).observe(viewport);
+
+  return { setImage, setHotspots, reset, zoomBy, getScale: () => cur.s };
+}
