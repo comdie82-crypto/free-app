@@ -1,0 +1,290 @@
+# 2. 기술명세서 (TECH SPEC)
+
+> 문서 상태: v0.2 (2026-12-18) — 결정 사항 D1~D4 반영 (13장)
+> 이전 문서: [1_PRD.md](1_PRD.md) · 다음 문서: [3_WORK_UNITS.md](3_WORK_UNITS.md)
+
+## 1. 전체 구성
+
+```
+ 브라우저
+   │  ① 가입·로그인 (supabase-js, 공개 키)
+   ├──────────────────────────────▶ Supabase Auth
+   │                                     │ 액세스 토큰(JWT) 발급
+   │  ② 게임 API 호출 (Authorization: Bearer <토큰>)
+   ▼                                     ▼
+ front/ (HTML·CSS·JS)  ──────▶  back/ (Node.js + Express)
+                                  │ 토큰 검증 → 게임 규칙 판단
+                                  │ 시나리오 JSON 읽기 (back/scenarios)
+                                  ▼
+                           DB/ (Supabase Postgres, RLS)
+```
+
+- **프론트엔드**는 로그인만 Supabase와 직접 하고, 게임 데이터는 **모두 백엔드 API**로 주고받는다.
+- **백엔드**만 게임 규칙을 판단하고 DB에 쓴다. 정답이 든 시나리오 JSON은 백엔드에만 있다.
+- **DB**는 모든 테이블에 RLS를 켠다. 사용자는 자기 데이터만 읽을 수 있고, 쓰기 정책은 두지 않는다.
+
+## 2. 기술 스택
+
+| 영역 | 기술 | 비고 |
+|------|------|------|
+| 프론트엔드 | HTML, CSS, JavaScript (ES 모듈) | 프레임워크·빌드 도구 없음 |
+| 로그인 라이브러리 | `@supabase/supabase-js` v2 | 버전을 고정해 CDN에서 불러옴 |
+| 백엔드 | Node.js 26, Express 5 | |
+| 백엔드 보안 | `helmet`(보안 헤더·CSP), `cors` | |
+| DB·로그인 | Supabase (Postgres 17, Auth) | |
+| DB 관리 | Supabase CLI (`DB/` 폴더), Supabase MCP | 마이그레이션 SQL로 관리 |
+| 테스트 | `node:test` (Node 내장) | 게임 엔진 단위 테스트 |
+| 배포 | Render (프론트엔드·백엔드), Supabase 클라우드 (DB·로그인) | 무료 요금제 |
+
+## 3. 폴더 구조
+
+```
+/
+├─ CLAUDE.md
+├─ docs/                       계획 문서
+├─ front/                      프론트엔드 (정적 파일)
+│  ├─ index.html               시나리오 목록
+│  ├─ login.html               로그인·가입
+│  ├─ game.html                게임·최종 추리·결과
+│  ├─ css/style.css
+│  ├─ js/
+│  │  ├─ config.js             Supabase 주소·공개 키·API 주소 (공개 값만)
+│  │  ├─ auth.js               supabase-js 로그인·세션·로그인 필요 페이지 가드
+│  │  ├─ api.js                백엔드 호출 (토큰 자동 첨부)
+│  │  └─ game.js               게임 화면
+│  └─ assets/scenarios/        시나리오 그림 (SVG 등)
+├─ back/                       백엔드
+│  ├─ package.json
+│  ├─ .env.example             환경 변수 이름만 (값 없음)
+│  ├─ src/
+│  │  ├─ server.js             Express 시작, 보안 미들웨어
+│  │  ├─ config.js             환경 변수 읽기·검사
+│  │  ├─ auth.js               토큰 검증 미들웨어
+│  │  ├─ db.js                 Supabase 클라이언트 (비밀 키, 서버 전용)
+│  │  ├─ routes/               API 라우트
+│  │  ├─ engine/               게임 엔진 (순수 함수)
+│  │  │  ├─ normalize.js
+│  │  │  ├─ judgeQuestion.js
+│  │  │  ├─ hints.js
+│  │  │  └─ judgeFinal.js
+│  │  └─ scenarios.js          시나리오 JSON 불러오기·검사
+│  ├─ scenarios/               시나리오 JSON (정답 포함, 공개 금지)
+│  │  └─ cafe-after-hours.json
+│  └─ test/                    엔진 단위 테스트
+└─ DB/                         DB (Supabase CLI 작업 폴더)
+   └─ supabase/
+      ├─ config.toml           로컬 설정 + Auth 설정(비밀번호 정책 등)
+      └─ migrations/           테이블·RLS SQL
+```
+
+- Supabase CLI는 `npx supabase --workdir DB <명령>`으로 `DB/` 폴더를 작업 폴더로 쓴다.
+
+## 4. 실행 환경
+
+| 구분 | 로컬 단계 | 배포 단계 |
+|------|-----------|-----------|
+| 프론트엔드 | 정적 파일 서버 `http://localhost:5173` | Render Static Site (HTTPS) |
+| 백엔드 | `node back/src/server.js` → `http://localhost:3000` | Render Web Service (HTTPS) |
+| DB·로그인 | Supabase 로컬 스택 (Docker, `http://127.0.0.1:54321`) | Supabase 클라우드 프로젝트 (서울 리전) |
+| 비밀 값 | `back/.env` (git 제외) | Render 환경 변수 |
+
+**이식을 쉽게 하는 원칙**
+- 코드에 주소나 키를 적지 않는다. 모두 환경 변수나 `front/js/config.js`에서 읽는다.
+- DB 변경은 `DB/supabase/migrations/`의 SQL 파일로만 한다. 로컬에서 쓴 SQL을 클라우드에 그대로 적용한다.
+- Auth 설정(비밀번호 정책, 이메일 확인 끔, 돌아올 주소)은 `DB/supabase/config.toml`에 적어 로컬과 클라우드를 같게 맞춘다.
+
+## 5. 로그인 (Supabase Auth)
+
+### 5.1 흐름
+1. `login.html`에서 `supabase.auth.signUp()` / `signInWithPassword()`를 부른다.
+2. supabase-js가 세션(액세스 토큰·갱신 토큰)을 브라우저에 보관하고 자동 갱신한다.
+3. 로그인이 필요한 페이지는 시작할 때 세션을 확인하고, 없으면 `login.html`로 보낸다.
+4. `api.js`가 모든 백엔드 요청에 `Authorization: Bearer <액세스 토큰>`을 붙인다.
+5. 백엔드 `auth.js`가 `supabase.auth.getUser(token)`으로 토큰을 검증하고 `req.user.id`를 정한다. 실패하면 401.
+
+### 5.2 Auth 설정 (`config.toml` → 로컬·클라우드 동일)
+| 설정 | 값 | 근거 |
+|------|-----|------|
+| `auth.minimum_password_length` | `8` | SEC-02 |
+| `auth.password_requirements` | `"lower_upper_letters_digits"` | SEC-02 |
+| `auth.email.enable_confirmations` | `false` | MVP 결정 (실사용 전 켬) |
+| `auth.site_url` | 프론트엔드 주소 | SEC-10 |
+| `auth.additional_redirect_urls` | 로컬·배포 프론트엔드 주소 | SEC-10 |
+| HaveIBeenPwned 검사 | 끔 | MVP 결정 |
+| CAPTCHA | 끔 | MVP 결정 |
+
+## 6. DB 설계
+
+### 6.1 테이블
+
+**`games`** — 한 판
+| 컬럼 | 타입 | 설명 |
+|------|------|------|
+| `id` | `uuid` PK, 기본값 `gen_random_uuid()` | |
+| `user_id` | `uuid` NOT NULL, FK → `auth.users(id)` ON DELETE CASCADE | 판의 주인 |
+| `scenario_id` | `text` NOT NULL | 시나리오 JSON 파일 이름 |
+| `phase` | `text` NOT NULL, `asking` / `final` / `done` | 진행 단계 |
+| `turn` | `int` NOT NULL 기본 0, 0~10 | 처리한 질문 수 |
+| `revealed_hints` | `int[]` NOT NULL 기본 `{}` | 열린 힌트 번호 |
+| `final_input` | `jsonb` | 범인·범행 방식·결정적 모순 입력 |
+| `item_results` | `jsonb` | 항목별 충족 여부 |
+| `verdict` | `text`, `perfect` / `partial` / `unsolved` | 최종 판정 |
+| `created_at`, `updated_at`, `finished_at` | `timestamptz` | |
+
+- 사용자·시나리오마다 진행 중인 판(`phase <> 'done'`)은 **1개만** (부분 유니크 인덱스). 이어하기의 기준이 된다.
+
+**`game_questions`** — 질문 기록
+| 컬럼 | 타입 | 설명 |
+|------|------|------|
+| `id` | `bigint` PK identity | |
+| `game_id` | `uuid` NOT NULL, FK → `games(id)` ON DELETE CASCADE | |
+| `user_id` | `uuid` NOT NULL | RLS 검사를 단순하게 하려고 함께 저장 |
+| `turn` | `int` NOT NULL, 1~10 | `(game_id, turn)` 유니크 |
+| `question` | `text` NOT NULL, 200자 이하 | |
+| `answer` | `text` NOT NULL, `yes` / `no` / `partial` / `irrelevant` | |
+| `matched` | `boolean` NOT NULL | 키워드에 걸렸는지 (D-03 보강용) |
+| `created_at` | `timestamptz` | |
+
+### 6.2 RLS
+| 테이블 | RLS | 정책 |
+|--------|-----|------|
+| `games` | 켬 | `authenticated`는 `user_id = (select auth.uid())`인 행만 SELECT. INSERT/UPDATE/DELETE 정책 없음 |
+| `game_questions` | 켬 | 위와 같음 |
+
+- 쓰기는 백엔드가 **비밀 키**로만 한다. 비밀 키는 RLS를 건너뛰므로, 백엔드는 모든 쿼리에 `user_id = req.user.id` 조건을 직접 붙인다.
+- `anon` 역할에는 아무 권한도 주지 않는다.
+- 사용자가 공개 키로 DB에 직접 써서 턴이나 판정을 조작하는 일을 막기 위해 쓰기 정책을 두지 않는다.
+
+### 6.3 동시 요청 처리
+- 질문 처리 시 `UPDATE games SET turn = turn + 1 ... WHERE id = $1 AND user_id = $2 AND phase = 'asking' AND turn = $3`처럼 **현재 턴을 조건으로** 올린다. 바뀐 행이 없으면 409. 질문을 두 번 빨리 보내도 턴이 건너뛰지 않는다.
+- `(game_id, turn)` 유니크 제약이 한 번 더 막는다.
+
+## 7. 백엔드 API
+
+모든 `/api/*`(health 제외)는 로그인 필요. 응답은 JSON.
+
+| 메서드 | 경로 | 설명 | 주요 응답 |
+|--------|------|------|-----------|
+| GET | `/api/health` | 상태 확인 (로그인 불필요) | `{ ok: true }` |
+| GET | `/api/scenarios` | 시나리오 목록 + 내 진행 중 판·최고 판정 | `[{ id, title, inProgressGameId, bestVerdict }]` |
+| POST | `/api/games` | `{ scenarioId }` 진행 중 판이 있으면 그 판, 없으면 새 판 | 공개 상태 |
+| GET | `/api/games/:id` | 판 상태 | 공개 상태 (끝난 판이면 결과 포함) |
+| POST | `/api/games/:id/questions` | `{ question }` 질문 1개 처리 | `{ answer, newHint, state }` |
+| POST | `/api/games/:id/finalize` | 질문을 끝내고 최종 추리 단계로 | 공개 상태 |
+| POST | `/api/games/:id/accusation` | `{ culprit, method, contradiction }` 최종 추리 | 결과 |
+
+**공개 상태** (게임 중 브라우저로 보내는 것)
+```json
+{
+  "id": "…", "phase": "asking", "turn": 3, "maxTurns": 10, "remaining": 7,
+  "scenario": { "title": "…", "intro": "…", "image": "assets/scenarios/cafe-after-hours.svg", "sceneText": "…" },
+  "history": [{ "turn": 1, "question": "…", "answer": "no" }],
+  "hints": [{ "no": 1, "text": "…" }]
+}
+```
+- **결과** (`phase = done`일 때만): `verdict`, `itemResults`, `truth`, `clueExplanations`, `decoyExplanations`.
+- 답 종류·판정 키워드·잠긴 힌트 문장은 어떤 응답에도 넣지 않는다.
+
+**오류 응답**
+| 코드 | 경우 |
+|------|------|
+| 400 | 입력 검증 실패 (빈 값, 200자 초과, 모르는 시나리오) |
+| 401 | 토큰 없음·만료·위조 |
+| 404 | 판이 없거나 **내 판이 아님** (남의 판이 있는지도 알려 주지 않음) |
+| 409 | 단계가 맞지 않음 (10턴 소진 뒤 질문, 최종 추리 두 번 등) |
+| 500 | 서버 오류 (내부 정보·스택은 응답에 넣지 않음) |
+
+## 8. 게임 엔진 (`back/src/engine/`)
+
+DB와 상관없는 **순수 함수**로 만들어 단위 테스트한다.
+
+| 함수 | 입력 → 출력 | 규칙 |
+|------|-------------|------|
+| `normalize(text)` | 문자열 → 문자열 | 공백·문장부호 제거, 영문 소문자 |
+| `judgeQuestion(scenario, question)` | → `{ answer, matched }` | ① 조합 규칙 → ② `no` → `partial` → `yes` 순서 키워드 → ③ 없으면 `irrelevant` |
+| `hintsToReveal(scenario, turn)` | → 힌트 번호 목록 | 시나리오의 `hints[].afterTurn`이 `turn` 이하인 것 |
+| `judgeFinal(scenario, input)` | → `{ items, verdict }` | 항목별 `any`/`allGroups` 조건, 충족 3 = `perfect`, 2 = `partial`, 1 이하 = `unsolved` |
+
+## 9. 시나리오 JSON 형식 (`back/scenarios/*.json`)
+
+```json
+{
+  "id": "cafe-after-hours",
+  "title": "마감 후 카페",
+  "intro": "…",
+  "image": "assets/scenarios/cafe-after-hours.svg",
+  "sceneText": "그림을 글로 묘사한 장면 설명",
+  "maxTurns": 10,
+  "options": { "hintPenalty": { "enabled": false, "points": 0 }, "timeLimit": { "enabled": false, "seconds": 0 } },
+  "answerRules": {
+    "combos": [{ "all": [["사고", "미끄러"], ["꾸미", "위장", "조작"]], "answer": "yes" }],
+    "no": ["사고", "미끄러", "자살", "강도"],
+    "partial": ["물", "머리"],
+    "yes": ["살인", "타살", "동업자", "탬퍼"]
+  },
+  "hints": [{ "no": 1, "afterTurn": 3, "text": "…" }],
+  "final": {
+    "culprit": { "type": "any", "keywords": ["서지안", "동업자"] },
+    "method": { "type": "allGroups", "groups": [["탬퍼", "둔기"], ["위장", "사고처럼"]] },
+    "contradiction": { "type": "any", "keywords": ["영수증", "립스틱"] }
+  },
+  "truth": "…",
+  "clues": [{ "name": "영수증", "explanation": "…" }],
+  "decoys": [{ "name": "쏟아진 원두", "explanation": "…" }]
+}
+```
+- 서버가 켜질 때 모든 시나리오 파일의 형식을 검사한다. 틀리면 서버를 시작하지 않는다.
+- `back/scenarios/`는 정적 파일로 제공하지 않는다.
+
+## 10. 보안 구현
+
+| PRD ID | 구현 |
+|--------|------|
+| SEC-01 | Supabase Auth만 사용. 백엔드는 비밀번호를 받지 않는다 |
+| SEC-02 | `config.toml` Auth 설정 (5.2) + 가입 화면에 규칙 안내 |
+| SEC-03 | `auth.js` 미들웨어가 `/api/*` 전체에 적용 |
+| SEC-04 | 비밀 키는 `back/.env`·Render 환경 변수에만. `front/js/config.js`에는 공개 키만. 커밋 전 `sb_secret_`, `service_role`, `rnd_` 문자열 검색 |
+| SEC-05 | 6.2 RLS. 배포 뒤 계정 2개로 확인 |
+| SEC-06 | 시나리오 JSON은 `back/`에만. 응답 형태를 7장대로 고정 |
+| SEC-07 | 6.3 조건부 갱신, 단계 검사, 턴·힌트는 서버 값만 사용 |
+| SEC-08 | `express.json({ limit: '10kb' })`, 필드별 타입·길이 검사 |
+| SEC-09 | 프론트는 `textContent`로만 출력 (`innerHTML`에 사용자 입력 금지). `helmet` CSP |
+| SEC-10 | `cors({ origin: ALLOWED_ORIGINS })`, Render HTTPS, Supabase Site URL·허용 목록 |
+| SEC-11 | Supabase MCP `get_advisors` (security, performance) |
+
+## 11. 환경 변수
+
+| 이름 | 위치 | 공개 여부 | 설명 |
+|------|------|-----------|------|
+| `SUPABASE_URL` | back, front | 공개 | Supabase 주소 |
+| `SUPABASE_PUBLISHABLE_KEY` | front | 공개 | 공개 키 (anon) |
+| `SUPABASE_SECRET_KEY` | back | **비밀** | 비밀 키 (service_role). 백엔드 전용 |
+| `ALLOWED_ORIGINS` | back | 공개 | CORS 허용 프론트엔드 주소 (쉼표 구분) |
+| `PORT` | back | 공개 | Render가 정해 줌 |
+| `API_BASE_URL` | front | 공개 | 백엔드 주소 |
+
+- 프론트엔드 값은 `front/js/config.js`에 들어간다. 배포 때는 Render 빌드 명령이 환경 변수로 이 파일을 만든다.
+
+## 12. 배포 절차와 도구 (MCP 우선)
+
+| 작업 | 도구 | 이유 |
+|------|------|------|
+| Supabase 프로젝트 확인·생성 | MCP `list_projects` / `create_project` | |
+| 마이그레이션 적용 | MCP `apply_migration` (`DB/supabase/migrations/` 파일 내용) | |
+| 테이블·RLS 확인 | MCP `list_tables`, `execute_sql` | |
+| 공개 키·주소 확인 | MCP `get_publishable_keys`, `get_project_url` | |
+| Auth 설정 반영 (비밀번호 정책, 이메일 확인, 주소) | CLI `supabase config push` | MCP에 Auth 설정 도구가 없음 |
+| 비밀 키 확인 | CLI `supabase projects api-keys` 또는 대시보드 | MCP가 비밀 키를 주지 않음 |
+| 보안 점검 | MCP `get_advisors` | |
+| Render 서비스 생성 | MCP `create_static_site`, `create_web_service` | 쓰기 가능한 키로 교체 후 (13장 D4) |
+| Render 환경 변수 | MCP `update_environment_variables` | 쓰기 권한 필요 |
+| 배포 확인·로그 | MCP `list_deploys`, `list_logs` | |
+
+## 13. 결정 사항
+
+| # | 질문 | 결정 | 따라오는 일 |
+|---|------|------|-------------|
+| D1 | 로컬 단계 DB·로그인 | WSL2 + Docker Desktop 설치 후 Supabase 로컬 스택(`npx supabase --workdir DB start`) | 설치·재부팅은 사용자가 관리자 권한으로 진행. 로컬 주소: API `http://127.0.0.1:54321`, Studio `http://127.0.0.1:54323` |
+| D2 | Render 배포 형태 | 서비스 2개: `front/` Static Site + `back/` Web Service | CORS에 프론트 주소 등록, 프론트 `API_BASE_URL`에 백엔드 주소 |
+| D3 | 배포용 Supabase 프로젝트 | 서울 리전(`ap-northeast-2`)에 새 프로젝트 생성 | MCP `create_project` 전에 비용(무료) 확인. 기존 프랑크푸르트 프로젝트는 건드리지 않음 |
+| D4 | Render API 키 | 쓰기 가능한 키를 사용자가 새로 발급해 `RENDER_API_KEY` 교체 | 기존 읽기 전용 키는 교체 후 폐기. 배포는 MCP로 진행 |
