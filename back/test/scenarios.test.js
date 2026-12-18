@@ -38,7 +38,7 @@ describe('실제 시나리오 cafe-after-hours', () => {
     const s = map.get('cafe-after-hours');
     assert.equal(s.title, '마감 후 카페');
     assert.equal(s.image, 'assets/scenarios/cafe-after-hours.png');
-    assert.equal(s.maxTurns, 10);
+    assert.equal(s.maxTurns, 20);
   });
 
   test('읽은 시나리오는 고칠 수 없다(freeze)', () => {
@@ -47,15 +47,39 @@ describe('실제 시나리오 cafe-after-hours', () => {
     assert.ok(Object.isFrozen(s.answerRules.yes));
   });
 
-  test('힌트 4개가 3·5·7·9턴에 열린다', () => {
+  test('힌트 4개가 5·10·14·17턴에 열린다', () => {
     const s = loadScenarioFile(CAFE_PATH);
     assert.equal(s.hints.length, 4);
-    assert.deepEqual(hintsToReveal(s, 2), []);
-    assert.deepEqual(hintsToReveal(s, 3), [1]);
-    assert.deepEqual(hintsToReveal(s, 5), [1, 2]);
-    assert.deepEqual(hintsToReveal(s, 7), [1, 2, 3]);
-    assert.deepEqual(hintsToReveal(s, 9), [1, 2, 3, 4]);
-    assert.deepEqual(hintsToReveal(s, 10), [1, 2, 3, 4]);
+    assert.deepEqual(hintsToReveal(s, 4), []);
+    assert.deepEqual(hintsToReveal(s, 5), [1]);
+    assert.deepEqual(hintsToReveal(s, 9), [1]);
+    assert.deepEqual(hintsToReveal(s, 10), [1, 2]);
+    assert.deepEqual(hintsToReveal(s, 13), [1, 2]);
+    assert.deepEqual(hintsToReveal(s, 14), [1, 2, 3]);
+    assert.deepEqual(hintsToReveal(s, 16), [1, 2, 3]);
+    assert.deepEqual(hintsToReveal(s, 17), [1, 2, 3, 4]);
+    assert.deepEqual(hintsToReveal(s, 20), [1, 2, 3, 4]);
+  });
+
+  test('강한 힌트 2개, 1개당 질문 2번', () => {
+    const s = loadScenarioFile(CAFE_PATH);
+    assert.deepEqual(s.strongHints.map((h) => h.no), [1, 2]);
+    assert.equal(s.strongHintCost, 2);
+  });
+
+  test('캐릭터는 윤서하 경위, 이미지 경로', () => {
+    const s = loadScenarioFile(CAFE_PATH);
+    assert.deepEqual({ ...s.character }, { name: '윤서하 경위', image: 'assets/characters/yoon-seoha.png' });
+  });
+
+  test('근접 사진 7곳 (단서·미끼), 사진 안의 위치, 단서/미끼 구분 정보 없음', () => {
+    const s = loadScenarioFile(CAFE_PATH);
+    assert.deepEqual(s.closeups.map((c) => c.id), ['receipt', 'memo', 'cups', 'cctv', 'tamper-holder', 'beans', 'menu']);
+    for (const c of s.closeups) {
+      assert.deepEqual(Object.keys(c).sort(), ['id', 'image', 'label', 'rect']);
+      assert.equal(c.image, `assets/scenarios/closeups/${c.id}.svg`);
+      assert.ok(c.rect.x + c.rect.w <= 100 && c.rect.y + c.rect.h <= 100);
+    }
   });
 
   test('확장 옵션은 꺼져 있다', () => {
@@ -84,6 +108,7 @@ describe('형식이 틀린 시나리오는 거부한다', () => {
     ['image가 외부 주소', (s) => { s.image = 'https://example.com/a.svg'; }],
     ['maxTurns 0', (s) => { s.maxTurns = 0; }],
     ['maxTurns 문자열', (s) => { s.maxTurns = '10'; }],
+    ['maxTurns가 DB 상한 50 초과', (s) => { s.maxTurns = 51; }],
     ['options 없음', (s) => { delete s.options; }],
     ['options.hintPenalty.enabled 문자열', (s) => { s.options.hintPenalty.enabled = 'no'; }],
     ['answerRules 없음', (s) => { delete s.answerRules; }],
@@ -95,8 +120,29 @@ describe('형식이 틀린 시나리오는 거부한다', () => {
     ['조합 규칙 그룹이 비어 있음', (s) => { s.answerRules.combos[0].all = [[], ['a']]; }],
     ['hints 비어 있음', (s) => { s.hints = []; }],
     ['힌트 번호 중복', (s) => { s.hints[1].no = 1; }],
-    ['힌트 afterTurn이 maxTurns보다 큼', (s) => { s.hints[0].afterTurn = 11; }],
+    ['힌트 afterTurn이 maxTurns보다 큼', (s) => { s.hints[0].afterTurn = 21; }],
     ['힌트 text 없음', (s) => { delete s.hints[0].text; }],
+    ['strongHints 없음', (s) => { delete s.strongHints; }],
+    ['strongHints가 객체', (s) => { s.strongHints = { no: 1 }; }],
+    ['강한 힌트 번호 중복', (s) => { s.strongHints[1].no = 1; }],
+    ['강한 힌트 text 빈 문자열', (s) => { s.strongHints[0].text = ' '; }],
+    ['강한 힌트에 알 수 없는 항목', (s) => { s.strongHints[0].answer = '서지안'; }],
+    ['strongHintCost 없음', (s) => { delete s.strongHintCost; }],
+    ['strongHintCost 0', (s) => { s.strongHintCost = 0; }],
+    ['strongHintCost가 maxTurns보다 큼', (s) => { s.strongHintCost = 21; }],
+    ['character 없음', (s) => { delete s.character; }],
+    ['character.name 없음', (s) => { delete s.character.name; }],
+    ['character.image가 폴더 밖', (s) => { s.character.image = '../secret.png'; }],
+    ['character.image가 외부 주소', (s) => { s.character.image = 'https://example.com/a.png'; }],
+    ['closeups 없음', (s) => { delete s.closeups; }],
+    ['근접 사진 id 중복', (s) => { s.closeups[1].id = s.closeups[0].id; }],
+    ['근접 사진 label 없음', (s) => { delete s.closeups[0].label; }],
+    ['근접 사진 image가 다른 폴더', (s) => { s.closeups[0].image = 'assets/scenarios/receipt.svg'; }],
+    ['근접 사진 rect가 사진 밖', (s) => { s.closeups[0].rect.x = 98; }],
+    ['근접 사진 rect 음수', (s) => { s.closeups[0].rect.y = -1; }],
+    ['근접 사진 rect 너비 0', (s) => { s.closeups[0].rect.w = 0; }],
+    ['근접 사진 rect 숫자가 문자열', (s) => { s.closeups[0].rect.h = '5'; }],
+    ['근접 사진에 단서/미끼 구분 항목', (s) => { s.closeups[0].kind = 'clue'; }],
     ['final.method 없음', (s) => { delete s.final.method; }],
     ['final 조건 type 잘못됨', (s) => { s.final.culprit.type = 'some'; }],
     ['final any 키워드 비어 있음', (s) => { s.final.contradiction.keywords = []; }],

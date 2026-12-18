@@ -1,4 +1,4 @@
-// WU-06 API 스모크 테스트. 로컬 Supabase가 켜져 있고 back/.env가 있어야 한다.
+// WU-06 API 스모크 테스트 (WU-11: 질문 20번, 힌트 5·10·14·17턴, 강한 힌트 추가). 로컬 Supabase가 켜져 있고 back/.env가 있어야 한다.
 // 실행: node back/test/api.smoke.mjs   (또는 back 폴더에서 npm run test:api)
 //
 // 하는 일: 테스트 사용자 2명(A, B)을 만들고 → 서버를 별도 포트로 띄워 → WU-06 완료 기준 ①~⑨와
@@ -73,7 +73,7 @@ function expectStatus(label, r, status) {
 }
 
 // ---------------------------------------------------------------- 정답 비노출 검사 (⑤, S-16)
-const FORBIDDEN_KEYS = new Set(['answerRules', 'final', 'combos', 'keywords', 'groups', 'matched', 'options', 'user_id']);
+const FORBIDDEN_KEYS = new Set(['answerRules', 'final', 'combos', 'keywords', 'groups', 'matched', 'options', 'user_id', 'kind', 'strong_hints']);
 const DONE_ONLY_KEYS = ['truth', 'clueExplanations', 'decoyExplanations', 'verdict', 'itemResults', 'accusation'];
 function findKeys(value, found = new Set()) {
   if (Array.isArray(value)) value.forEach((v) => findKeys(v, found));
@@ -96,6 +96,10 @@ function leaksDuringGame(payload, state) {
   for (const c of [...scenario.clues, ...scenario.decoys]) if (text.includes(c.explanation.slice(0, 30))) problems.push(`해설 ${c.name}`);
   const open = new Set(state.hints.map((h) => h.no));
   for (const h of scenario.hints) if (!open.has(h.no) && text.includes(h.text.slice(0, 20))) problems.push(`잠긴 힌트 ${h.no}`);
+  const openStrong = new Set((state.strongHints ?? []).map((h) => h.no));
+  for (const h of scenario.strongHints) {
+    if (!openStrong.has(h.no) && text.includes(h.text.slice(0, 20))) problems.push(`잠긴 강한 힌트 ${h.no}`);
+  }
   // 조합 규칙 자체(키워드 묶음)가 통째로 나가지 않았는지
   if (text.includes(JSON.stringify(scenario.answerRules.no.slice(0, 3)).slice(1, -1))) problems.push('답 키워드 목록');
   return problems;
@@ -166,6 +170,7 @@ async function run() {
     ['POST', '/api/games', { scenarioId: SCENARIO_ID }],
     ['GET', `/api/games/${fakeId}`],
     ['POST', `/api/games/${fakeId}/questions`, { question: '살인인가요?' }],
+    ['POST', `/api/games/${fakeId}/strong-hints`, {}],
     ['POST', `/api/games/${fakeId}/finalize`, {}],
     ['POST', `/api/games/${fakeId}/accusation`, {}],
   ];
@@ -198,13 +203,26 @@ async function run() {
   const start = await call('POST', '/api/games', { token: A.token, body: { scenarioId: SCENARIO_ID } });
   expectStatus('POST /api/games 새 판 → 201', start, 201);
   const gameId = start.json.id;
-  check('새 판 상태: asking, 0턴, 남은 10, 힌트·기록 없음',
-    start.json.phase === 'asking' && start.json.turn === 0 && start.json.remaining === 10 && start.json.maxTurns === 10 &&
+  check('새 판 상태: asking, 0턴, 남은 20, 힌트·기록 없음',
+    start.json.phase === 'asking' && start.json.turn === 0 && start.json.remaining === 20 && start.json.maxTurns === 20 &&
       start.json.history.length === 0 && start.json.hints.length === 0);
+  check('새 판 강한 힌트: 열린 것 없음, 남은 2개, 1개당 2번',
+    Array.isArray(start.json.strongHints) && start.json.strongHints.length === 0 &&
+      start.json.strongHintsLeft === 2 && start.json.strongHintCost === 2);
   check('공개 상태 최상위 키가 7장 그대로',
-    Object.keys(start.json).sort().join() === 'hints,history,id,maxTurns,phase,remaining,scenario,turn', Object.keys(start.json).join());
-  check('scenario 키는 title·intro·image·sceneText만',
-    Object.keys(start.json.scenario).sort().join() === 'image,intro,sceneText,title');
+    Object.keys(start.json).sort().join() ===
+      'hints,history,id,maxTurns,phase,remaining,scenario,strongHintCost,strongHints,strongHintsLeft,turn',
+    Object.keys(start.json).join());
+  check('scenario 키는 title·intro·image·sceneText·character·closeups만',
+    Object.keys(start.json.scenario).sort().join() === 'character,closeups,image,intro,sceneText,title');
+  check('character = 윤서하 경위 + 이미지 경로',
+    start.json.scenario.character.name === '윤서하 경위' && start.json.scenario.character.image === 'assets/characters/yoon-seoha.png');
+  check('closeups 7곳, 키는 id·label·rect·image만 (단서/미끼 구분 없음)',
+    start.json.scenario.closeups.length === 7 &&
+      start.json.scenario.closeups.every((c) => Object.keys(c).sort().join() === 'id,image,label,rect' &&
+        Object.keys(c.rect).sort().join() === 'h,w,x,y'));
+  check('⑤ 새 판 응답에 정답·키워드·잠긴 힌트·잠긴 강한 힌트 없음', leaksDuringGame(start.json, start.json).length === 0,
+    leaksDuringGame(start.json, start.json).join(', '));
   const again = await call('POST', '/api/games', { token: A.token, body: { scenarioId: SCENARIO_ID } });
   check('진행 중 판이 있으면 같은 판(200)', again.status === 200 && again.json.id === gameId);
   const [c1, c2] = await Promise.all([
@@ -258,25 +276,26 @@ async function run() {
       `코드 ${codes.join()}, 턴 ${after.turn}, 기록 ${after.history.length}`);
   }
 
-  // 10턴까지 + 힌트
-  section('② 10턴 소진 뒤 질문');
+  // 20턴까지 + 힌트
+  section('② 20턴 소진 뒤 질문');
   let last;
   let state = (await call('GET', `/api/games/${gameId}`, { token: A.token })).json;
-  while (state.turn < 10) {
+  while (state.turn < 20) {
     last = await q(A.token, gameId, { question: '<img src=x onerror=alert(1)> 동업자가 범인인가요?' });
     if (last.status !== 200) break;
     state = last.json.state;
     const leaks = leaksDuringGame(last.json, state);
     if (leaks.length) check(`⑤ ${state.turn}턴 응답 비노출`, false, leaks.join(', '));
   }
-  check('10턴 진행 완료', state.turn === 10 && state.remaining === 0, `turn ${state.turn}`);
-  check('힌트 1~4가 3·5·7·9턴 뒤 새로 열림 (newHint)',
-    hintTurns[1] === 3 && hintTurns[2] === 5 && hintTurns[3] === 7 && hintTurns[4] === 9, JSON.stringify(hintTurns));
-  check('10턴 뒤 힌트 4개, 기록 10개, 턴 번호 1~10 연속',
-    state.hints.length === 4 && state.history.length === 10 && state.history.every((x, i) => x.turn === i + 1));
-  check('10턴 뒤 phase accusing (R6)', state.phase === 'accusing');
-  check('질문 글자는 서버가 그대로 저장 (XSS 문자열 보존)', state.history[9].question.startsWith('<img src=x onerror=alert(1)>'));
-  expectStatus('11번째 질문 → 409', await q(A.token, gameId, { question: '살인인가요?' }), 409);
+  check('20턴 진행 완료', state.turn === 20 && state.remaining === 0, `turn ${state.turn}`);
+  check('힌트 1~4가 5·10·14·17턴 뒤 새로 열림 (newHint)',
+    hintTurns[1] === 5 && hintTurns[2] === 10 && hintTurns[3] === 14 && hintTurns[4] === 17, JSON.stringify(hintTurns));
+  check('20턴 뒤 힌트 4개, 기록 20개, 턴 번호 1~20 연속',
+    state.hints.length === 4 && state.history.length === 20 && state.history.every((x, i) => x.turn === i + 1));
+  check('20턴 뒤 phase accusing (R6)', state.phase === 'accusing');
+  check('질문 글자는 서버가 그대로 저장 (XSS 문자열 보존)', state.history[19].question.startsWith('<img src=x onerror=alert(1)>'));
+  expectStatus('21번째 질문 → 409', await q(A.token, gameId, { question: '살인인가요?' }), 409);
+  expectStatus('accusing에서 강한 힌트 → 409', await call('POST', `/api/games/${gameId}/strong-hints`, { token: A.token, body: {} }), 409);
   expectStatus('accusing에서 finalize → 409', await call('POST', `/api/games/${gameId}/finalize`, { token: A.token, body: {} }), 409);
   const mid = await call('GET', `/api/games/${gameId}`, { token: A.token });
   check('⑤ 최종 추리 단계 GET 응답 비노출', leaksDuringGame(mid.json, mid.json).length === 0, leaksDuringGame(mid.json, mid.json).join(', '));
@@ -292,7 +311,7 @@ async function run() {
   const own404 = await call('GET', `/api/games/${randomUUID()}`, { token: B.token });
   const other404 = await call('GET', `/api/games/${gameId}`, { token: B.token });
   check('남의 판과 없는 판의 응답이 같음', own404.text === other404.text);
-  check('A 판은 B의 행동 뒤에도 그대로', (await call('GET', `/api/games/${gameId}`, { token: A.token })).json.turn === 10);
+  check('A 판은 B의 행동 뒤에도 그대로', (await call('GET', `/api/games/${gameId}`, { token: A.token })).json.turn === 20);
 
   // ⑥ 최종 추리
   section('⑥ 최종 추리');
@@ -333,6 +352,8 @@ async function run() {
   check('목록: 진행 중 판 없음, 최고 판정 반영', mine.inProgressGameId === null && mine.bestVerdict === expected.verdict);
   const next = await call('POST', '/api/games', { token: A.token, body: { scenarioId: SCENARIO_ID } });
   check('끝난 뒤 게임 시작 → 새 판 201', next.status === 201 && next.json.id !== gameId && next.json.turn === 0);
+
+  await strongHintTests(A, B, next.json.id);
 
   // 경로·메서드·파일 (X-35, S-17)
   section('경로 (X-35, S-17)');
@@ -376,6 +397,106 @@ async function run() {
 
   // 서버 로그에 토큰이 찍히지 않았는지 (S-06)
   check('서버 로그에 토큰 없음 (S-06)', !serverLog.includes(A.token.split('.')[2]) && !serverLog.includes(B.token.split('.')[2]));
+}
+
+// ---------------------------------------------------------------- WU-11 강한 힌트 (R13)
+async function strongHintTests(A, B, gameA2) {
+  section('WU-11 강한 힌트 (R13)');
+  const C = await makeUser('c');
+  const sh = (token, id, body = {}) => call('POST', `/api/games/${id}/strong-hints`, { token, body });
+  const ask = (token, id, question = '동업자가 범인인가요?') =>
+    call('POST', `/api/games/${id}/questions`, { token, body: { question } });
+  const get = async (token, id) => (await call('GET', `/api/games/${id}`, { token })).json;
+  const leakCheck = (label, payload, st) => {
+    const leaks = leaksDuringGame(payload, st);
+    if (leaks.length) check(`④ ${label} 비노출`, false, leaks.join(', '));
+    return leaks.length === 0;
+  };
+  let leakFree = true;
+
+  const start = await call('POST', '/api/games', { token: C.token, body: { scenarioId: SCENARIO_ID } });
+  const id = start.json.id;
+  for (let i = 0; i < 4; i += 1) {
+    const r = await ask(C.token, id);
+    leakFree = leakCheck(`${r.json?.state?.turn}턴 질문`, r.json, r.json.state) && leakFree;
+  }
+  check('4턴까지 질문, 힌트 아직 없음', (await get(C.token, id)).hints.length === 0);
+
+  // 동시에 강한 힌트 2번 → 하나만 통과, 턴은 한 번(2)만 오른다
+  const rs = await Promise.all([sh(C.token, id, { turn: 0, strongHints: [1, 2] }), sh(C.token, id)]);
+  rs.filter((r) => r.status >= 400).forEach((r) => errorResponses.push({ label: '동시 강한 힌트 409', r }));
+  const ok = rs.find((r) => r.status === 200);
+  const s6 = await get(C.token, id);
+  check('동시 강한 힌트 2번 → [200, 409], 턴 4→6 한 번만, 강한 힌트 1개',
+    rs.map((r) => r.status).sort().join() === '200,409' && s6.turn === 6 && s6.strongHints.length === 1 && s6.strongHintsLeft === 1,
+    `코드 ${rs.map((r) => r.status).join()}, 턴 ${s6.turn}, 강한 ${s6.strongHints.length}`);
+  check('응답 모양 { strongHint, newHints, state }', ok && Object.keys(ok.json).sort().join() === 'newHints,state,strongHint');
+  check('강한 힌트 1번 문장, 남은 질문 2번 감소 (20 → 14)',
+    ok.json.strongHint.no === 1 && ok.json.strongHint.text === scenario.strongHints[0].text &&
+      ok.json.state.remaining === 14 && ok.json.state.turn === 6);
+  check('강한 힌트로 넘긴 5턴의 자동 힌트 1이 열림 (newHints)',
+    ok.json.newHints.length === 1 && ok.json.newHints[0].no === 1 && ok.json.state.hints.length === 1);
+  check('강한 힌트는 질문 기록을 만들지 않음 (턴 5·6 기록 없음)',
+    s6.history.length === 4 && s6.history.map((h) => h.turn).join() === '1,2,3,4');
+  check('끼워 넣은 turn·strongHints 무시', s6.turn === 6 && s6.strongHints.map((h) => h.no).join() === '1');
+  leakFree = leakCheck('강한 힌트 1 응답', ok.json, ok.json.state) && leakFree;
+  leakFree = leakCheck('강한 힌트 1 뒤 GET', s6, s6) && leakFree;
+
+  expectStatus('B가 C 판에 강한 힌트 → 404', await sh(B.token, id), 404);
+  expectStatus('없는 판 강한 힌트 → 404', await sh(C.token, randomUUID()), 404);
+  expectStatus('uuid 아닌 id 강한 힌트 → 404', await sh(C.token, 'not-a-uuid'), 404);
+
+  // 15턴까지 질문 → 강한 힌트 2 (15→17): 17턴 자동 힌트 4가 열림
+  let st = s6;
+  while (st.turn < 15) {
+    const r = await ask(C.token, id);
+    st = r.json.state;
+    leakFree = leakCheck(`${st.turn}턴 질문`, r.json, st) && leakFree;
+  }
+  const second = await sh(C.token, id);
+  check('강한 힌트 2 (15→17턴), 자동 힌트 4가 newHints로 열림',
+    second.status === 200 && second.json.strongHint.no === 2 && second.json.state.turn === 17 &&
+      second.json.newHints.map((h) => h.no).join() === '4' && second.json.state.hints.length === 4 &&
+      second.json.state.strongHintsLeft === 0 && second.json.state.strongHints.length === 2,
+    second.text.slice(0, 200));
+  expectStatus('강한 힌트 3번째(2개 초과) → 409', await sh(C.token, id), 409);
+  const s17 = await get(C.token, id);
+  check('409 뒤 턴·강한 힌트 그대로', s17.turn === 17 && s17.strongHints.length === 2 && s17.phase === 'asking');
+  while (st.turn < 20 && st.phase === 'asking') {
+    const r = await ask(C.token, id);
+    if (r.status !== 200) break;
+    st = r.json.state;
+  }
+  check('강한 힌트 2번 + 질문 16번 = 20턴 → accusing, 기록 16개',
+    st.turn === 20 && st.phase === 'accusing' && st.history.length === 16, `턴 ${st.turn}, 기록 ${st.history.length}`);
+
+  // 남은 질문 2번 미만 + 질문과 강한 힌트 동시
+  const race = await Promise.all([ask(A.token, gameA2, '살인인가요?'), sh(A.token, gameA2)]);
+  race.filter((r) => r.status >= 400).forEach((r) => errorResponses.push({ label: '질문·강한 힌트 동시 409', r }));
+  const afterRace = await get(A.token, gameA2);
+  const qWon = race[0].status === 200;
+  check('질문과 강한 힌트 동시 → 하나만 200, 턴은 그만큼만 오름',
+    race.filter((r) => r.status === 200).length === 1 && afterRace.turn === (qWon ? 1 : 2),
+    `코드 ${race.map((r) => r.status).join()}, 턴 ${afterRace.turn}`);
+  st = afterRace;
+  while (st.turn < 19) st = (await ask(A.token, gameA2)).json.state;
+  check('19턴 도달 (남은 질문 1, 강한 힌트 남음)', st.turn === 19 && st.strongHintsLeft >= 1);
+  const low = await sh(A.token, gameA2);
+  expectStatus('남은 질문 1번에서 강한 힌트 → 409', low, 409);
+  check('409 뒤 19턴 그대로', (await get(A.token, gameA2)).turn === 19);
+
+  // 18턴에서 강한 힌트로 20턴을 채우면 최종 추리 단계로 (R13)
+  const D = await makeUser('d');
+  const dStart = await call('POST', '/api/games', { token: D.token, body: { scenarioId: SCENARIO_ID } });
+  st = dStart.json;
+  while (st.turn < 18) st = (await ask(D.token, dStart.json.id)).json.state;
+  const last = await sh(D.token, dStart.json.id);
+  check('18턴에서 강한 힌트 → 20턴, accusing, 남은 0',
+    last.status === 200 && last.json.state.turn === 20 && last.json.state.phase === 'accusing' && last.json.state.remaining === 0,
+    last.text.slice(0, 200));
+  expectStatus('강한 힌트로 끝난 뒤 질문 → 409', await ask(D.token, dStart.json.id), 409);
+
+  check('④ 열리지 않은 강한 힌트 문장은 어떤 응답에도 없음', leakFree);
 }
 
 try {

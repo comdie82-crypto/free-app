@@ -6,7 +6,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(31);
+select plan(35);
 
 -- ---------------------------------------------------------------
 -- 준비: 사용자 A, B 와 각자의 판·질문 (postgres 권한으로 넣는다)
@@ -76,6 +76,15 @@ select throws_ok(
 select throws_ok(
   $$update public.games set turn = 10, verdict = 'perfect', phase = 'done' where id = '11111111-0000-0000-0000-00000000000a'$$,
   '42501', null, 'A: 자기 games 행 UPDATE(턴·판정 조작) 거부'
+);
+select throws_ok(
+  $$update public.games set strong_hints = '{1,2}' where id = '11111111-0000-0000-0000-00000000000a'$$,
+  '42501', null, 'WU-11 A: 자기 games 행 strong_hints 조작 거부'
+);
+select is(
+  (select strong_hints from public.games where id = '11111111-0000-0000-0000-00000000000a'),
+  '{}'::int[],
+  'WU-11 A: 새 판의 strong_hints 기본값은 빈 배열'
 );
 select throws_ok(
   $$delete from public.games where id = '11111111-0000-0000-0000-00000000000a'$$,
@@ -159,12 +168,21 @@ select throws_ok(
 );
 select throws_ok(
   $$insert into public.game_questions (game_id, user_id, turn, question, answer, matched)
-    values ('11111111-0000-0000-0000-00000000000a', 'aaaaaaaa-0000-0000-0000-000000000001', 11, 'x', 'no', false)$$,
-  '23514', null, '턴 11 질문 거부'
+    values ('11111111-0000-0000-0000-00000000000a', 'aaaaaaaa-0000-0000-0000-000000000001', 51, 'x', 'no', false)$$,
+  '23514', null, '턴 51 질문 거부'
 );
 select throws_ok(
-  $$update public.games set turn = 11 where id = '11111111-0000-0000-0000-00000000000a'$$,
-  '23514', null, 'games.turn 은 10을 넘을 수 없다'
+  $$update public.games set turn = 51 where id = '11111111-0000-0000-0000-00000000000a'$$,
+  '23514', null, 'games.turn 은 50을 넘을 수 없다'
+);
+select lives_ok(
+  $$insert into public.game_questions (game_id, user_id, turn, question, answer, matched)
+    values ('11111111-0000-0000-0000-00000000000a', 'aaaaaaaa-0000-0000-0000-000000000001', 20, '20턴 질문', 'no', false)$$,
+  'WU-11: 턴 20 질문 저장 가능'
+);
+select lives_ok(
+  $$update public.games set turn = 20, strong_hints = '{1,2}' where id = '11111111-0000-0000-0000-00000000000a'$$,
+  'WU-11: service_role 은 turn 20·strong_hints 를 쓸 수 있다'
 );
 select throws_ok(
   $$update public.games set phase = 'done' where id = '11111111-0000-0000-0000-00000000000a'$$,

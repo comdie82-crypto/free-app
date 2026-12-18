@@ -78,7 +78,7 @@
 | WU-07 | 완료 | [handoff/WU-07.md](handoff/WU-07.md) | `git log --grep "WU-07"` | supabase-js 2.120.1(CDN+SRI), 로컬 S1~S7 확인 |
 | WU-08 | 완료 | [handoff/WU-08.md](handoff/WU-08.md) | `git log --grep "WU-08"` | ref `kulfcjzsbniqtwsbhafv`(서울), advisor security 0, 클라우드 스모크 88개 통과 |
 | WU-09 | 완료 | [handoff/WU-09.md](handoff/WU-09.md) | `git log --grep "WU-09"` | 프론트 `https://free-app-web.onrender.com`, 백엔드 `https://free-app-api.onrender.com`(Free). S1~S7은 API 점검, 로그인 화면 플레이는 WU-10 |
-| WU-11 | 대기 | | | 2026-12-18 추가. WU-10보다 먼저 |
+| WU-11 | 완료 | [handoff/WU-11.md](handoff/WU-11.md) | `git log --grep "WU-11"` | 단위 192·RLS 35·스모크 116 통과. 강한 힌트 API, 클라우드 마이그레이션 적용(advisor Auth 경고 1건은 메모 참고). 아직 push 안 함 |
 | WU-12 | 대기 | | | 캐릭터 이미지는 사용자가 Gemini로 생성 |
 | WU-10 | 대기 | | | WU-12 뒤에 진행. 사용자가 개편 전 화면으로 한 판 해 봄 |
 

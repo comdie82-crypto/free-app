@@ -5,8 +5,9 @@ import { Router } from 'express';
 
 import { judgeQuestion } from '../engine/judgeQuestion.js';
 import { hintsToReveal } from '../engine/hints.js';
+import { canUseStrongHint, nextStrongHint, strongHintsLeft } from '../engine/strongHints.js';
 import { judgeFinal, FINAL_ITEMS } from '../engine/judgeFinal.js';
-import { publicState, openHints } from './publicState.js';
+import { publicState, openHints, openStrongHints } from './publicState.js';
 import { badRequest, notFound, conflict } from './errors.js';
 
 const MAX_LEN = 200;
@@ -113,7 +114,7 @@ export function gamesRouter({ scenarios, db }) {
       fromTurn,
       toTurn,
       revealedHints,
-      phase: toTurn >= scenario.maxTurns ? 'final' : 'asking', // 10번째 질문 뒤 최종 추리로 (R6)
+      phase: toTurn >= scenario.maxTurns ? 'final' : 'asking', // 마지막(maxTurns번째) 질문 뒤 최종 추리로 (R6)
     });
     if (!updated) throw conflict('지금은 질문할 수 없는 단계입니다.');
 
@@ -132,6 +133,36 @@ export function gamesRouter({ scenarios, db }) {
 
     const newHint = openHints(scenario, revealedHints.filter((no) => !before.has(no)))[0] ?? null;
     res.json({ answer, newHint, state: await stateOf(userId, scenario, updated) });
+  });
+
+  // POST /api/games/:id/strong-hints — 강한 힌트 1개 (R13). 본문은 읽지 않는다
+  router.post('/games/:id/strong-hints', async (req, res) => {
+    const userId = req.user.id;
+    const { game, scenario } = await loadGame(userId, req.params.id);
+    if (!canUseStrongHint(scenario, game)) {
+      if (game.phase !== 'asking') throw conflict('지금은 강한 힌트를 쓸 수 없는 단계입니다.');
+      if (strongHintsLeft(scenario, game.strong_hints) < 1) throw conflict('강한 힌트를 모두 썼습니다.');
+      throw conflict(`남은 질문이 ${scenario.strongHintCost}번보다 적어 강한 힌트를 쓸 수 없습니다.`);
+    }
+
+    const no = nextStrongHint(scenario, game.strong_hints);
+    const fromTurn = game.turn;
+    const toTurn = fromTurn + scenario.strongHintCost;
+    const before = new Set(game.revealed_hints ?? []);
+    const revealedHints = hintsToReveal(scenario, toTurn); // 강한 힌트로 넘긴 턴에도 자동 힌트는 열린다
+
+    const updated = await db.useStrongHint(userId, game.id, {
+      fromTurn,
+      toTurn,
+      strongHints: [...(game.strong_hints ?? []), no],
+      revealedHints,
+      phase: toTurn >= scenario.maxTurns ? 'final' : 'asking', // 턴이 끝나면 최종 추리로
+    });
+    if (!updated) throw conflict('지금은 강한 힌트를 쓸 수 없는 단계입니다.');
+
+    const strongHint = openStrongHints(scenario, [no])[0];
+    const newHints = openHints(scenario, revealedHints.filter((n) => !before.has(n)));
+    res.json({ strongHint, newHints, state: await stateOf(userId, scenario, updated) });
   });
 
   // POST /api/games/:id/finalize — 질문을 끝내고 최종 추리 단계로

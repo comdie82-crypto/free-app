@@ -14,10 +14,15 @@ export const SCENARIO_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 
 
 const TOP_KEYS = [
   'id', 'title', 'intro', 'image', 'sceneText', 'maxTurns', 'options',
-  'answerRules', 'hints', 'final', 'truth', 'clues', 'decoys',
+  'answerRules', 'hints', 'strongHints', 'strongHintCost', 'character', 'closeups',
+  'final', 'truth', 'clues', 'decoys',
 ];
+/** DB 제약 games.turn 0~50, game_questions.turn 1~50 */
+export const MAX_TURNS_LIMIT = 50;
 const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const IMAGE_PATTERN = /^assets\/scenarios\/[a-z0-9][a-z0-9-]*\.(svg|png|jpg|jpeg|webp)$/;
+const CHARACTER_IMAGE_PATTERN = /^assets\/characters\/[a-z0-9][a-z0-9-]*\.(svg|png|jpg|jpeg|webp)$/;
+const CLOSEUP_IMAGE_PATTERN = /^assets\/scenarios\/closeups\/[a-z0-9][a-z0-9-]*\.(svg|png|jpg|jpeg|webp)$/;
 
 export class ScenarioError extends Error {
   constructor(source, errors) {
@@ -115,6 +120,77 @@ function checkHints(hints, maxTurns, errors) {
   });
 }
 
+function checkStrongHints(list, cost, maxTurns, errors) {
+  if (!Array.isArray(list)) {
+    errors.push('strongHints: 배열이어야 합니다 (없으면 [])');
+  } else {
+    const seen = new Set();
+    list.forEach((h, i) => {
+      const p = `strongHints[${i}]`;
+      if (!isObject(h)) {
+        errors.push(`${p}: 객체여야 합니다`);
+        return;
+      }
+      for (const key of Object.keys(h)) if (!['no', 'text'].includes(key)) errors.push(`${p}.${key}: 알 수 없는 항목입니다`);
+      if (!isInt(h.no, 1)) errors.push(`${p}.no: 1 이상의 정수여야 합니다`);
+      else if (seen.has(h.no)) errors.push(`${p}.no: 번호 ${h.no}가 중복됩니다`);
+      else seen.add(h.no);
+      if (!isText(h.text)) errors.push(`${p}.text: 비어 있지 않은 문자열이어야 합니다`);
+    });
+  }
+  const limit = Number.isInteger(maxTurns) ? maxTurns : Infinity;
+  if (!isInt(cost, 1, limit)) errors.push('strongHintCost: 1 이상 maxTurns 이하의 정수여야 합니다');
+}
+
+function checkCharacter(c, errors) {
+  if (!isObject(c)) {
+    errors.push('character: 객체여야 합니다');
+    return;
+  }
+  for (const key of Object.keys(c)) if (!['name', 'image'].includes(key)) errors.push(`character.${key}: 알 수 없는 항목입니다`);
+  if (!isText(c.name)) errors.push('character.name: 비어 있지 않은 문자열이어야 합니다');
+  if (typeof c.image !== 'string' || !CHARACTER_IMAGE_PATTERN.test(c.image)) {
+    errors.push('character.image: assets/characters/<이름>.png 형식의 경로여야 합니다');
+  }
+}
+
+/** 근접 사진: 사진 속 위치(rect, 사진 크기에 대한 %)와 근접 사진 경로. 단서·미끼 구분은 넣지 않는다 (정답 노출) */
+function checkCloseups(list, errors) {
+  if (!Array.isArray(list)) {
+    errors.push('closeups: 배열이어야 합니다 (없으면 [])');
+    return;
+  }
+  const seen = new Set();
+  const isPct = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 100;
+  list.forEach((c, i) => {
+    const p = `closeups[${i}]`;
+    if (!isObject(c)) {
+      errors.push(`${p}: 객체여야 합니다`);
+      return;
+    }
+    for (const key of Object.keys(c)) {
+      if (!['id', 'label', 'rect', 'image'].includes(key)) errors.push(`${p}.${key}: 알 수 없는 항목입니다`);
+    }
+    if (typeof c.id !== 'string' || !ID_PATTERN.test(c.id)) errors.push(`${p}.id: 영문 소문자·숫자·하이픈만 쓴 문자열이어야 합니다`);
+    else if (seen.has(c.id)) errors.push(`${p}.id: "${c.id}"가 중복됩니다`);
+    else seen.add(c.id);
+    if (!isText(c.label)) errors.push(`${p}.label: 비어 있지 않은 문자열이어야 합니다`);
+    if (typeof c.image !== 'string' || !CLOSEUP_IMAGE_PATTERN.test(c.image)) {
+      errors.push(`${p}.image: assets/scenarios/closeups/<이름>.svg 형식의 경로여야 합니다`);
+    }
+    const r = c.rect;
+    if (!isObject(r) || Object.keys(r).sort().join() !== 'h,w,x,y') {
+      errors.push(`${p}.rect: x, y, w, h 네 값만 있는 객체여야 합니다`);
+      return;
+    }
+    if (![r.x, r.y, r.w, r.h].every(isPct) || r.w <= 0 || r.h <= 0) {
+      errors.push(`${p}.rect: 0~100 사이의 숫자(%)여야 하고 w, h는 0보다 커야 합니다`);
+    } else if (r.x + r.w > 100 || r.y + r.h > 100) {
+      errors.push(`${p}.rect: 사진 밖으로 나갑니다 (x + w, y + h ≤ 100)`);
+    }
+  });
+}
+
 function checkFinal(final, errors) {
   if (!isObject(final)) {
     errors.push('final: 객체여야 합니다');
@@ -163,11 +239,15 @@ export function validateScenario(s) {
   if (typeof s.image !== 'string' || !IMAGE_PATTERN.test(s.image)) {
     errors.push('image: assets/scenarios/<이름>.svg 형식의 경로여야 합니다');
   }
-  if (!isInt(s.maxTurns, 1, 100)) errors.push('maxTurns: 1~100 사이의 정수여야 합니다');
+  // DB games.turn 상한(50)과 맞춘다
+  if (!isInt(s.maxTurns, 1, MAX_TURNS_LIMIT)) errors.push(`maxTurns: 1~${MAX_TURNS_LIMIT} 사이의 정수여야 합니다`);
 
   checkOptions(s.options, errors);
   checkAnswerRules(s.answerRules, errors);
   checkHints(s.hints, s.maxTurns, errors);
+  checkStrongHints(s.strongHints, s.strongHintCost, s.maxTurns, errors);
+  checkCharacter(s.character, errors);
+  checkCloseups(s.closeups, errors);
   checkFinal(s.final, errors);
   checkNamedList(s.clues, 'clues', errors, { allowEmpty: false });
   checkNamedList(s.decoys, 'decoys', errors, { allowEmpty: true });

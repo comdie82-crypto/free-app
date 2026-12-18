@@ -4,7 +4,7 @@
 import { createClient } from '@supabase/supabase-js';
 
 const GAME_COLUMNS =
-  'id, user_id, scenario_id, phase, turn, revealed_hints, final_input, item_results, verdict, created_at, finished_at';
+  'id, user_id, scenario_id, phase, turn, revealed_hints, strong_hints, final_input, item_results, verdict, created_at, finished_at';
 
 /** DB 오류. code는 Postgres 오류 코드(예: 23505). 메시지는 응답에 넣지 않는다. */
 export class DbError extends Error {
@@ -104,6 +104,26 @@ export function createDb({ supabaseUrl, supabaseSecretKey }) {
         await sb
           .from('games')
           .update({ turn: toTurn, revealed_hints: revealedHints, phase })
+          .eq('id', gameId)
+          .eq('user_id', userId)
+          .eq('phase', 'asking')
+          .eq('turn', fromTurn)
+          .select(GAME_COLUMNS),
+      );
+      return rows[0] ?? null;
+    },
+
+    /**
+     * 강한 힌트 1개: 현재 턴을 조건으로 턴을 cost만큼 올리고 강한 힌트·자동 힌트를 함께 저장한다 (한 UPDATE).
+     * 질문·다른 강한 힌트와 동시에 와도 turn 조건 때문에 하나만 통과한다. 조건이 안 맞으면 null.
+     * @param {{ fromTurn: number, toTurn: number, strongHints: number[], revealedHints: number[], phase: 'asking'|'final' }} next
+     */
+    async useStrongHint(userId, gameId, { fromTurn, toTurn, strongHints, revealedHints, phase }) {
+      const rows = check(
+        'useStrongHint',
+        await sb
+          .from('games')
+          .update({ turn: toTurn, strong_hints: strongHints, revealed_hints: revealedHints, phase })
           .eq('id', gameId)
           .eq('user_id', userId)
           .eq('phase', 'asking')

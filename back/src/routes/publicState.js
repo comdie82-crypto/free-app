@@ -1,9 +1,11 @@
 // 브라우저로 보내는 '공개 상태' (TECH_SPEC 7장).
 // 시나리오 객체에서 화면에 필요한 값만 골라 새 객체로 만든다.
-// answerRules(답 종류·키워드), final(판정 키워드), 잠긴 힌트 문장은 절대 넣지 않는다.
+// answerRules(답 종류·키워드), final(판정 키워드), 잠긴 힌트·잠긴 강한 힌트 문장은 절대 넣지 않는다.
+// character·closeups는 그림에 보이는 것만 담으므로 처음부터 넣는다 (closeups에 단서/미끼 구분은 없다).
 // truth·clues·decoys는 phase가 done일 때만 넣는다.
 
 import { FINAL_ITEMS } from '../engine/judgeFinal.js';
+import { strongHintsLeft } from '../engine/strongHints.js';
 
 /** DB phase → API phase. 프론트엔드는 최종 추리 단계를 'accusing'으로 쓴다 (WU-04). */
 const PHASE_OUT = { asking: 'asking', final: 'accusing', done: 'done' };
@@ -12,6 +14,15 @@ const PHASE_OUT = { asking: 'asking', final: 'accusing', done: 'done' };
 export function openHints(scenario, revealed) {
   const open = new Set(revealed ?? []);
   return scenario.hints.filter((h) => open.has(h.no)).map((h) => ({ no: h.no, text: h.text }));
+}
+
+/** 열린 강한 힌트만 { no, text }로 (번호 순) */
+export function openStrongHints(scenario, opened) {
+  const open = new Set(opened ?? []);
+  return scenario.strongHints
+    .filter((h) => open.has(h.no))
+    .sort((a, b) => a.no - b.no)
+    .map((h) => ({ no: h.no, text: h.text }));
 }
 
 /**
@@ -31,9 +42,19 @@ export function publicState(scenario, game, questions) {
       intro: scenario.intro,
       image: scenario.image,
       sceneText: scenario.sceneText,
+      character: { name: scenario.character.name, image: scenario.character.image },
+      closeups: scenario.closeups.map((c) => ({
+        id: c.id,
+        label: c.label,
+        rect: { x: c.rect.x, y: c.rect.y, w: c.rect.w, h: c.rect.h },
+        image: c.image,
+      })),
     },
     history: questions.map((q) => ({ turn: q.turn, question: q.question, answer: q.answer })),
     hints: openHints(scenario, game.revealed_hints),
+    strongHints: openStrongHints(scenario, game.strong_hints),
+    strongHintsLeft: strongHintsLeft(scenario, game.strong_hints),
+    strongHintCost: scenario.strongHintCost,
   };
 
   if (game.phase === 'done') {
