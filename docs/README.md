@@ -1,11 +1,11 @@
 # 문서 목록과 작업 인덱스
 
-> 문서 상태: v0.4 (2026-12-18) — 게임 화면 개편 WU-11·WU-12 추가
+> 문서 상태: v0.5 (2026-12-18) — 질문 받는 캐릭터를 진행자 하린으로 변경
 > 모든 세션은 이 파일부터 읽는다. 여기서 **지금 할 작업에 필요한 문서와 절만** 골라 읽는다.
 
 ## 1. 프로젝트 한 줄 요약
 
-가입한 사용자가 현장 사진 한 장을 보고 형사에게 최대 20번 질문해 `예/아니요/일부 맞음/무관함` 답과 자동 힌트로 단서를 모은 뒤 범인·범행 방식·결정적 모순을 맞히는 **웹 '그림 추리 게임'** MVP.
+가입한 사용자가 현장 사진 한 장을 보고 진행자 캐릭터에게 최대 20번 질문해 `예/아니요/일부 맞음/무관함` 답과 자동 힌트로 단서를 모은 뒤 범인·범행 방식·결정적 모순을 맞히는 **웹 '그림 추리 게임'** MVP.
 프론트엔드 `front/`(HTML·JS), 백엔드 `back/`(Express), DB `DB/`(Supabase). 로컬에서 만든 뒤 Render + Supabase로 배포한다.
 
 ## 2. 세션 시작 순서 (모든 세션 공통)
@@ -79,7 +79,7 @@
 | WU-08 | 완료 | [handoff/WU-08.md](handoff/WU-08.md) | `git log --grep "WU-08"` | ref `kulfcjzsbniqtwsbhafv`(서울), advisor security 0, 클라우드 스모크 88개 통과 |
 | WU-09 | 완료 | [handoff/WU-09.md](handoff/WU-09.md) | `git log --grep "WU-09"` | 프론트 `https://free-app-web.onrender.com`, 백엔드 `https://free-app-api.onrender.com`(Free). S1~S7은 API 점검, 로그인 화면 플레이는 WU-10 |
 | WU-11 | 완료 | [handoff/WU-11.md](handoff/WU-11.md) | `git log --grep "WU-11"` | 단위 192·RLS 35·스모크 116 통과. 강한 힌트 API, 클라우드 마이그레이션 적용(advisor Auth 경고 1건은 메모 참고). 아직 push 안 함 |
-| WU-12 | 대기 | | | 캐릭터 이미지는 사용자가 Gemini로 생성 |
+| WU-12 | 대기 | | | 캐릭터 이미지 `front/assets/characters/host-harin.png`는 생성·저장됨(아직 커밋 안 함, 오른쪽 아래 Gemini 표시 있음) |
 | WU-10 | 대기 | | | WU-12 뒤에 진행. 사용자가 개편 전 화면으로 한 판 해 봄 |
 
 ### 사용자가 해야 할 일
@@ -104,3 +104,4 @@
 | 2026-12-18 | PRD·TECH_SPEC | 시나리오 그림을 SVG에서 Gemini 실사형 이미지(`cafe-after-hours.png`)로 변경. 장면 설명에 영수증·메모 글자와 작은 단서 보완 |
 | 2026-12-18 | TECH_SPEC·WORK_UNITS·CHECKLIST | Supabase 설정 파일 `config.toml` → `config.jsonc` (CLI 3.7 `init` 기본 형식, 항목은 같음). 사용자 확인 후 반영 |
 | 2026-12-18 | PRD·TECH_SPEC·WORK_UNITS·CHECKLIST | 사용자 요청으로 게임 화면 개편 결정: 질문 20번(힌트 5·10·14·17턴), 강한 힌트(질문 2번 차감, 2개), 여성 형사 캐릭터 윤서하 경위, 전체 화면 사진·부드러운 줌·근접 사진(미끼 포함), Web Audio 배경음·효과음. WU-11·WU-12를 WU-10 앞에 추가 |
+| 2026-12-18 | PRD·TECH_SPEC·WORK_UNITS·CHECKLIST·시나리오 | 사용자 요청으로 질문 받는 캐릭터를 형사 윤서하 경위 → 카지노 딜러 느낌의 진행자 NPC '하린'(`assets/characters/host-harin.png`)으로 변경. 이미지는 Gemini로 생성해 사용자가 확인 |

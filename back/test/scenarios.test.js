@@ -67,9 +67,9 @@ describe('실제 시나리오 cafe-after-hours', () => {
     assert.equal(s.strongHintCost, 2);
   });
 
-  test('캐릭터는 윤서하 경위, 이미지 경로', () => {
+  test('캐릭터는 진행자 하린, 이미지 경로', () => {
     const s = loadScenarioFile(CAFE_PATH);
-    assert.deepEqual({ ...s.character }, { name: '윤서하 경위', image: 'assets/characters/yoon-seoha.png' });
+    assert.deepEqual({ ...s.character }, { name: '진행자 하린', image: 'assets/characters/host-harin.png' });
   });
 
   test('근접 사진 7곳 (단서·미끼), 사진 안의 위치, 단서/미끼 구분 정보 없음', () => {

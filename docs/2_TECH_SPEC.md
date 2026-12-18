@@ -1,6 +1,6 @@
 # 2. 기술명세서 (TECH SPEC)
 
-> 문서 상태: v0.4 (2026-12-18) — 게임 화면 개편: 질문 20번, 강한 힌트 API·`strong_hints` 컬럼, 캐릭터·근접 사진 필드 (D5)
+> 문서 상태: v0.5 (2026-12-18) — 질문 받는 캐릭터를 진행자 하린(`host-harin.png`)으로 변경 (v0.4: 질문 20번, 강한 힌트 API·`strong_hints` 컬럼, 캐릭터·근접 사진 필드, D5)
 > 이전 문서: [1_PRD.md](1_PRD.md) · 다음 문서: [3_WORK_UNITS.md](3_WORK_UNITS.md)
 
 ## 1. 전체 구성
@@ -183,7 +183,7 @@ Supabase CLI 3.7부터 `supabase init`은 `config.toml` 대신 `config.jsonc`(JS
 {
   "id": "…", "phase": "asking", "turn": 3, "maxTurns": 20, "remaining": 17,
   "scenario": { "title": "…", "intro": "…", "image": "assets/scenarios/cafe-after-hours.png", "sceneText": "…",
-                "character": { "name": "윤서하 경위", "image": "assets/characters/yoon-seoha.png" },
+                "character": { "name": "진행자 하린", "image": "assets/characters/host-harin.png" },
                 "closeups": [{ "id": "receipt", "label": "영수증", "rect": { "x": 61.5, "y": 46, "w": 4, "h": 13 }, "image": "assets/scenarios/closeups/receipt.svg" }] },
   "history": [{ "turn": 1, "question": "…", "answer": "no" }],
   "hints": [{ "no": 1, "text": "…" }],
@@ -235,7 +235,7 @@ DB와 상관없는 **순수 함수**로 만들어 단위 테스트한다.
   "hints": [{ "no": 1, "afterTurn": 5, "text": "…" }],
   "strongHints": [{ "no": 1, "text": "…" }],
   "strongHintCost": 2,
-  "character": { "name": "윤서하 경위", "image": "assets/characters/yoon-seoha.png" },
+  "character": { "name": "진행자 하린", "image": "assets/characters/host-harin.png" },
   "closeups": [{ "id": "receipt", "label": "영수증", "rect": { "x": 61.5, "y": 46, "w": 4, "h": 13 }, "image": "assets/scenarios/closeups/receipt.svg" }],
   "final": {
     "culprit": { "type": "any", "keywords": ["서지안", "동업자"] },

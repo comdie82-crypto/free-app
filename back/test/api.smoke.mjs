@@ -215,8 +215,8 @@ async function run() {
     Object.keys(start.json).join());
   check('scenario 키는 title·intro·image·sceneText·character·closeups만',
     Object.keys(start.json.scenario).sort().join() === 'character,closeups,image,intro,sceneText,title');
-  check('character = 윤서하 경위 + 이미지 경로',
-    start.json.scenario.character.name === '윤서하 경위' && start.json.scenario.character.image === 'assets/characters/yoon-seoha.png');
+  check('character = 진행자 하린 + 이미지 경로',
+    start.json.scenario.character.name === '진행자 하린' && start.json.scenario.character.image === 'assets/characters/host-harin.png');
   check('closeups 7곳, 키는 id·label·rect·image만 (단서/미끼 구분 없음)',
     start.json.scenario.closeups.length === 7 &&
       start.json.scenario.closeups.every((c) => Object.keys(c).sort().join() === 'id,image,label,rect' &&
