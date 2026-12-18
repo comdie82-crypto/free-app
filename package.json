@@ -1,0 +1,11 @@
+{
+  "name": "feee-app",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "supabase": "supabase"
+  },
+  "devDependencies": {
+    "supabase": "^3.7.0"
+  }
+}
