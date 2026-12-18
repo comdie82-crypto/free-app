@@ -52,7 +52,7 @@
 │  │  ├─ auth.js               supabase-js 로그인·세션·로그인 필요 페이지 가드
 │  │  ├─ api.js                백엔드 호출 (토큰 자동 첨부)
 │  │  └─ game.js               게임 화면
-│  └─ assets/scenarios/        시나리오 그림 (SVG 등)
+│  └─ assets/scenarios/        시나리오 그림 (PNG·SVG 등)
 ├─ back/                       백엔드
 │  ├─ package.json
 │  ├─ .env.example             환경 변수 이름만 (값 없음)
@@ -177,7 +177,7 @@
 ```json
 {
   "id": "…", "phase": "asking", "turn": 3, "maxTurns": 10, "remaining": 7,
-  "scenario": { "title": "…", "intro": "…", "image": "assets/scenarios/cafe-after-hours.svg", "sceneText": "…" },
+  "scenario": { "title": "…", "intro": "…", "image": "assets/scenarios/cafe-after-hours.png", "sceneText": "…" },
   "history": [{ "turn": 1, "question": "…", "answer": "no" }],
   "hints": [{ "no": 1, "text": "…" }]
 }
@@ -212,7 +212,7 @@ DB와 상관없는 **순수 함수**로 만들어 단위 테스트한다.
   "id": "cafe-after-hours",
   "title": "마감 후 카페",
   "intro": "…",
-  "image": "assets/scenarios/cafe-after-hours.svg",
+  "image": "assets/scenarios/cafe-after-hours.png",
   "sceneText": "그림을 글로 묘사한 장면 설명",
   "maxTurns": 10,
   "options": { "hintPenalty": { "enabled": false, "points": 0 }, "timeLimit": { "enabled": false, "seconds": 0 } },

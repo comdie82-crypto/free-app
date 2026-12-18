@@ -97,3 +97,4 @@
 | 2026-12-18 | 1~4 | 계획 문서 초안 작성 (PRD v0.6, TECH_SPEC v0.2, WORK_UNITS v0.2, CHECKLIST v0.3) |
 | 2026-12-18 | README | 작성. 읽는 범위는 인덱스의 절만, 변경 기록은 이 표에 남기기로 결정 |
 | 2026-12-18 | CLAUDE.md | 루트에 작성. 모든 세션이 docs/README.md부터 읽고 작업하도록 규칙화 |
+| 2026-12-18 | PRD·TECH_SPEC | 시나리오 그림을 SVG에서 Gemini 실사형 이미지(`cafe-after-hours.png`)로 변경. 장면 설명에 영수증·메모 글자와 작은 단서 보완 |

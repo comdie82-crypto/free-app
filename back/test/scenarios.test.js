@@ -37,7 +37,7 @@ describe('실제 시나리오 cafe-after-hours', () => {
     assert.ok(map.has('cafe-after-hours'));
     const s = map.get('cafe-after-hours');
     assert.equal(s.title, '마감 후 카페');
-    assert.equal(s.image, 'assets/scenarios/cafe-after-hours.svg');
+    assert.equal(s.image, 'assets/scenarios/cafe-after-hours.png');
     assert.equal(s.maxTurns, 10);
   });
 
