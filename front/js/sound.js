@@ -1,4 +1,4 @@
-// 소리: 외부 음원 파일 없이 Web Audio로 만든다 (PRD 4.9).
+// 효과음: 외부 음원 파일 없이 Web Audio로 만든다 (PRD 4.9). 배경음은 넣지 않는다 (2026-12-18 사용자 결정).
 // 브라우저 자동 재생 제한 때문에 첫 클릭·키 입력 뒤에 시작한다.
 // 끄고 켠 설정은 localStorage에 기억한다.
 
@@ -7,8 +7,6 @@ const MASTER_VOLUME = 0.8;
 
 let ctx = null;
 let master = null;
-let ambienceStarted = false;
-let dripTimer = null;
 let muted = readMuted();
 const listeners = new Set();
 
@@ -57,8 +55,7 @@ export function unlock() {
     master.connect(ctx.destination);
   }
   if (ctx.state === 'suspended') ctx.resume();
-  master.gain.setTargetAtTime(MASTER_VOLUME, ctx.currentTime, 0.4);
-  startAmbience();
+  master.gain.setTargetAtTime(MASTER_VOLUME, ctx.currentTime, 0.05);
 }
 
 /** 문서의 첫 사용자 동작에서 자동으로 소리를 연다. */
@@ -72,7 +69,7 @@ export function unlockOnFirstGesture() {
   window.addEventListener('keydown', once, true);
 }
 
-// ---- 배경음: 비 오는 밤 ----
+// ---- 효과음 재료 ----
 
 function noiseBuffer(seconds) {
   const length = Math.floor(ctx.sampleRate * seconds);
@@ -88,71 +85,6 @@ function noiseBuffer(seconds) {
     data[i] = (b0 + b1 + b2 + white * 0.1848) * 0.2;
   }
   return buffer;
-}
-
-function startAmbience() {
-  if (ambienceStarted) return;
-  ambienceStarted = true;
-
-  // 빗소리: 노이즈 → 밴드패스·로우패스
-  const rain = ctx.createBufferSource();
-  rain.buffer = noiseBuffer(4);
-  rain.loop = true;
-  const hp = ctx.createBiquadFilter();
-  hp.type = 'highpass';
-  hp.frequency.value = 400;
-  const lp = ctx.createBiquadFilter();
-  lp.type = 'lowpass';
-  lp.frequency.value = 5200;
-  const rainGain = ctx.createGain();
-  rainGain.gain.value = 0.11;
-  rain.connect(hp).connect(lp).connect(rainGain).connect(master);
-  rain.start();
-
-  // 빗소리 세기를 천천히 흔든다
-  const lfo = ctx.createOscillator();
-  lfo.frequency.value = 0.07;
-  const lfoGain = ctx.createGain();
-  lfoGain.gain.value = 0.03;
-  lfo.connect(lfoGain).connect(rainGain.gain);
-  lfo.start();
-
-  // 낮게 깔리는 실내 웅웅거림 (냉장고·형광등 느낌)
-  for (const freq of [55, 55.4]) {
-    const osc = ctx.createOscillator();
-    osc.type = 'sine';
-    osc.frequency.value = freq;
-    const g = ctx.createGain();
-    g.gain.value = 0.018;
-    osc.connect(g).connect(master);
-    osc.start();
-  }
-
-  scheduleDrip();
-}
-
-function scheduleDrip() {
-  clearTimeout(dripTimer);
-  dripTimer = setTimeout(() => {
-    if (!muted && ctx && ctx.state === 'running') drip();
-    scheduleDrip();
-  }, 900 + Math.random() * 2600);
-}
-
-function drip() {
-  const t = ctx.currentTime;
-  const osc = ctx.createOscillator();
-  osc.type = 'sine';
-  const f = 900 + Math.random() * 900;
-  osc.frequency.setValueAtTime(f, t);
-  osc.frequency.exponentialRampToValueAtTime(f * 1.9, t + 0.06);
-  const g = ctx.createGain();
-  g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(0.025, t + 0.005);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
-  osc.connect(g).connect(master);
-  osc.start(t);
-  osc.stop(t + 0.15);
 }
 
 // ---- 효과음 ----
