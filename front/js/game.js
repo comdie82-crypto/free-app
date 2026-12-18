@@ -36,8 +36,8 @@ const scene = createScene({
   viewport: $('#viewport'),
   canvas: $('#canvas'),
   image: $('#sceneImg'),
-  hotspotLayer: $('#hotspots'),
-  onOpenCloseup: openCloseup,
+  markLayer: $('#marks'),
+  onExamine: (id) => (id ? openCloseup(id) : toast(nothingLine(), 'info', 1800)),
   onScaleChange: (s) => {
     if (s >= 1.5) $('#zoomTip').classList.add('gone');
   },
@@ -269,7 +269,7 @@ function render(next) {
 
   $('#caseTitle').textContent = state.scenario.title;
   scene.setImage(state.scenario.image, state.scenario.sceneText || '사건 현장 사진');
-  scene.setHotspots(state.scenario.closeups);
+  scene.setSpots(state.scenario.closeups);
   $('#viewport').setAttribute('aria-label', `사건 현장 사진. ${state.scenario.sceneText || ''}`);
   const character = state.scenario.character || { name: '진행자', image: '' };
   $('#hostName').textContent = character.name;
@@ -480,6 +480,15 @@ function openCloseup(id) {
   $('#closeupLabel').textContent = c.label;
   if (!dialog.open) dialog.showModal();
   sound.play('open');
+}
+
+// 아래 함수들은 모듈 맨 위의 await 동안에도 불릴 수 있으므로 const/let을 바깥에 두지 않는다.
+function nothingLine() {
+  const lines = ['특별한 건 보이지 않는다.', '눈에 띄는 건 없다.', '평범해 보인다.', '여기엔 별다른 게 없다.'];
+  let i = Math.floor(Math.random() * lines.length);
+  if (i === nothingLine.last) i = (i + 1) % lines.length;
+  nothingLine.last = i;
+  return lines[i];
 }
 
 function briefKey() {

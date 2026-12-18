@@ -30,10 +30,10 @@
 
     <section id="game" hidden>
       <!-- 현장 사진: 화면 전체 -->
-      <div id="viewport" class="viewport" role="img" aria-roledescription="확대 가능한 사진">
+      <div id="viewport" class="viewport" role="img" aria-roledescription="확대 가능한 사진" tabindex="0">
         <div id="canvas" class="canvas">
           <img id="sceneImg" alt="" draggable="false">
-          <div id="hotspots" class="hotspots"></div>
+          <div id="marks" class="marks"></div>
         </div>
       </div>
       <div class="vignette" aria-hidden="true"></div>
@@ -43,7 +43,7 @@
         <button type="button" id="zoomOutBtn" aria-label="축소">−</button>
         <button type="button" id="zoomResetBtn" aria-label="원래 크기">⤢</button>
       </div>
-      <p id="zoomTip" class="zoom-tip" aria-hidden="true">확대하면 자세히 볼 수 있는 곳이 표시됩니다</p>
+      <p id="zoomTip" class="zoom-tip" aria-hidden="true">확대한 뒤 궁금한 곳을 누르면 살펴볼 수 있습니다</p>
 
       <p id="toast" class="toast" role="status" aria-live="polite"></p>
 
@@ -163,7 +163,7 @@
           <p id="briefIntro" class="intro"></p>
           <ul class="brief-tips">
             <li>사진은 휠·핀치·두 번 누르기로 확대하고 끌어서 둘러봅니다.</li>
-            <li>확대하면 자세히 볼 수 있는 곳이 표시됩니다.</li>
+            <li>확대한 뒤 궁금한 곳을 한 번 누르면 그 자리를 살펴봅니다.</li>
             <li>[질문하기]를 누르면 진행자에게 예/아니요 질문을 할 수 있습니다.</li>
           </ul>
           <button type="button" id="briefStart" class="wide">현장 조사 시작</button>

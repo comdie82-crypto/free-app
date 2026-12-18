@@ -70,17 +70,16 @@
   background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.55) 100%);
 }
 
-.hotspots { position: absolute; inset: 0; pointer-events: none; }
-.hotspot {
-  position: absolute; display: block; min-height: 0; padding: 0;
-  background: transparent !important; border: 0 !important; border-radius: 6px;
-  cursor: zoom-in; pointer-events: none; opacity: 0; transition: opacity 0.4s;
-  box-shadow: 0 0 0 calc(1.5px * var(--inv-scale, 1)) rgba(255, 228, 170, 0.55), 0 0 calc(14px * var(--inv-scale, 1)) rgba(255, 210, 120, 0.35);
+.marks { position: absolute; inset: 0; pointer-events: none; }
+/* 살펴본 자리에 잠깐 퍼지는 고리. 근접 사진이 있든 없든 똑같이 보인다 */
+.examine-mark {
+  position: absolute; width: calc(46px * var(--inv-scale, 1)); height: calc(46px * var(--inv-scale, 1));
+  margin: calc(-23px * var(--inv-scale, 1)) 0 0 calc(-23px * var(--inv-scale, 1));
+  border-radius: 50%; border: calc(2px * var(--inv-scale, 1)) solid rgba(255, 236, 200, 0.85);
+  animation: examine 0.8s ease-out forwards;
 }
-.hotspots.visible .hotspot { pointer-events: auto; opacity: 1; animation: glow 2.8s ease-in-out infinite; }
-.hotspot:focus-visible { opacity: 1; }
-.hotspots.visible .hotspot:hover { box-shadow: 0 0 0 calc(2px * var(--inv-scale, 1)) rgba(255, 228, 170, 0.95), 0 0 calc(18px * var(--inv-scale, 1)) rgba(255, 210, 120, 0.6); }
-@keyframes glow { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+@keyframes examine { from { transform: scale(0.3); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
+.viewport:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
 
 .zoom-controls {
   position: fixed; right: 12px; bottom: calc(84px + var(--safe-b)); z-index: 10;
@@ -271,5 +270,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .host, .notebook, .toast, .hotspot { transition: none !important; animation: none !important; }
+  .host, .notebook, .toast, .examine-mark { transition: none !important; animation: none !important; }
 }

@@ -3,17 +3,21 @@
 // - 터치 두 손가락 핀치: 손가락 가운데를 중심으로 확대/축소, 함께 이동
 // - 끌기: 이동
 // - 두 번 누르기: 그 자리 2.5배 확대, 확대된 상태면 원래대로
-// - 근접 사진 위치(핫스팟)는 1.5배 이상 확대했을 때만 은은하게 보이고 누를 수 있다
+// - 살펴보기: 1.5배 이상 확대한 상태에서 한 번 누르면 그 자리를 살펴본다.
+//   근접 사진이 있는 곳이면 onExamine(id), 없으면 onExamine(null). 어디에 근접 사진이 있는지는
+//   화면에 표시하지 않는다(단서 위치가 티 나지 않게, 2026-12-18 사용자 결정).
+//   두 번 누르기와 겹치지 않게 한 번 누르기는 DOUBLE_TAP_MS만큼 기다렸다가 처리한다.
+// - 키보드: 사진에 포커스가 있을 때 + / - / 0 확대·축소·원래대로, 방향키 이동, Enter는 화면 가운데를 살펴보기
 import { el } from './ui.js';
 
 const MIN_SCALE = 1;
 const MAX_SCALE = 6;
 const DOUBLE_TAP_SCALE = 2.5;
-const HOTSPOT_SCALE = 1.5;
+const EXAMINE_SCALE = 1.5;
 const TAP_MOVE = 8; // px: 이보다 덜 움직이면 '누르기'
 const DOUBLE_TAP_MS = 320;
 
-export function createScene({ viewport, canvas, image, hotspotLayer, onOpenCloseup, onScaleChange }) {
+export function createScene({ viewport, canvas, image, markLayer, onExamine, onScaleChange }) {
   let natural = { w: 16, h: 9 };
   let base = { w: 0, h: 0 }; // 1배일 때 사진 크기 (화면에 꽉 차게, 비율 유지)
   const cur = { s: 1, x: 0, y: 0 };
@@ -23,6 +27,8 @@ export function createScene({ viewport, canvas, image, hotspotLayer, onOpenClose
   const pointers = new Map();
   let gesture = null; // { kind: 'pan'|'pinch', ... }
   let lastTap = null;
+  let tapTimer = 0;
+  let spots = []; // [{ id, rect: {x,y,w,h} (%) }]
 
   // ---- 배치 계산 ----
 
@@ -51,9 +57,7 @@ export function createScene({ viewport, canvas, image, hotspotLayer, onOpenClose
 
   function apply() {
     canvas.style.transform = `translate3d(${cur.x}px, ${cur.y}px, 0) scale(${cur.s})`;
-    const showSpots = cur.s >= HOTSPOT_SCALE;
-    hotspotLayer.classList.toggle('visible', showSpots);
-    // 확대가 커질수록 핫스팟 테두리가 두꺼워지지 않게
+    // 확대가 커져도 살펴보기 표시 크기가 그대로이게
     canvas.style.setProperty('--inv-scale', String(1 / cur.s));
     if (onScaleChange) onScaleChange(cur.s);
   }
@@ -125,7 +129,7 @@ export function createScene({ viewport, canvas, image, hotspotLayer, onOpenClose
     const p = localPoint(e);
     pointers.set(e.pointerId, p);
     if (pointers.size === 1) {
-      gesture = { kind: 'pan', start: p, from: { ...cur }, moved: 0, target: e.target };
+      gesture = { kind: 'pan', start: p, from: { ...cur }, moved: 0 };
     } else if (pointers.size === 2) {
       const [a, b] = [...pointers.values()];
       gesture = {
@@ -161,7 +165,7 @@ export function createScene({ viewport, canvas, image, hotspotLayer, onOpenClose
     const p = localPoint(e);
     pointers.delete(e.pointerId);
     if (gesture && gesture.kind === 'pan' && pointers.size === 0 && e.type === 'pointerup') {
-      if (gesture.moved <= TAP_MOVE) handleTap(p, gesture.target);
+      if (gesture.moved <= TAP_MOVE) handleTap(p);
     }
     if (pointers.size === 0) {
       gesture = null;
@@ -169,21 +173,17 @@ export function createScene({ viewport, canvas, image, hotspotLayer, onOpenClose
     } else if (pointers.size === 1) {
       // 핀치 중 한 손가락을 떼면 남은 손가락으로 이어서 이동
       const [rest] = [...pointers.values()];
-      gesture = { kind: 'pan', start: rest, from: { ...cur }, moved: TAP_MOVE + 1, target: null };
+      gesture = { kind: 'pan', start: rest, from: { ...cur }, moved: TAP_MOVE + 1 };
     }
   }
   viewport.addEventListener('pointerup', endPointer);
   viewport.addEventListener('pointercancel', endPointer);
 
-  function handleTap(p, tapTarget) {
-    const spot = tapTarget && tapTarget.closest && tapTarget.closest('.hotspot');
-    if (spot && hotspotLayer.classList.contains('visible')) {
-      lastTap = null;
-      onOpenCloseup(spot.dataset.id);
-      return;
-    }
+  function handleTap(p) {
     const now = performance.now();
     if (lastTap && now - lastTap.t < DOUBLE_TAP_MS && Math.hypot(p.x - lastTap.x, p.y - lastTap.y) < 30) {
+      // 두 번 누르기: 기다리던 살펴보기는 취소
+      clearTimeout(tapTimer);
       lastTap = null;
       if (target.s > 1.05) reset();
       else {
@@ -193,9 +193,50 @@ export function createScene({ viewport, canvas, image, hotspotLayer, onOpenClose
       return;
     }
     lastTap = { t: now, x: p.x, y: p.y };
+    clearTimeout(tapTimer);
+    if (cur.s >= EXAMINE_SCALE) tapTimer = setTimeout(() => examine(p), DOUBLE_TAP_MS);
+  }
+
+  /** 화면 좌표 p를 사진 기준 %로 바꿔 그 자리를 살펴본다. */
+  function examine(p) {
+    const px = ((p.x - cur.x) / cur.s / base.w) * 100;
+    const py = ((p.y - cur.y) / cur.s / base.h) * 100;
+    if (px < 0 || px > 100 || py < 0 || py > 100) return;
+    showMark(px, py);
+    // 여러 곳이 겹치면 가장 작은(더 구체적인) 곳
+    const hit = spots
+      .filter((c) => px >= c.rect.x && px <= c.rect.x + c.rect.w && py >= c.rect.y && py <= c.rect.y + c.rect.h)
+      .sort((a, b) => a.rect.w * a.rect.h - b.rect.w * b.rect.h)[0];
+    onExamine(hit ? hit.id : null);
+  }
+
+  /** 누른 자리에 잠깐 퍼지는 고리 (어디를 살펴봤는지 보여 줄 뿐, 근접 사진 여부와 상관없이 같다) */
+  function showMark(px, py) {
+    const mark = el('span', { className: 'examine-mark', attrs: { 'aria-hidden': 'true' } });
+    mark.style.left = `${px}%`;
+    mark.style.top = `${py}%`;
+    markLayer.append(mark);
+    setTimeout(() => mark.remove(), 900);
   }
 
   viewport.addEventListener('dblclick', (e) => e.preventDefault());
+
+  viewport.addEventListener('keydown', (e) => {
+    const step = 60;
+    const W = viewport.clientWidth;
+    const H = viewport.clientHeight;
+    if (e.key === '+' || e.key === '=') zoomBy(1.6);
+    else if (e.key === '-') zoomBy(1 / 1.6);
+    else if (e.key === '0') reset();
+    else if (e.key === 'ArrowLeft') animateTo(target.s, target.x + step, target.y);
+    else if (e.key === 'ArrowRight') animateTo(target.s, target.x - step, target.y);
+    else if (e.key === 'ArrowUp') animateTo(target.s, target.x, target.y + step);
+    else if (e.key === 'ArrowDown') animateTo(target.s, target.x, target.y - step);
+    else if (e.key === 'Enter' || e.key === ' ') {
+      if (cur.s >= EXAMINE_SCALE) examine({ x: W / 2, y: H / 2 });
+    } else return;
+    e.preventDefault();
+  });
 
   // ---- 공개 함수 ----
 
@@ -223,31 +264,12 @@ export function createScene({ viewport, canvas, image, hotspotLayer, onOpenClose
     image.alt = alt;
   }
 
-  /** closeups: [{ id, label, rect: {x,y,w,h} (%) }] */
-  function setHotspots(closeups) {
-    hotspotLayer.replaceChildren(
-      ...(closeups || []).map((c) => {
-        const btn = el('button', {
-          className: 'hotspot',
-          attrs: { type: 'button', 'data-id': c.id, 'aria-label': `${c.label} 자세히 보기`, title: c.label },
-        });
-        btn.style.left = `${c.rect.x}%`;
-        btn.style.top = `${c.rect.y}%`;
-        btn.style.width = `${c.rect.w}%`;
-        btn.style.height = `${c.rect.h}%`;
-        // 키보드 사용자는 배율과 상관없이 Enter로 열 수 있다
-        btn.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            onOpenCloseup(c.id);
-          }
-        });
-        return btn;
-      }),
-    );
+  /** closeups: [{ id, rect: {x,y,w,h} (%) }] — 화면에는 그리지 않고 살펴보기 판정에만 쓴다 */
+  function setSpots(closeups) {
+    spots = (closeups || []).map((c) => ({ id: c.id, rect: { ...c.rect } }));
   }
 
   new ResizeObserver(() => layout()).observe(viewport);
 
-  return { setImage, setHotspots, reset, zoomBy, getScale: () => cur.s };
+  return { setImage, setSpots, reset, zoomBy, getScale: () => cur.s };
 }
