@@ -69,7 +69,7 @@
 | 계획 문서 | 완료 | - | - | docs/ 5개 + 루트 CLAUDE.md |
 | WU-01 | 완료 | [handoff/WU-01.md](handoff/WU-01.md) | `git log --grep "WU-01"` | 엔진 4개 + 테스트 37개 통과 |
 | WU-02 | 대기 | | | |
-| WU-03 | 대기 | | | WU-01과 동시 진행 가능 |
+| WU-03 | 완료 | [WU-03.md](handoff/WU-03.md) | `git log --grep "WU-03"` | 그림 viewBox 0 0 1600 900 |
 | WU-04 | 대기 | | | |
 | WU-05 | 대기 | | | 사용자의 WSL2·Docker 설치 필요 |
 | WU-06 | 대기 | | | |

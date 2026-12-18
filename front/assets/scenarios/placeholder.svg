@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-labelledby="t">
+  <title id="t">그림 준비 중</title>
+  <rect width="1600" height="900" fill="#f1ece4"/>
+  <rect x="24" y="24" width="1552" height="852" rx="24" fill="none" stroke="#c9bfae" stroke-width="6" stroke-dasharray="24 16"/>
+  <g transform="translate(800 380)">
+    <rect x="-150" y="-110" width="300" height="220" rx="18" fill="#e3dacb" stroke="#a89a84" stroke-width="8"/>
+    <circle cx="70" cy="-45" r="26" fill="#a89a84"/>
+    <path d="M-120 85 L-40 -15 L20 55 L60 15 L120 85Z" fill="#a89a84"/>
+  </g>
+  <text x="800" y="580" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="56" font-weight="bold" text-anchor="middle" fill="#7d705c">그림 준비 중</text>
+</svg>
