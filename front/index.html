@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>시나리오 목록 — 그림 추리 게임</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- 로그인 확인 전에는 아무것도 보이지 않는다 (X-11) -->
+  <header class="topbar" hidden>
+    <strong>그림 추리 게임</strong>
+    <span id="mockBadge" class="badge" hidden>목업</span>
+    <span class="spacer"></span>
+    <span id="userEmail" class="muted"></span>
+    <button type="button" id="logoutBtn" class="link">로그아웃</button>
+  </header>
+  <main hidden>
+    <h1>사건 목록</h1>
+    <p id="listMessage" class="message" role="alert"></p>
+    <ul id="scenarioList" class="cards"></ul>
+  </main>
+  <script type="module" src="js/index.js"></script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>게임 — 그림 추리 게임</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- 로그인 확인 전에는 아무것도 보이지 않는다 (X-11) -->
+  <header class="topbar" hidden>
+    <a href="index.html">← 사건 목록</a>
+    <span id="mockBadge" class="badge" hidden>목업</span>
+    <span class="spacer"></span>
+    <button type="button" id="logoutBtn" class="link">로그아웃</button>
+  </header>
+
+  <main hidden>
+    <p id="loading" class="muted">불러오는 중…</p>
+
+    <section id="notFound" hidden>
+      <h1>게임을 찾을 수 없습니다</h1>
+      <p class="muted">주소가 잘못되었거나 없는 게임입니다.</p>
+      <a class="button" href="index.html">사건 목록으로</a>
+    </section>
+
+    <section id="game" hidden>
+      <div class="statusbar" aria-live="polite">
+        <span>현재 턴 <strong id="turnText">0/10</strong></span>
+        <span>남은 질문 <strong id="remainingText">10</strong></span>
+        <span id="phaseText" class="muted"></span>
+      </div>
+
+      <h1 id="title"></h1>
+      <p id="intro" class="intro"></p>
+
+      <figure class="scene">
+        <button type="button" id="zoomBtn" class="scene-button" aria-label="그림 크게 보기">
+          <img id="sceneImg" alt="" width="1600" height="900">
+        </button>
+        <figcaption class="muted">그림을 누르면 크게 볼 수 있습니다.</figcaption>
+      </figure>
+
+      <p id="gameMessage" class="message" role="alert"></p>
+
+      <section id="askSection" hidden>
+        <form id="askForm" novalidate>
+          <label for="question">질문 (예/아니요로 답할 수 있게)</label>
+          <textarea id="question" rows="2" maxlength="200" placeholder="예: 범인은 가족인가요?"></textarea>
+          <div class="row">
+            <span id="counter" class="muted">0/200</span>
+            <span class="spacer"></span>
+            <button type="submit" id="askBtn">질문하기</button>
+          </div>
+        </form>
+        <div id="lastAnswer" class="last-answer" hidden>
+          <span class="muted">방금 질문:</span> <span id="lastQuestion"></span>
+          <div>답: <strong id="lastAnswerText"></strong></div>
+        </div>
+        <p id="nextHint" class="muted"></p>
+        <button type="button" id="finalizeBtn" class="secondary">최종 추리하기</button>
+      </section>
+
+      <section id="accuseSection" hidden>
+        <h2>최종 추리</h2>
+        <p class="muted">기회는 한 번입니다. 세 항목을 각각 글로 쓰세요.</p>
+        <form id="accuseForm" novalidate>
+          <label for="culprit">1. 범인</label>
+          <textarea id="culprit" rows="2" maxlength="200"></textarea>
+          <label for="method">2. 범행 방식</label>
+          <textarea id="method" rows="3" maxlength="200"></textarea>
+          <label for="contradiction">3. 결정적 모순</label>
+          <textarea id="contradiction" rows="3" maxlength="200"></textarea>
+          <button type="submit" id="accuseBtn">제출하기</button>
+        </form>
+      </section>
+
+      <section id="resultSection" hidden>
+        <h2>판정: <span id="verdictText"></span></h2>
+        <ul id="itemResults" class="plain"></ul>
+        <h3>전체 진실</h3>
+        <p id="truthText"></p>
+        <h3>그림 속 단서</h3>
+        <ul id="clueList"></ul>
+        <h3>미끼</h3>
+        <ul id="decoyList"></ul>
+        <a class="button" href="index.html">사건 목록으로</a>
+      </section>
+
+      <section>
+        <h2>열린 힌트</h2>
+        <ol id="hintList" class="plain"></ol>
+        <p id="noHints" class="muted">아직 열린 힌트가 없습니다. 3·5·7·9번째 질문 뒤에 자동으로 열립니다.</p>
+      </section>
+
+      <section>
+        <h2>질문 기록</h2>
+        <ol id="historyList" class="plain history"></ol>
+        <p id="noHistory" class="muted">아직 질문하지 않았습니다.</p>
+      </section>
+    </section>
+  </main>
+
+  <dialog id="zoomDialog">
+    <div class="row">
+      <strong>그림 크게 보기</strong>
+      <span class="spacer"></span>
+      <button type="button" id="zoomClose">닫기</button>
+    </div>
+    <div class="zoom-area">
+      <img id="zoomImg" alt="" width="1600" height="900">
+    </div>
+  </dialog>
+
+  <script type="module" src="js/game.js"></script>
+</body>
+</html>

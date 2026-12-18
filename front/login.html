@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>로그인 — 그림 추리 게임</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="narrow">
+    <h1>그림 추리 게임</h1>
+    <p id="mockBadge" class="badge" hidden>목업 모드</p>
+    <form id="authForm" novalidate>
+      <label for="email">이메일</label>
+      <input id="email" name="email" type="email" autocomplete="username" maxlength="254" required>
+
+      <label for="password">비밀번호</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" maxlength="72" required>
+      <p class="help">가입할 때 비밀번호는 8자 이상, 영문 대문자·소문자·숫자를 모두 넣으세요.</p>
+
+      <p id="authMessage" class="message" role="alert" aria-live="polite"></p>
+
+      <div class="row">
+        <button type="submit" id="loginBtn" data-action="login">로그인</button>
+        <button type="submit" id="signupBtn" data-action="signup" class="secondary">가입하기</button>
+      </div>
+    </form>
+  </main>
+  <script type="module" src="js/login.js"></script>
+</body>
+</html>
