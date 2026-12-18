@@ -6,9 +6,13 @@ node_modules/
 .env.*
 !.env.example
 
-# Supabase 로컬 임시 파일
-supabase/.temp/
-supabase/.branches/
+# Supabase 로컬 임시 파일 (DB/supabase/ 아래 포함)
+**/supabase/.temp/
+**/supabase/.branches/
+
+# 테스트·커버리지 결과
+coverage/
+.nyc_output/
 
 # 로그
 *.log

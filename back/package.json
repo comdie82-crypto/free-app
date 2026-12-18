@@ -1,0 +1,13 @@
+{
+  "name": "picture-mystery-back",
+  "version": "0.1.0",
+  "private": true,
+  "description": "그림 추리 게임 백엔드 (Express) — 게임 엔진은 src/engine/",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}
