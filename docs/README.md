@@ -75,7 +75,7 @@
 | WU-06 | 완료 | [handoff/WU-06.md](handoff/WU-06.md) | `git log --grep "WU-06"` | 스모크 88개 통과. 포트 3000, API phase는 `accusing`(DB는 `final`) |
 | WU-07 | 완료 | [handoff/WU-07.md](handoff/WU-07.md) | `git log --grep "WU-07"` | supabase-js 2.120.1(CDN+SRI), 로컬 S1~S7 확인 |
 | WU-08 | 완료 | [handoff/WU-08.md](handoff/WU-08.md) | `git log --grep "WU-08"` | ref `kulfcjzsbniqtwsbhafv`(서울), advisor security 0, 클라우드 스모크 88개 통과 |
-| WU-09 | 대기 | | | 쓰기 가능한 Render 키 필요, 배포 전 push 필요 |
+| WU-09 | 완료 | [handoff/WU-09.md](handoff/WU-09.md) | `git log --grep "WU-09"` | 프론트 `https://free-app-web.onrender.com`, 백엔드 `https://free-app-api.onrender.com`(Free). S1~S7은 API 점검, 로그인 화면 플레이는 WU-10 |
 | WU-10 | 대기 | | | |
 
 ### 사용자가 해야 할 일

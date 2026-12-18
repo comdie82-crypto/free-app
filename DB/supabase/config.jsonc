@@ -517,6 +517,9 @@
         }
       },
       "auth": {
+        // 배포 프론트 주소 (WU-09, Render Static Site). 로컬 값은 위 auth 블록 그대로.
+        "site_url": "https://free-app-web.onrender.com",
+        "additional_redirect_urls": ["https://free-app-web.onrender.com"],
         "email": {
           "max_frequency": "1m0s",
           "otp_length": 8
