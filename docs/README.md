@@ -82,7 +82,7 @@
 | WU-09 | 완료 | [handoff/WU-09.md](handoff/WU-09.md) | `git log --grep "WU-09"` | 프론트 `https://free-app-web.onrender.com`, 백엔드 `https://free-app-api.onrender.com`(Free). S1~S7은 API 점검, 로그인 화면 플레이는 WU-10 |
 | WU-11 | 완료 | [handoff/WU-11.md](handoff/WU-11.md) | `git log --grep "WU-11"` | 단위 192·RLS 35·스모크 116 통과. 강한 힌트 API, 클라우드 마이그레이션 적용(advisor Auth 경고 1건은 메모 참고). 아직 push 안 함 |
 | WU-12 | 완료 | [handoff/WU-12.md](handoff/WU-12.md) | `git log --grep "WU-12"` | 목업·로컬 백엔드로 데스크톱·375px 한 판, 콘솔 오류 0. ⑩ 배포 헤더는 push 때 적용·확인(메모 참고) |
-| WU-13 | 진행 중 | | `git log --grep "WU-13"` | 난이도 선택. 세부 값은 Claude 제안(PRD 4.10) |
+| WU-13 | 완료 | [handoff/WU-13.md](handoff/WU-13.md) | `git log --grep "WU-13"` | 단위 246·RLS 40·스모크 144 통과. 세부 값은 Claude 제안(PRD 4.10). 클라우드 마이그레이션 적용, 아직 push 안 함 |
 | WU-14 | 대기 | | | WU-13 뒤. 사용자가 Gemini로 현장 사진을 실사풍으로 변환해 저장해야 함 |
 | WU-10 | 대기 | | | WU-14 뒤에 진행. 사용자가 개편 전 화면으로 한 판 해 봄 |
 
