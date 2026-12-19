@@ -63,14 +63,20 @@ if (session) {
 
 async function load(infoText = '') {
   if (!gameId) return showOnly(mainSections, $('#notFound')); // X-16 (id=)
+  // X-29: 무료 백엔드가 잠들어 있으면 첫 응답이 30~60초 걸린다 → 3초가 넘으면 안내
+  const slow = setTimeout(() => { $('#loading').textContent = SLOW_TEXT; }, 3000);
   try {
     render(await getGame(gameId));
     if (infoText) toast(infoText);
     maybeBrief();
   } catch (err) {
     handleError(err);
+  } finally {
+    clearTimeout(slow);
   }
 }
+
+const SLOW_TEXT = '서버를 깨우는 중입니다… 처음 접속하면 최대 1분쯤 걸릴 수 있어요.';
 
 function handleError(err) {
   if (err.status === 401) return goToLogin();

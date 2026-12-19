@@ -26,6 +26,11 @@ async function render() {
   const list = $('#scenarioList');
   const message = $('#listMessage');
   showMessage(message, '불러오는 중…', 'info');
+  // X-29: 무료 백엔드가 잠들어 있으면 첫 응답이 30~60초 걸린다 → 3초가 넘으면 안내
+  const slow = setTimeout(
+    () => showMessage(message, '서버를 깨우는 중입니다… 처음 접속하면 최대 1분쯤 걸릴 수 있어요.', 'info'),
+    3000,
+  );
   let scenarios;
   try {
     scenarios = await listScenarios();
@@ -33,6 +38,8 @@ async function render() {
     if (err.status === 401) return goToLogin();
     showMessage(message, err.message);
     return;
+  } finally {
+    clearTimeout(slow);
   }
   showMessage(message, scenarios.length ? '' : '아직 사건이 없습니다.');
   list.replaceChildren(...scenarios.map(card));
