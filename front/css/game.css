@@ -148,7 +148,12 @@
   -webkit-mask-image: linear-gradient(to left, #000 70%, transparent);
   mask-image: linear-gradient(to left, #000 70%, transparent);
 }
-.host-figure img { position: absolute; right: -20px; bottom: 0; height: 92%; width: auto; max-width: none; filter: drop-shadow(0 0 30px rgba(0, 0, 0, 0.6)); }
+.host-figure img {
+  position: absolute; right: -20px; bottom: 0; height: 92%; width: auto; max-width: none;
+  /* 밝은 배경의 진행자 그림(WU-14) 가장자리를 부드럽게 */
+  -webkit-mask-image: radial-gradient(ellipse 62% 70% at 50% 45%, #000 60%, transparent 100%);
+  mask-image: radial-gradient(ellipse 62% 70% at 50% 45%, #000 60%, transparent 100%);
+}
 .host-talk {
   position: relative; margin: 0 12px calc(78px + var(--safe-b)); padding: 12px 14px;
   background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
