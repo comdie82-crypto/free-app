@@ -1,0 +1,103 @@
+/* 사건 목록·난이도 고르기 (WU-14): 로그인·게임 화면과 같은 어두운 테마. 'self' 자원만 쓴다 (CSP). */
+.lobby-page {
+  --ink: #f1ebdf;
+  --ink-dim: #c2b8a6;
+  --accent: #e0aa45;
+  --accent-deep: #b97f1f;
+  --accent-ink: #1a1408;
+  --panel: rgba(16, 13, 10, 0.8);
+  --line: rgba(241, 235, 223, 0.16);
+  min-height: 100dvh;
+  color: var(--ink);
+  background: #0b0907;
+}
+.lobby-bg {
+  position: fixed; inset: -24px; z-index: 0;
+  background: #0b0907 url("../assets/scenarios/cafe-after-hours.png") center / cover no-repeat;
+  filter: blur(8px) saturate(0.85) brightness(0.6);
+  transform: scale(1.04);
+}
+.lobby-bg::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(8, 6, 4, 0.45) 0%, rgba(8, 6, 4, 0.82) 100%);
+}
+
+/* 위 막대 */
+.lobby-page .topbar {
+  position: relative; z-index: 2;
+  background: rgba(10, 8, 6, 0.75); border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(6px);
+}
+.lobby-logo {
+  font-family: "Noto Serif KR", "Nanum Myeongjo", "Batang", "AppleMyungjo", serif;
+  font-weight: 900; font-size: 1.1rem; color: var(--ink-dim); letter-spacing: 0.06em;
+}
+.lobby-logo span {
+  background: linear-gradient(180deg, #fff3d6 0%, #f0c46a 50%, #b97f1f 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.lobby-page .muted { color: var(--ink-dim); }
+.lobby-page button.link { color: var(--accent); }
+
+/* 본문 */
+.lobby-page main { position: relative; z-index: 1; max-width: 760px; padding: 28px 16px 48px; }
+.lobby-kicker { margin: 0; font-size: 0.78rem; letter-spacing: 0.24em; color: var(--accent); }
+.lobby-page h1 {
+  margin: 2px 0 12px; font-size: 1.8rem;
+  font-family: "Noto Serif KR", "Nanum Myeongjo", "Batang", "AppleMyungjo", serif; font-weight: 900;
+}
+.lobby-page .message.error { color: #ff9e94; }
+.lobby-page .message.info { color: #f0c46a; }
+
+/* 사건 카드 (사건 파일 느낌) */
+.lobby-page .card {
+  position: relative; padding: 18px 20px 16px;
+  background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--accent);
+  border-radius: 12px; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(6px);
+}
+.lobby-page .card h2 { margin: 0 0 4px; font-size: 1.25rem; color: var(--ink); }
+.lobby-page .card > p.muted { margin: 0 0 10px; font-size: 0.92rem; }
+
+/* 버튼 */
+.lobby-page button:not(.link):not(.difficulty-choice) {
+  min-height: 46px; padding: 8px 22px; font-weight: 700; border-radius: 10px;
+  border: 1px solid var(--accent-deep);
+  background: linear-gradient(180deg, #f2c160 0%, var(--accent) 55%, var(--accent-deep) 100%);
+  color: var(--accent-ink); box-shadow: 0 6px 18px rgba(224, 170, 69, 0.22);
+}
+.lobby-page button:not(.link):not(.difficulty-choice):hover:not(:disabled) { filter: brightness(1.07); }
+.lobby-page button[aria-expanded="true"] {
+  background: transparent; color: var(--accent); border-color: var(--accent); box-shadow: none;
+}
+.lobby-page :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* 난이도 고르기 */
+.lobby-page .difficulty-choices { gap: 10px; margin-top: 12px; }
+.lobby-page button.difficulty-choice {
+  padding: 12px 14px; color: var(--ink);
+  background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line); border-radius: 10px;
+  transition: border-color 0.15s, background 0.15s, transform 0.15s;
+}
+.lobby-page button.difficulty-choice:hover,
+.lobby-page button.difficulty-choice:focus-visible {
+  background: rgba(224, 170, 69, 0.1); border-color: var(--accent); transform: translateY(-1px);
+}
+.lobby-page .difficulty-choice strong { font-size: 1.05rem; }
+.lobby-page .difficulty-choice .detail { color: var(--ink-dim); }
+.lobby-page .difficulty-choice.d-easy strong { color: #8fd19e; }
+.lobby-page .difficulty-choice.d-normal strong { color: #f0c46a; }
+.lobby-page .difficulty-choice.d-hard strong { color: #ff8a80; }
+.lobby-page .difficulty-choice.d-easy { border-left: 3px solid #8fd19e; }
+.lobby-page .difficulty-choice.d-normal { border-left: 3px solid #f0c46a; }
+.lobby-page .difficulty-choice.d-hard { border-left: 3px solid #ff8a80; }
+.lobby-page button:disabled { opacity: 0.5; cursor: wait; }
+
+@media (max-width: 420px) {
+  .lobby-page h1 { font-size: 1.5rem; }
+  .lobby-page .card { padding: 16px 14px 14px; }
+  .lobby-page .topbar #userEmail { display: none; }
+}
+
+/* 오류가 없을 때는 카드 아래 빈 줄을 접는다 */
+.lobby-page .card > .message:empty { min-height: 0; margin: 0; }

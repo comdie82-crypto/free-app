@@ -5,17 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>시나리오 목록 — 그림 추리 게임</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/lobby.css">
 </head>
-<body>
+<body class="lobby-page">
+  <div class="lobby-bg" aria-hidden="true"></div>
   <!-- 로그인 확인 전에는 아무것도 보이지 않는다 (X-11) -->
   <header class="topbar" hidden>
-    <strong>그림 추리 게임</strong>
+    <strong class="lobby-logo">그림 <span>추리 게임</span></strong>
     <span id="mockBadge" class="badge" hidden>목업</span>
     <span class="spacer"></span>
     <span id="userEmail" class="muted"></span>
     <button type="button" id="logoutBtn" class="link">로그아웃</button>
   </header>
   <main hidden>
+    <p class="lobby-kicker">CASE FILES</p>
     <h1>사건 목록</h1>
     <p id="listMessage" class="message" role="alert"></p>
     <ul id="scenarioList" class="cards"></ul>
