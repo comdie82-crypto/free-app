@@ -88,3 +88,35 @@ export const MOCK_SCENARIOS = [
     decoys: [{ name: '(가짜 미끼)', explanation: '(가짜 해설) 화면 확인용입니다.' }],
   },
 ];
+
+// 난이도 (WU-13, PRD 4.10). 목업은 시나리오마다 따로 적지 않고 같은 규칙으로 만든다 (문구는 모두 가짜).
+export const MOCK_DIFFICULTIES = ['easy', 'normal', 'hard'];
+export const MOCK_DIFFICULTY_LABEL = { easy: '이지', normal: '노멀', hard: '하드' };
+
+/** 난이도를 적용한 목업 시나리오 사본 */
+export function mockLevel(s, difficulty) {
+  if (difficulty === 'easy') {
+    const turns = [3, 6, 9, 12];
+    return {
+      ...s,
+      hints: s.hints.map((h, i) => ({ ...h, afterTurn: turns[i] ?? h.afterTurn })),
+      strongHints: [...s.strongHints, { no: s.strongHints.length + 1, text: '(가짜 강한 힌트 — 이지 전용) 결정적 모순은 그림 속에 있습니다.' }],
+      strongHintCost: 1,
+      closeupSpots: true,
+    };
+  }
+  if (difficulty === 'hard') {
+    return {
+      ...s,
+      hints: [
+        { no: 1, afterTurn: 10, text: '(가짜 힌트 — 하드) 처음 판단을 의심하세요.' },
+        { no: 2, afterTurn: 15, text: '(가짜 힌트 — 하드) 흔적은 남습니다.' },
+      ],
+      strongHints: [{ no: 1, text: '(가짜 강한 힌트 — 하드) 화면 확인용입니다.' }],
+      strongHintCost: 3,
+      closeups: s.closeups.filter((c) => c.id === 'receipt' || c.id === 'memo'),
+      closeupSpots: false,
+    };
+  }
+  return { ...s, closeupSpots: false };
+}

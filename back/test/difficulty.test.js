@@ -119,6 +119,7 @@ describe('공개 상태에 다른 난이도 정보가 없다', () => {
       const json = JSON.stringify(st);
       assert.equal(st.difficulty, d);
       assert.equal(st.hintsTotal, s.hints.length);
+      assert.deepEqual(st.hintTurns, s.hints.map((h) => h.afterTurn));
       assert.equal(st.scenario.closeupSpots, s.closeupSpots);
       assert.deepEqual(st.scenario.closeups.map((c) => c.id), s.closeups.map((c) => c.id));
       assert.ok(!json.includes('difficulties'));

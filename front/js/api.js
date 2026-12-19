@@ -54,11 +54,12 @@ async function request(method, path, body) {
 
 const gamePath = (id) => '/api/games/' + encodeURIComponent(id);
 
-/** GET /api/scenarios → [{ id, title, inProgressGameId, bestVerdict }] */
+/** GET /api/scenarios → [{ id, title, inProgressGameId, inProgressDifficulty, bestVerdict, bestVerdicts, difficulties }] */
 export const listScenarios = () => request('GET', '/api/scenarios');
 
-/** POST /api/games → 공개 상태 (진행 중 판이 있으면 그 판) */
-export const startGame = (scenarioId) => request('POST', '/api/games', { scenarioId });
+/** POST /api/games → 공개 상태 (진행 중 판이 있으면 그 판, 난이도는 무시). difficulty: easy/normal/hard (WU-13) */
+export const startGame = (scenarioId, difficulty) =>
+  request('POST', '/api/games', difficulty ? { scenarioId, difficulty } : { scenarioId });
 
 /** GET /api/games/:id → 공개 상태 (끝난 판이면 결과 포함) */
 export const getGame = (id) => request('GET', gamePath(id));
@@ -66,7 +67,7 @@ export const getGame = (id) => request('GET', gamePath(id));
 /** POST /api/games/:id/questions → { answer, newHint, state } */
 export const askQuestion = (id, question) => request('POST', gamePath(id) + '/questions', { question });
 
-/** POST /api/games/:id/strong-hints (본문 없음) → { strongHint, newHints, state }. 질문 2번 차감 (R13) */
+/** POST /api/games/:id/strong-hints (본문 없음) → { strongHint, newHints, state }. 질문 strongHintCost번 차감 (R13, 난이도별) */
 export const useStrongHint = (id) => request('POST', gamePath(id) + '/strong-hints');
 
 /** POST /api/games/:id/finalize → 공개 상태 (phase: accusing) */
@@ -77,4 +78,5 @@ export const submitAccusation = (id, { culprit, method, contradiction }) =>
   request('POST', gamePath(id) + '/accusation', { culprit, method, contradiction });
 
 export const ANSWER_LABEL = { yes: '예', no: '아니요', partial: '일부 맞음', irrelevant: '무관함' };
+export const DIFFICULTY_LABEL = { easy: '이지', normal: '노멀', hard: '하드' };
 export const VERDICT_LABEL = { perfect: '완벽 해결', partial: '부분 해결', unsolved: '미제 사건' };

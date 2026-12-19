@@ -40,6 +40,7 @@ export function publicState(scenario, game, questions) {
     maxTurns: scenario.maxTurns,
     remaining: Math.max(0, scenario.maxTurns - game.turn),
     hintsTotal: scenario.hints.length,
+    hintTurns: scenario.hints.map((h) => h.afterTurn).sort((a, b) => a - b), // 공개 규칙 (몇 번째 질문 뒤에 열리는지)
     scenario: {
       title: scenario.title,
       intro: scenario.intro,

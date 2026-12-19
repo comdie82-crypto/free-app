@@ -7,6 +7,8 @@
 //   근접 사진이 있는 곳이면 onExamine(id), 없으면 onExamine(null). 어디에 근접 사진이 있는지는
 //   화면에 표시하지 않는다(단서 위치가 티 나지 않게, 2026-12-18 사용자 결정).
 //   두 번 누르기와 겹치지 않게 한 번 누르기는 DOUBLE_TAP_MS만큼 기다렸다가 처리한다.
+// - 난이도 이지(WU-13): setSpots(closeups, { show: true })면 1.5배 이상 확대했을 때 근접 사진 위치가 은은히 빛난다.
+//   빛나는 표시는 누를 수 없고(pointer-events 없음), 여는 방법은 똑같이 살펴보기다.
 // - 키보드: 사진에 포커스가 있을 때 + / - / 0 확대·축소·원래대로, 방향키 이동, Enter는 화면 가운데를 살펴보기
 import { el } from './ui.js';
 
@@ -59,6 +61,7 @@ export function createScene({ viewport, canvas, image, markLayer, onExamine, onS
     canvas.style.transform = `translate3d(${cur.x}px, ${cur.y}px, 0) scale(${cur.s})`;
     // 확대가 커져도 살펴보기 표시 크기가 그대로이게
     canvas.style.setProperty('--inv-scale', String(1 / cur.s));
+    markLayer.classList.toggle('spots-visible', cur.s >= EXAMINE_SCALE);
     if (onScaleChange) onScaleChange(cur.s);
   }
 
@@ -264,9 +267,22 @@ export function createScene({ viewport, canvas, image, markLayer, onExamine, onS
     image.alt = alt;
   }
 
-  /** closeups: [{ id, rect: {x,y,w,h} (%) }] — 화면에는 그리지 않고 살펴보기 판정에만 쓴다 */
-  function setSpots(closeups) {
+  /**
+   * closeups: [{ id, rect: {x,y,w,h} (%) }] — 살펴보기 판정에 쓴다.
+   * show가 false(노멀·하드)면 화면에 그리지 않고, true(이지)면 확대했을 때 위치를 은은히 보인다.
+   */
+  function setSpots(closeups, { show = false } = {}) {
     spots = (closeups || []).map((c) => ({ id: c.id, rect: { ...c.rect } }));
+    const key = show ? spots.map((s) => `${s.id}:${s.rect.x},${s.rect.y},${s.rect.w},${s.rect.h}`).join('|') : '';
+    if (markLayer.dataset.spots === key) return; // 같은 표시면 다시 그리지 않는다 (살펴보기 고리 보존)
+    markLayer.dataset.spots = key;
+    markLayer.querySelectorAll('.spot-glow').forEach((n) => n.remove());
+    if (!show) return;
+    for (const s of spots) {
+      const glow = el('span', { className: 'spot-glow', attrs: { 'aria-hidden': 'true' } });
+      Object.assign(glow.style, { left: `${s.rect.x}%`, top: `${s.rect.y}%`, width: `${s.rect.w}%`, height: `${s.rect.h}%` });
+      markLayer.append(glow);
+    }
   }
 
   new ResizeObserver(() => layout()).observe(viewport);

@@ -50,6 +50,18 @@
 .hud-remaining { font-size: 0.85rem; color: var(--ink-dim); white-space: nowrap; }
 .hud-remaining strong { color: var(--ink); font-size: 1rem; }
 .hud-remaining.low strong { color: var(--danger); }
+/* 난이도 (WU-13) */
+.hud-difficulty { font-size: 0.75rem; color: var(--ink-dim); border: 1px solid var(--line); border-radius: 10px; padding: 1px 8px; white-space: nowrap; }
+.hud-difficulty:empty { display: none; }
+.result-difficulty { font-size: 0.8rem; font-weight: 500; color: var(--ink-dim); border: 1px solid var(--line); border-radius: 10px; padding: 1px 8px; vertical-align: middle; }
+.result-difficulty:empty { display: none; }
+/* 이지: 확대하면 근접 사진 위치가 은은히 빛난다 (누를 수는 없고 살펴보기로 연다) */
+.spot-glow {
+  position: absolute; border-radius: 6px; pointer-events: none; opacity: 0; transition: opacity 0.4s;
+  box-shadow: 0 0 0 calc(1.5px * var(--inv-scale, 1)) rgba(255, 228, 170, 0.45), 0 0 calc(14px * var(--inv-scale, 1)) rgba(255, 210, 120, 0.3);
+}
+.marks.spots-visible .spot-glow { opacity: 1; animation: spot-glow 2.8s ease-in-out infinite; }
+@keyframes spot-glow { 0%, 100% { opacity: 0.45; } 50% { opacity: 0.9; } }
 .game-page .hud-btn {
   min-height: 32px; padding: 4px 10px; font-size: 0.8rem; font-weight: 500;
   background: rgba(0, 0, 0, 0.35); color: var(--ink); border: 1px solid var(--line); border-radius: 16px;
@@ -270,5 +282,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .host, .notebook, .toast, .examine-mark { transition: none !important; animation: none !important; }
+  .host, .notebook, .toast, .examine-mark, .spot-glow { transition: none !important; animation: none !important; }
 }

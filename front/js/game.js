@@ -11,13 +11,16 @@ import {
   submitAccusation,
   ANSWER_LABEL,
   VERDICT_LABEL,
+  DIFFICULTY_LABEL,
 } from './api.js';
 import { $, el, showOnly } from './ui.js';
 import { createScene } from './scene.js';
 import * as sound from './sound.js';
 import * as host from './host.js';
 
-const HINT_TURNS = [5, 10, 14, 17]; // PRD R5 (공개 규칙: 몇 번째 질문 뒤에 힌트가 열리는지)
+const DEFAULT_HINT_TURNS = [5, 10, 14, 17]; // 노멀 (서버가 hintTurns를 주지 않는 옛 응답용)
+const hintTurns = () => (Array.isArray(state.hintTurns) ? state.hintTurns : DEFAULT_HINT_TURNS); // 난이도별 공개 규칙
+const hintsTotal = () => state.hintsTotal ?? hintTurns().length;
 const MAX_LEN = 200;
 const ITEM_LABEL = { culprit: '범인', method: '범행 방식', contradiction: '결정적 모순' };
 const HOST_ANSWER_MS = 3600; // 답만 말하고 들어가기까지
@@ -177,7 +180,7 @@ function bindEvents() {
       });
       sound.play('hint');
       const newHints = res.newHints || [];
-      if (newHints.length) toast(`힌트 ${newHints.map((h) => h.no).join(', ')}/4도 열렸습니다. 수첩에서 확인하세요.`);
+      if (newHints.length) toast(`힌트 ${newHints.map((h) => h.no).join(', ')}/${hintsTotal()}도 열렸습니다. 수첩에서 확인하세요.`);
       if (res.state.phase === 'accusing') afterOutOfQuestions(HOST_HINT_MS);
     });
   });
@@ -269,7 +272,8 @@ function render(next) {
 
   $('#caseTitle').textContent = state.scenario.title;
   scene.setImage(state.scenario.image, state.scenario.sceneText || '사건 현장 사진');
-  scene.setSpots(state.scenario.closeups);
+  scene.setSpots(state.scenario.closeups, { show: state.scenario.closeupSpots === true }); // 이지만 위치 표시
+  $('#difficultyBadge').textContent = DIFFICULTY_LABEL[state.difficulty] || '';
   $('#viewport').setAttribute('aria-label', `사건 현장 사진. ${state.scenario.sceneText || ''}`);
   const character = state.scenario.character || { name: '진행자', image: '' };
   $('#hostName').textContent = character.name;
@@ -325,7 +329,7 @@ function renderNotebook() {
 
   const open = new Map(state.hints.map((h) => [h.no, h]));
   $('#hintList').replaceChildren(
-    ...HINT_TURNS.map((turn, i) => {
+    ...hintTurns().map((turn, i) => {
       const no = i + 1;
       const h = open.get(no);
       if (h) return el('li', {}, [el('span', { text: `${no}`, className: 'no' }), el('span', { text: h.text })]);
@@ -341,6 +345,7 @@ function renderNotebook() {
     ),
   );
   $('#noStrongHints').hidden = strong.length > 0;
+  $('#strongCostNote').textContent = String(state.strongHintCost ?? 2);
 
   $('#historyList').replaceChildren(
     ...[...state.history].reverse().map((h) =>
@@ -363,6 +368,7 @@ function renderNotebook() {
 function renderResult() {
   $('#verdictText').textContent = VERDICT_LABEL[state.verdict] || state.verdict;
   $('#verdictText').className = `verdict v-${state.verdict}`;
+  $('#resultDifficulty').textContent = DIFFICULTY_LABEL[state.difficulty] ? `난이도 ${DIFFICULTY_LABEL[state.difficulty]}` : '';
   $('#itemResults').replaceChildren(
     ...Object.keys(ITEM_LABEL).map((key) => {
       const met = Boolean(state.itemResults && state.itemResults[key]);
@@ -430,7 +436,7 @@ function sayAnswer(answer, newHints) {
   openHost({
     line: host.answerLine(answer),
     answer,
-    extra: hint ? { intro: `${host.AUTO_HINT_INTRO} (힌트 ${hint.no}/4)`, text: hint.text } : null,
+    extra: hint ? { intro: `${host.AUTO_HINT_INTRO} (힌트 ${hint.no}/${hintsTotal()})`, text: hint.text } : null,
     closeAfter: state.phase === 'asking' ? (hint ? HOST_HINT_MS : HOST_ANSWER_MS) : 0,
   });
   if (hint) setTimeout(() => sound.play('hint'), 450);

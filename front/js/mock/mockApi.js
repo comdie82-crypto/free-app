@@ -1,9 +1,9 @@
 // 목업 백엔드. TECH_SPEC 7장의 API를 브라우저 안에서 흉내 낸다.
 // 판 상태는 localStorage에 사용자별로 저장해서 새로고침해도 이어진다 (R11).
 // 응답 모양: 성공이면 { status, body }, 실패면 { status, body: { error: '안내 문구' } }.
-import { MOCK_SCENARIOS } from './mockScenarios.js';
+import { MOCK_SCENARIOS, MOCK_DIFFICULTIES, MOCK_DIFFICULTY_LABEL, mockLevel } from './mockScenarios.js';
 
-const STORE_KEY = 'mock_games_v2'; // v2: 20턴·강한 힌트 (WU-12). v1 판은 쓰지 않는다
+const STORE_KEY = 'mock_games_v2'; // v2: 20턴·강한 힌트 (WU-12). v1 판은 쓰지 않는다. 난이도가 없는 v2 판은 노멀
 const MAX_LEN = 200;
 const LATENCY_MS = 300; // 연타 테스트를 위해 일부러 조금 늦게 응답
 
@@ -23,6 +23,9 @@ function saveAll(all) {
 }
 
 const findScenario = (id) => MOCK_SCENARIOS.find((s) => s.id === id);
+const levelOf = (game) => (MOCK_DIFFICULTIES.includes(game.difficulty) ? game.difficulty : 'normal');
+/** 판의 난이도를 적용한 시나리오 */
+const gameScenario = (game) => mockLevel(findScenario(game.scenarioId), levelOf(game));
 const normalize = (s) => String(s).toLowerCase().replace(/\s+/g, '');
 
 function judgeQuestion(scenario, question) {
@@ -46,19 +49,23 @@ function judgeFinal(scenario, acc) {
 
 // 브라우저로 보내도 되는 '공개 상태'만 만든다 (답 규칙·잠긴 힌트·정답은 넣지 않음).
 function publicState(game) {
-  const s = findScenario(game.scenarioId);
+  const s = gameScenario(game);
   const state = {
     id: game.id,
     phase: game.phase,
+    difficulty: levelOf(game),
     turn: game.turn,
     maxTurns: s.maxTurns,
     remaining: Math.max(0, s.maxTurns - game.turn),
+    hintsTotal: s.hints.length,
+    hintTurns: s.hints.map((h) => h.afterTurn),
     scenario: {
       title: s.title,
       intro: s.intro,
       image: s.image,
       sceneText: s.sceneText,
       character: { ...s.character },
+      closeupSpots: s.closeupSpots === true,
       closeups: s.closeups.map((c) => ({ id: c.id, label: c.label, rect: { ...c.rect }, image: c.image })),
     },
     history: game.history.map((h) => ({ ...h })),
@@ -118,11 +125,23 @@ export async function mockRequest(userKey, method, path, body = {}) {
       MOCK_SCENARIOS.map((s) => {
         const list = games.filter((g) => g.scenarioId === s.id);
         const inProgress = list.find((g) => g.phase !== 'done');
-        const best = list
-          .filter((g) => g.phase === 'done')
-          .map((g) => g.result.verdict)
-          .sort((a, b) => rank[b] - rank[a])[0];
-        return { id: s.id, title: s.title, inProgressGameId: inProgress ? inProgress.id : null, bestVerdict: best || null };
+        const bestOf = (gs) =>
+          gs.filter((g) => g.phase === 'done').map((g) => g.result.verdict).sort((a, b) => rank[b] - rank[a])[0] || null;
+        return {
+          id: s.id,
+          title: s.title,
+          inProgressGameId: inProgress ? inProgress.id : null,
+          inProgressDifficulty: inProgress ? levelOf(inProgress) : null,
+          bestVerdict: bestOf(list),
+          bestVerdicts: Object.fromEntries(MOCK_DIFFICULTIES.map((d) => [d, bestOf(list.filter((g) => levelOf(g) === d))])),
+          difficulties: MOCK_DIFFICULTIES.map((d) => {
+            const l = mockLevel(s, d);
+            return {
+              id: d, label: MOCK_DIFFICULTY_LABEL[d], hintCount: l.hints.length, strongHintCount: l.strongHints.length,
+              strongHintCost: l.strongHintCost, closeupCount: l.closeups.length, closeupSpots: l.closeupSpots === true,
+            };
+          }),
+        };
       }),
     );
   }
@@ -130,10 +149,12 @@ export async function mockRequest(userKey, method, path, body = {}) {
   if (method === 'POST' && path === '/api/games') {
     const scenario = typeof body.scenarioId === 'string' && findScenario(body.scenarioId);
     if (!scenario) return fail(400, '알 수 없는 시나리오입니다.');
+    const difficulty = body.difficulty === undefined ? 'normal' : body.difficulty;
+    if (!MOCK_DIFFICULTIES.includes(difficulty)) return fail(400, '난이도는 이지·노멀·하드 중 하나를 고르세요.');
     let game = games.find((g) => g.scenarioId === scenario.id && g.phase !== 'done');
     if (!game) {
       game = {
-        id: newId(), scenarioId: scenario.id, phase: 'asking', turn: 0,
+        id: newId(), scenarioId: scenario.id, difficulty, phase: 'asking', turn: 0,
         history: [], openHints: [], strongHints: [], accusation: null, result: null,
       };
       mine[game.id] = game;
@@ -147,7 +168,7 @@ export async function mockRequest(userKey, method, path, body = {}) {
   if (!m) return fail(404, '찾을 수 없습니다.');
   const game = Object.prototype.hasOwnProperty.call(mine, m[1]) ? mine[m[1]] : null;
   if (!game) return fail(404, '게임을 찾을 수 없습니다.'); // 남의 판이어도 같은 응답
-  const scenario = findScenario(game.scenarioId);
+  const scenario = gameScenario(game);
   const action = m[2] || '';
 
   if (method === 'GET' && action === '') return ok(publicState(game));
@@ -173,7 +194,7 @@ export async function mockRequest(userKey, method, path, body = {}) {
     const next = scenario.strongHints.find((h) => !game.strongHints.includes(h.no));
     if (!next) return fail(409, '강한 힌트를 모두 썼습니다.');
     if (scenario.maxTurns - game.turn < scenario.strongHintCost) {
-      return fail(409, '남은 질문이 2번보다 적어 강한 힌트를 쓸 수 없습니다.');
+      return fail(409, `남은 질문이 ${scenario.strongHintCost}번보다 적어 강한 힌트를 쓸 수 없습니다.`);
     }
     game.turn += scenario.strongHintCost;
     game.strongHints.push(next.no);

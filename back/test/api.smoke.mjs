@@ -213,7 +213,7 @@ async function run() {
       start.json.strongHintsLeft === 2 && start.json.strongHintCost === 2);
   check('공개 상태 최상위 키가 7장 그대로',
     Object.keys(start.json).sort().join() ===
-      'difficulty,hints,hintsTotal,history,id,maxTurns,phase,remaining,scenario,strongHintCost,strongHints,strongHintsLeft,turn',
+      'difficulty,hintTurns,hints,hintsTotal,history,id,maxTurns,phase,remaining,scenario,strongHintCost,strongHints,strongHintsLeft,turn',
     Object.keys(start.json).join());
   check('scenario 키는 title·intro·image·sceneText·character·closeupSpots·closeups만',
     Object.keys(start.json.scenario).sort().join() === 'character,closeupSpots,closeups,image,intro,sceneText,title');
@@ -542,7 +542,7 @@ async function difficultyTests(B) {
   const eid = e0.json.id;
   check('이지: 강한 힌트 3개·1번 차감, 힌트 4칸, 근접 사진 7곳 + 위치 표시',
     e0.json.difficulty === 'easy' && e0.json.strongHintsLeft === 3 && e0.json.strongHintCost === 1 &&
-      e0.json.hintsTotal === 4 && e0.json.scenario.closeups.length === 7 && e0.json.scenario.closeupSpots === true &&
+      e0.json.hintsTotal === 4 && e0.json.hintTurns.join() === '3,6,9,12' && e0.json.scenario.closeups.length === 7 && e0.json.scenario.closeupSpots === true &&
       e0.json.maxTurns === 20);
   noLeak('이지 새 판', e0.json, e0.json);
   const eAgain = await start(E.token, 'hard');
@@ -577,7 +577,7 @@ async function difficultyTests(B) {
   expectStatus('하드 새 판 → 201', h0, 201);
   const hid = h0.json.id;
   check('하드: 강한 힌트 1개·3번 차감, 힌트 2칸, 근접 사진 영수증·메모만, 위치 표시 없음',
-    h0.json.difficulty === 'hard' && h0.json.strongHintsLeft === 1 && h0.json.strongHintCost === 3 && h0.json.hintsTotal === 2 &&
+    h0.json.difficulty === 'hard' && h0.json.strongHintsLeft === 1 && h0.json.strongHintCost === 3 && h0.json.hintsTotal === 2 && h0.json.hintTurns.join() === '10,15' &&
       h0.json.scenario.closeups.map((c) => c.id).join() === 'receipt,memo' && h0.json.scenario.closeupSpots === false);
   check('하드: 빠진 근접 사진 경로가 응답에 없음',
     ['cups', 'cctv', 'tamper-holder', 'beans', 'menu'].every((id) => !h0.text.includes(`closeups/${id}.svg`)));

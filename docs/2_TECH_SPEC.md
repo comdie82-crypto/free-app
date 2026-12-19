@@ -182,7 +182,7 @@ Supabase CLI 3.7부터 `supabase init`은 `config.toml` 대신 `config.jsonc`(JS
 **공개 상태** (게임 중 브라우저로 보내는 것)
 ```json
 {
-  "id": "…", "phase": "asking", "difficulty": "normal", "turn": 3, "maxTurns": 20, "remaining": 17, "hintsTotal": 4,
+  "id": "…", "phase": "asking", "difficulty": "normal", "turn": 3, "maxTurns": 20, "remaining": 17, "hintsTotal": 4, "hintTurns": [5, 10, 14, 17],
   "scenario": { "title": "…", "intro": "…", "image": "assets/scenarios/cafe-after-hours.png", "sceneText": "…",
                 "character": { "name": "진행자 하린", "image": "assets/characters/host-harin.png" },
                 "closeupSpots": false,
@@ -195,7 +195,7 @@ Supabase CLI 3.7부터 `supabase init`은 `config.toml` 대신 `config.jsonc`(JS
 ```
 - **결과** (`phase = done`일 때만): `verdict`, `itemResults`, `truth`, `clueExplanations`, `decoyExplanations`.
 - 답 종류·판정 키워드·잠긴 힌트 문장은 어떤 응답에도 넣지 않는다.
-- 난이도(2026-12-19): `hints`·`strongHints`·`strongHintsLeft`·`strongHintCost`·`hintsTotal`·`scenario.closeups`·`scenario.closeupSpots`는 **그 판 난이도의 값**이다. 다른 난이도의 문구, 그 난이도에 없는 근접 사진은 넣지 않는다. `hintsTotal`은 자동 힌트 개수(문장 없음, 수첩 칸 수용).
+- 난이도(2026-12-19): `hints`·`strongHints`·`strongHintsLeft`·`strongHintCost`·`hintsTotal`·`hintTurns`·`scenario.closeups`·`scenario.closeupSpots`는 **그 판 난이도의 값**이다. 다른 난이도의 문구, 그 난이도에 없는 근접 사진은 넣지 않는다. `hintsTotal`은 자동 힌트 개수, `hintTurns`는 각 힌트가 열리는 턴(문장 없음, 수첩 칸과 안내용 공개 규칙).
 
 **오류 응답**
 | 코드 | 경우 |

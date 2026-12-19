@@ -14,6 +14,7 @@
     <span id="mockBadge" class="badge" hidden>목업</span>
     <span id="caseTitle" class="hud-title"></span>
     <span class="spacer"></span>
+    <span id="difficultyBadge" class="hud-difficulty" title="난이도"></span>
     <span id="remainingBox" class="hud-remaining" aria-live="polite">남은 질문 <strong id="remainingText">-</strong></span>
     <button type="button" id="soundBtn" class="hud-btn" aria-pressed="true">소리 켜짐</button>
     <button type="button" id="logoutBtn" class="hud-btn">로그아웃</button>
@@ -105,7 +106,7 @@
           <section>
             <h3>강한 힌트</h3>
             <ol id="strongHintList" class="plain hint-list"></ol>
-            <p id="noStrongHints" class="muted-note">아직 쓰지 않았습니다. 하나에 질문 2번이 줄어듭니다.</p>
+            <p id="noStrongHints" class="muted-note">아직 쓰지 않았습니다. 하나에 질문 <span id="strongCostNote">2</span>번이 줄어듭니다.</p>
           </section>
           <section>
             <h3>질문 기록</h3>
@@ -140,7 +141,7 @@
       <section id="resultSection" class="sheet" aria-labelledby="resultTitle" hidden>
         <div class="sheet-inner">
           <div class="sheet-head">
-            <h2 id="resultTitle">판정: <span id="verdictText"></span></h2>
+            <h2 id="resultTitle">판정: <span id="verdictText"></span> <small id="resultDifficulty" class="result-difficulty"></small></h2>
             <span class="spacer"></span>
             <button type="button" class="ghost sheet-hide">현장 다시 보기</button>
           </div>
