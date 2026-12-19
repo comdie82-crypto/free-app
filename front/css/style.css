@@ -1,4 +1,4 @@
-/* 배포 확인: push하면 Render가 자동 배포 *//* 읽기 편한 기본 스타일만 둔다 */
+/* 읽기 편한 기본 스타일만 둔다 */
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 
