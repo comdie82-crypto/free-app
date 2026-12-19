@@ -1,4 +1,4 @@
-// WU-06 API 스모크 테스트 (WU-11: 질문 20번, 힌트 5·10·14·17턴, 강한 힌트 추가). 로컬 Supabase가 켜져 있고 back/.env가 있어야 한다.
+// WU-06 API 스모크 테스트 (WU-11: 질문 20번, 힌트 5·10·14·17턴, 강한 힌트 추가. WU-13: 난이도). 로컬 Supabase가 켜져 있고 back/.env가 있어야 한다.
 // 실행: node back/test/api.smoke.mjs   (또는 back 폴더에서 npm run test:api)
 //
 // 하는 일: 테스트 사용자 2명(A, B)을 만들고 → 서버를 별도 포트로 띄워 → WU-06 완료 기준 ①~⑨와
@@ -13,6 +13,7 @@ import { createClient } from '@supabase/supabase-js';
 
 import { readConfig, loadEnvFile } from '../src/config.js';
 import { loadAllScenarios } from '../src/scenarios.js';
+import { levelScenario } from '../src/engine/difficulty.js';
 
 const BACK_DIR = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = 3000 + 900 + Math.floor(Math.random() * 90);
@@ -191,7 +192,8 @@ async function run() {
     list0.status === 200 &&
       Array.isArray(list0.json) &&
       list0.json.some((x) => x.id === SCENARIO_ID && x.inProgressGameId === null && x.bestVerdict === null) &&
-      list0.json.every((x) => Object.keys(x).sort().join() === 'bestVerdict,id,inProgressGameId,title'),
+      list0.json.every((x) => Object.keys(x).sort().join() ===
+        'bestVerdict,bestVerdicts,difficulties,id,inProgressDifficulty,inProgressGameId,title'),
     list0.text.slice(0, 200),
   );
   expectStatus('없는 시나리오 id → 400', await call('POST', '/api/games', { token: A.token, body: { scenarioId: 'nope' } }), 400);
@@ -211,10 +213,12 @@ async function run() {
       start.json.strongHintsLeft === 2 && start.json.strongHintCost === 2);
   check('공개 상태 최상위 키가 7장 그대로',
     Object.keys(start.json).sort().join() ===
-      'hints,history,id,maxTurns,phase,remaining,scenario,strongHintCost,strongHints,strongHintsLeft,turn',
+      'difficulty,hints,hintsTotal,history,id,maxTurns,phase,remaining,scenario,strongHintCost,strongHints,strongHintsLeft,turn',
     Object.keys(start.json).join());
-  check('scenario 키는 title·intro·image·sceneText·character·closeups만',
-    Object.keys(start.json.scenario).sort().join() === 'character,closeups,image,intro,sceneText,title');
+  check('scenario 키는 title·intro·image·sceneText·character·closeupSpots·closeups만',
+    Object.keys(start.json.scenario).sort().join() === 'character,closeupSpots,closeups,image,intro,sceneText,title');
+  check('WU-13: 난이도 없이 시작하면 노멀 (옛 화면 호환), 힌트 4칸·위치 표시 없음',
+    start.json.difficulty === 'normal' && start.json.hintsTotal === 4 && start.json.scenario.closeupSpots === false);
   check('character = 진행자 하린 + 이미지 경로',
     start.json.scenario.character.name === '진행자 하린' && start.json.scenario.character.image === 'assets/characters/host-harin.png');
   check('closeups 7곳, 키는 id·label·rect·image만 (단서/미끼 구분 없음)',
@@ -354,6 +358,7 @@ async function run() {
   check('끝난 뒤 게임 시작 → 새 판 201', next.status === 201 && next.json.id !== gameId && next.json.turn === 0);
 
   await strongHintTests(A, B, next.json.id);
+  await difficultyTests(B);
 
   // 경로·메서드·파일 (X-35, S-17)
   section('경로 (X-35, S-17)');
@@ -497,6 +502,113 @@ async function strongHintTests(A, B, gameA2) {
   expectStatus('강한 힌트로 끝난 뒤 질문 → 409', await ask(D.token, dStart.json.id), 409);
 
   check('④ 열리지 않은 강한 힌트 문장은 어떤 응답에도 없음', leakFree);
+}
+
+// ---------------------------------------------------------------- WU-13 난이도 (R15, PRD 4.10)
+async function difficultyTests(B) {
+  section('WU-13 난이도 (R15)');
+  const E = await makeUser('e');
+  const start = (token, difficulty) =>
+    call('POST', '/api/games', { token, body: difficulty === undefined ? { scenarioId: SCENARIO_ID } : { scenarioId: SCENARIO_ID, difficulty } });
+  const sh = (id) => call('POST', `/api/games/${id}/strong-hints`, { token: E.token, body: {} });
+  const ask = (id, question = '동업자가 범인인가요?') => call('POST', `/api/games/${id}/questions`, { token: E.token, body: { question } });
+  const get = async (id) => (await call('GET', `/api/games/${id}`, { token: E.token })).json;
+  const finish = async (id, body) => {
+    await call('POST', `/api/games/${id}/finalize`, { token: E.token, body: {} });
+    return call('POST', `/api/games/${id}/accusation`, { token: E.token, body });
+  };
+  // 모든 난이도의 힌트·강한 힌트 문장. 응답에는 그 판에서 열린 것만 있어야 한다
+  const allTexts = new Set(['easy', 'normal', 'hard'].flatMap((d) => {
+    const l = levelScenario(scenario, d);
+    return [...l.hints, ...l.strongHints].map((h) => h.text);
+  }));
+  let leakFree = true;
+  const noLeak = (label, payload, st, { isList = false } = {}) => {
+    const open = new Set([...(st.hints ?? []), ...(st.strongHints ?? [])].map((h) => h.text));
+    const text = JSON.stringify(payload);
+    const bad = [...allTexts].filter((t) => !open.has(t) && text.includes(t));
+    if (!isList && text.includes('difficulties')) bad.push('difficulties 키'); // 목록의 difficulties는 개수 요약뿐
+    if (isList && /afterTurn|"text"/.test(text)) bad.push('목록에 힌트 문장·턴');
+    if (bad.length) { leakFree = false; check(`④ ${label} 비노출`, false, bad.map((t) => t.slice(0, 20)).join(' / ')); }
+  };
+
+  for (const bad of ['expert', 'EASY', 1, null, ['easy']]) {
+    expectStatus(`잘못된 난이도 ${JSON.stringify(bad)} → 400`, await start(E.token, bad), 400);
+  }
+
+  // 이지
+  const e0 = await start(E.token, 'easy');
+  expectStatus('이지 새 판 → 201', e0, 201);
+  const eid = e0.json.id;
+  check('이지: 강한 힌트 3개·1번 차감, 힌트 4칸, 근접 사진 7곳 + 위치 표시',
+    e0.json.difficulty === 'easy' && e0.json.strongHintsLeft === 3 && e0.json.strongHintCost === 1 &&
+      e0.json.hintsTotal === 4 && e0.json.scenario.closeups.length === 7 && e0.json.scenario.closeupSpots === true &&
+      e0.json.maxTurns === 20);
+  noLeak('이지 새 판', e0.json, e0.json);
+  const eAgain = await start(E.token, 'hard');
+  check('진행 중 판이 있으면 다른 난이도를 보내도 그 판(이지) 그대로', eAgain.status === 200 && eAgain.json.id === eid && eAgain.json.difficulty === 'easy');
+  const l1 = (await call('GET', '/api/scenarios', { token: E.token })).json.find((x) => x.id === SCENARIO_ID);
+  check('목록: 진행 중 난이도 easy, 난이도 요약 3개(문장 없음)',
+    l1.inProgressGameId === eid && l1.inProgressDifficulty === 'easy' &&
+      l1.difficulties.map((d) => `${d.id}:${d.hintCount}/${d.strongHintCount}x${d.strongHintCost}/${d.closeupCount}${d.closeupSpots ? '*' : ''}`).join() ===
+        'easy:4/3x1/7*,normal:4/2x2/7,hard:2/1x3/2');
+  noLeak('목록', l1, {}, { isList: true });
+
+  let r;
+  for (let i = 0; i < 3; i += 1) { r = await ask(eid); noLeak(`이지 ${r.json.state.turn}턴`, r.json, r.json.state); }
+  check('이지: 3턴에 힌트 1 (노멀 1번 문장)', r.json.newHint?.no === 1 && r.json.newHint.text === scenario.hints[0].text);
+  r = await sh(eid);
+  check('이지: 강한 힌트 1 → 질문 1번 차감 (3→4턴, 남은 16)', r.status === 200 && r.json.state.turn === 4 && r.json.state.remaining === 16 && r.json.state.strongHintsLeft === 2);
+  await ask(eid);
+  r = await ask(eid);
+  check('이지: 6턴에 힌트 2', r.json.newHint?.no === 2 && r.json.state.hints.length === 2);
+  await sh(eid);
+  r = await sh(eid);
+  check('이지: 세 번째 강한 힌트 (새 문장, 23:40), 8턴', r.status === 200 && r.json.strongHint.no === 3 && r.json.strongHint.text.includes('23:40') && r.json.state.turn === 8);
+  noLeak('이지 강한 힌트 3', r.json, r.json.state);
+  expectStatus('이지: 강한 힌트 4번째 → 409', await sh(eid), 409);
+  r = await ask(eid);
+  check('이지: 9턴에 힌트 3', r.json.newHint?.no === 3);
+  const eDone = await finish(eid, { culprit: '서지안', method: '탬퍼로 때려 사고처럼 위장', contradiction: '영수증' });
+  check('이지 판 결과: 완벽 해결, 결과에 난이도 easy', eDone.status === 200 && eDone.json.verdict === 'perfect' && eDone.json.difficulty === 'easy');
+
+  // 하드
+  const h0 = await start(E.token, 'hard');
+  expectStatus('하드 새 판 → 201', h0, 201);
+  const hid = h0.json.id;
+  check('하드: 강한 힌트 1개·3번 차감, 힌트 2칸, 근접 사진 영수증·메모만, 위치 표시 없음',
+    h0.json.difficulty === 'hard' && h0.json.strongHintsLeft === 1 && h0.json.strongHintCost === 3 && h0.json.hintsTotal === 2 &&
+      h0.json.scenario.closeups.map((c) => c.id).join() === 'receipt,memo' && h0.json.scenario.closeupSpots === false);
+  check('하드: 빠진 근접 사진 경로가 응답에 없음',
+    ['cups', 'cctv', 'tamper-holder', 'beans', 'menu'].every((id) => !h0.text.includes(`closeups/${id}.svg`)));
+  noLeak('하드 새 판', h0.json, h0.json);
+  let st = h0.json;
+  let firstHintAt = null;
+  while (st.turn < 14) {
+    r = await ask(hid);
+    st = r.json.state;
+    noLeak(`하드 ${st.turn}턴`, r.json, st);
+    if (r.json.newHint && firstHintAt === null) firstHintAt = st.turn;
+  }
+  const hard = levelScenario(scenario, 'hard');
+  check('하드: 첫 힌트는 10턴 (모호한 문구)', firstHintAt === 10 && st.hints.length === 1 && st.hints[0].text === hard.hints[0].text);
+  r = await sh(hid);
+  check('하드: 강한 힌트 → 질문 3번 차감 (14→17), 넘긴 15턴 힌트 2가 newHints로',
+    r.status === 200 && r.json.state.turn === 17 && r.json.state.remaining === 3 &&
+      r.json.newHints.map((h) => h.no).join() === '2' && r.json.state.strongHintsLeft === 0, r.text.slice(0, 160));
+  noLeak('하드 강한 힌트', r.json, r.json.state);
+  expectStatus('하드: 강한 힌트 2번째 → 409', await sh(hid), 409);
+  while (st.phase === 'asking') { r = await ask(hid); if (r.status !== 200) break; st = r.json.state; }
+  check('하드: 질문 20번 그대로 (20턴에 accusing)', st.turn === 20 && st.phase === 'accusing');
+  const hDone = await call('POST', `/api/games/${hid}/accusation`, { token: E.token, body: { culprit: '', method: '', contradiction: '' } });
+  check('하드 판 결과: 미제, 결과에 난이도 hard', hDone.status === 200 && hDone.json.verdict === 'unsolved' && hDone.json.difficulty === 'hard');
+
+  const l2 = (await call('GET', '/api/scenarios', { token: E.token })).json.find((x) => x.id === SCENARIO_ID);
+  check('목록: 난이도별 최고 판정 {easy: perfect, normal: null, hard: unsolved}, 전체 최고 perfect',
+    l2.bestVerdicts.easy === 'perfect' && l2.bestVerdicts.normal === null && l2.bestVerdicts.hard === 'unsolved' &&
+      l2.bestVerdict === 'perfect' && l2.inProgressGameId === null && l2.inProgressDifficulty === null, JSON.stringify(l2.bestVerdicts));
+  expectStatus('B가 E의 하드 판 조회 → 404', await call('GET', `/api/games/${hid}`, { token: B.token }), 404);
+  check('④ 잠긴 힌트·다른 난이도 문구가 어떤 응답에도 없음', leakFree);
 }
 
 try {
