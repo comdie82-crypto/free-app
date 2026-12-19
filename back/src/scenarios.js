@@ -9,12 +9,13 @@ import { fileURLToPath } from 'node:url';
 import { normalize } from './engine/normalize.js';
 import { ANSWERS } from './engine/judgeQuestion.js';
 import { FINAL_ITEMS } from './engine/judgeFinal.js';
+import { DIFFICULTIES, levelScenario } from './engine/difficulty.js';
 
 export const SCENARIO_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'scenarios');
 
 const TOP_KEYS = [
   'id', 'title', 'intro', 'image', 'sceneText', 'maxTurns', 'options',
-  'answerRules', 'hints', 'strongHints', 'strongHintCost', 'character', 'closeups',
+  'answerRules', 'hints', 'strongHints', 'strongHintCost', 'character', 'closeups', 'difficulties',
   'final', 'truth', 'clues', 'decoys',
 ];
 /** DB 제약 games.turn 0~50, game_questions.turn 1~50 */
@@ -191,6 +192,53 @@ function checkCloseups(list, errors) {
   });
 }
 
+const LEVEL_KEYS = ['label', 'hints', 'strongHints', 'strongHintCost', 'closeups', 'closeupSpots'];
+
+/**
+ * 난이도 (TECH_SPEC 9): easy·normal·hard 세 개 모두 있어야 한다. 각각 label과 바꿀 값만 적는다.
+ * 바꾼 결과(levelScenario)도 위쪽과 같은 규칙으로 검사한다.
+ */
+function checkDifficulties(s, errors) {
+  const d = s.difficulties;
+  if (!isObject(d)) {
+    errors.push('difficulties: easy, normal, hard가 있는 객체여야 합니다');
+    return;
+  }
+  for (const key of Object.keys(d)) if (!DIFFICULTIES.includes(key)) errors.push(`difficulties.${key}: 알 수 없는 난이도입니다`);
+  const closeupIds = new Set(Array.isArray(s.closeups) ? s.closeups.map((c) => c?.id) : []);
+  for (const id of DIFFICULTIES) {
+    const p = `difficulties.${id}`;
+    const level = d[id];
+    if (!isObject(level)) {
+      errors.push(`${p}: 객체여야 합니다`);
+      continue;
+    }
+    for (const key of Object.keys(level)) if (!LEVEL_KEYS.includes(key)) errors.push(`${p}.${key}: 알 수 없는 항목입니다`);
+    if (!isText(level.label)) errors.push(`${p}.label: 비어 있지 않은 문자열이어야 합니다`);
+    if (level.closeupSpots !== undefined && typeof level.closeupSpots !== 'boolean') {
+      errors.push(`${p}.closeupSpots: true/false여야 합니다`);
+    }
+    if (level.closeups !== undefined) {
+      if (!Array.isArray(level.closeups)) errors.push(`${p}.closeups: 근접 사진 id 배열이어야 합니다`);
+      else {
+        const seen = new Set();
+        level.closeups.forEach((cid, i) => {
+          if (typeof cid !== 'string' || !closeupIds.has(cid)) errors.push(`${p}.closeups[${i}]: closeups에 없는 id입니다`);
+          else if (seen.has(cid)) errors.push(`${p}.closeups[${i}]: "${cid}"가 중복됩니다`);
+          else seen.add(cid);
+        });
+      }
+    }
+    const resolved = levelScenario(s, id);
+    const sub = [];
+    if (level.hints !== undefined) checkHints(resolved.hints, s.maxTurns, sub);
+    if (level.strongHints !== undefined || level.strongHintCost !== undefined) {
+      checkStrongHints(resolved.strongHints, resolved.strongHintCost, s.maxTurns, sub);
+    }
+    sub.forEach((e) => errors.push(`${p}.${e}`));
+  }
+}
+
 function checkFinal(final, errors) {
   if (!isObject(final)) {
     errors.push('final: 객체여야 합니다');
@@ -248,6 +296,7 @@ export function validateScenario(s) {
   checkStrongHints(s.strongHints, s.strongHintCost, s.maxTurns, errors);
   checkCharacter(s.character, errors);
   checkCloseups(s.closeups, errors);
+  checkDifficulties(s, errors);
   checkFinal(s.final, errors);
   checkNamedList(s.clues, 'clues', errors, { allowEmpty: false });
   checkNamedList(s.decoys, 'decoys', errors, { allowEmpty: true });

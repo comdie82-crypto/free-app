@@ -6,7 +6,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(35);
+select plan(40);
 
 -- ---------------------------------------------------------------
 -- 준비: 사용자 A, B 와 각자의 판·질문 (postgres 권한으로 넣는다)
@@ -76,6 +76,10 @@ select throws_ok(
 select throws_ok(
   $$update public.games set turn = 10, verdict = 'perfect', phase = 'done' where id = '11111111-0000-0000-0000-00000000000a'$$,
   '42501', null, 'A: 자기 games 행 UPDATE(턴·판정 조작) 거부'
+);
+select throws_ok(
+  $$update public.games set difficulty = 'easy' where id = '11111111-0000-0000-0000-00000000000a'$$,
+  '42501', null, 'WU-13: A: 자기 판의 난이도 UPDATE 거부'
 );
 select throws_ok(
   $$update public.games set strong_hints = '{1,2}' where id = '11111111-0000-0000-0000-00000000000a'$$,
@@ -187,6 +191,25 @@ select lives_ok(
 select throws_ok(
   $$update public.games set phase = 'done' where id = '11111111-0000-0000-0000-00000000000a'$$,
   '23514', null, '판정 없이 done 으로 바꿀 수 없다'
+);
+
+-- WU-13: 난이도
+select is(
+  (select difficulty from public.games where id = '22222222-0000-0000-0000-00000000000b'),
+  'normal',
+  'WU-13: 난이도를 정하지 않은 판(옛 코드)은 normal'
+);
+select lives_ok(
+  $$insert into public.games (user_id, scenario_id, difficulty) values ('bbbbbbbb-0000-0000-0000-000000000002', 'other-scenario', 'hard')$$,
+  'WU-13: service_role 은 hard 판을 만들 수 있다'
+);
+select throws_ok(
+  $$insert into public.games (user_id, scenario_id, difficulty) values ('bbbbbbbb-0000-0000-0000-000000000002', 'third-scenario', 'expert')$$,
+  '23514', null, 'WU-13: easy/normal/hard 밖의 난이도 거부'
+);
+select throws_ok(
+  $$update public.games set difficulty = null where id = '11111111-0000-0000-0000-00000000000a'$$,
+  '23502', null, 'WU-13: 난이도는 null 일 수 없다'
 );
 
 select * from finish();

@@ -7,6 +7,7 @@ import { judgeQuestion } from '../engine/judgeQuestion.js';
 import { hintsToReveal } from '../engine/hints.js';
 import { canUseStrongHint, nextStrongHint, strongHintsLeft } from '../engine/strongHints.js';
 import { judgeFinal, FINAL_ITEMS } from '../engine/judgeFinal.js';
+import { DIFFICULTIES, DEFAULT_DIFFICULTY, isDifficulty, levelScenario, difficultySummary } from '../engine/difficulty.js';
 import { publicState, openHints, openStrongHints } from './publicState.js';
 import { badRequest, notFound, conflict } from './errors.js';
 
@@ -28,14 +29,17 @@ const bodyOf = (req) =>
 export function gamesRouter({ scenarios, db }) {
   const router = Router();
 
-  /** 내 판을 불러온다. 형식이 틀린 id, 없는 판, 남의 판은 모두 같은 404 */
+  /**
+   * 내 판을 불러온다. 형식이 틀린 id, 없는 판, 남의 판은 모두 같은 404.
+   * scenario는 그 판의 난이도를 적용한 사본이다 (힌트·강한 힌트·근접 사진이 난이도별로 다름).
+   */
   async function loadGame(userId, rawId) {
     if (typeof rawId !== 'string' || !UUID.test(rawId)) throw notFound();
     const game = await db.getGame(userId, rawId.toLowerCase());
     if (!game) throw notFound();
-    const scenario = scenarios.get(game.scenario_id);
-    if (!scenario) throw new Error(`시나리오가 없습니다: ${game.scenario_id}`);
-    return { game, scenario };
+    const base = scenarios.get(game.scenario_id);
+    if (!base) throw new Error(`시나리오가 없습니다: ${game.scenario_id}`);
+    return { game, scenario: levelScenario(base, game.difficulty) };
   }
 
   async function stateOf(userId, scenario, game) {
@@ -49,29 +53,41 @@ export function gamesRouter({ scenarios, db }) {
     const list = [...scenarios.values()].map((s) => {
       const mine = games.filter((g) => g.scenario_id === s.id);
       const active = mine.find((g) => g.phase !== 'done');
-      const best = mine
-        .filter((g) => g.phase === 'done' && VERDICT_RANK[g.verdict])
-        .map((g) => g.verdict)
-        .sort((a, b) => VERDICT_RANK[b] - VERDICT_RANK[a])[0];
-      return { id: s.id, title: s.title, inProgressGameId: active ? active.id : null, bestVerdict: best ?? null };
+      const bestOf = (list) =>
+        list
+          .filter((g) => g.phase === 'done' && VERDICT_RANK[g.verdict])
+          .map((g) => g.verdict)
+          .sort((a, b) => VERDICT_RANK[b] - VERDICT_RANK[a])[0] ?? null;
+      const levelOf = (g) => (isDifficulty(g.difficulty) ? g.difficulty : DEFAULT_DIFFICULTY);
+      return {
+        id: s.id,
+        title: s.title,
+        inProgressGameId: active ? active.id : null,
+        inProgressDifficulty: active ? levelOf(active) : null,
+        bestVerdict: bestOf(mine),
+        bestVerdicts: Object.fromEntries(DIFFICULTIES.map((d) => [d, bestOf(mine.filter((g) => levelOf(g) === d))])),
+        difficulties: difficultySummary(s),
+      };
     });
     res.json(list);
   });
 
-  // POST /api/games { scenarioId } — 진행 중 판이 있으면 그 판, 없으면 새 판
+  // POST /api/games { scenarioId, difficulty } — 진행 중 판이 있으면 그 판(난이도 무시), 없으면 고른 난이도로 새 판.
+  // difficulty가 없으면 normal (난이도를 모르는 옛 화면 호환)
   router.post('/games', async (req, res) => {
-    const { scenarioId } = bodyOf(req);
+    const { scenarioId, difficulty = DEFAULT_DIFFICULTY } = bodyOf(req);
     if (typeof scenarioId !== 'string' || !scenarios.has(scenarioId)) {
       throw badRequest('알 수 없는 시나리오입니다.');
     }
-    const scenario = scenarios.get(scenarioId);
+    if (!isDifficulty(difficulty)) throw badRequest('난이도는 이지·노멀·하드 중 하나를 고르세요.');
+    const base = scenarios.get(scenarioId);
     const userId = req.user.id;
 
     let game = await db.getActiveGame(userId, scenarioId);
     let created = false;
     if (!game) {
       try {
-        game = await db.createGame(userId, scenarioId);
+        game = await db.createGame(userId, scenarioId, difficulty);
         created = true;
       } catch (err) {
         // 같은 순간 다른 요청이 먼저 만들었다 (부분 유니크 인덱스) → 그 판을 돌려준다
@@ -80,7 +96,7 @@ export function gamesRouter({ scenarios, db }) {
         if (!game) throw err;
       }
     }
-    res.status(created ? 201 : 200).json(await stateOf(userId, scenario, game));
+    res.status(created ? 201 : 200).json(await stateOf(userId, levelScenario(base, game.difficulty), game));
   });
 
   // GET /api/games/:id — 판 상태 (끝난 판이면 결과 포함)

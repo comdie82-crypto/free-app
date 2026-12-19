@@ -2,6 +2,7 @@
 // 시나리오 객체에서 화면에 필요한 값만 골라 새 객체로 만든다.
 // answerRules(답 종류·키워드), final(판정 키워드), 잠긴 힌트·잠긴 강한 힌트 문장은 절대 넣지 않는다.
 // character·closeups는 그림에 보이는 것만 담으므로 처음부터 넣는다 (closeups에 단서/미끼 구분은 없다).
+// scenario는 판의 난이도를 적용한 사본(levelScenario)이다: 힌트·강한 힌트·근접 사진은 그 난이도 것만 들어간다.
 // truth·clues·decoys는 phase가 done일 때만 넣는다.
 
 import { FINAL_ITEMS } from '../engine/judgeFinal.js';
@@ -34,15 +35,18 @@ export function publicState(scenario, game, questions) {
   const state = {
     id: game.id,
     phase: PHASE_OUT[game.phase] ?? 'asking',
+    difficulty: scenario.difficulty ?? 'normal',
     turn: game.turn,
     maxTurns: scenario.maxTurns,
     remaining: Math.max(0, scenario.maxTurns - game.turn),
+    hintsTotal: scenario.hints.length,
     scenario: {
       title: scenario.title,
       intro: scenario.intro,
       image: scenario.image,
       sceneText: scenario.sceneText,
       character: { name: scenario.character.name, image: scenario.character.image },
+      closeupSpots: scenario.closeupSpots === true,
       closeups: scenario.closeups.map((c) => ({
         id: c.id,
         label: c.label,
