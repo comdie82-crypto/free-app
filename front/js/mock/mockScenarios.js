@@ -3,13 +3,13 @@
 // 캐릭터·근접 사진 위치는 그림에 보이는 것만 담은 공개 정보라 실제 화면과 같게 둔다 (WU-11 메모 표).
 const CHARACTER = { name: '진행자 하린', image: 'assets/characters/host-harin.png' };
 const CAFE_CLOSEUPS = [
-  ['receipt', '영수증', 63.5, 46, 3, 12.5],
-  ['memo', '계산대 메모', 67.2, 54, 2.8, 5],
-  ['cups', '싱크대 컵', 91.5, 69.5, 8.5, 7.5],
-  ['cctv', 'CCTV 선반', 65.5, 19.5, 7, 20],
-  ['tamper-holder', '에스프레소 머신 옆', 92, 58, 8, 8.5],
-  ['beans', '쏟아진 원두', 23, 81.5, 15.5, 12],
-  ['menu', '메뉴판', 53, 23, 6, 16],
+  ['receipt', '영수증', 60.5, 49.5, 5.4, 28.5],
+  ['memo', '계산대 메모', 69.3, 56, 3.2, 5.4],
+  ['cups', '싱크대 컵', 68, 85.5, 15.5, 13.5],
+  ['cctv', 'CCTV 선반', 67, 22, 11.5, 22],
+  ['tamper-holder', '에스프레소 머신 옆', 93.3, 47, 6.7, 23],
+  ['beans', '쏟아진 원두', 23.3, 82.5, 15.8, 13.5],
+  ['menu', '메뉴판', 49.4, 22, 13.9, 17.5],
 ].map(([id, label, x, y, w, h]) => ({ id, label, rect: { x, y, w, h }, image: `assets/scenarios/closeups/${id}.svg` }));
 
 export const MOCK_SCENARIOS = [

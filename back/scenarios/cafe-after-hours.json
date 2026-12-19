@@ -3,7 +3,7 @@
   "title": "마감 후 카페",
   "intro": "비 오던 밤, 문을 닫은 동네 카페 '모퉁이'의 주방 바닥에서 사장 한도윤이 숨진 채 발견됐다. 경찰은 젖은 바닥에 미끄러진 사고로 보지만, 동업자 서지안과 직원 이준호는 \"그날 마감은 사장 혼자 했다\"고만 말한다.",
   "image": "assets/scenarios/cafe-after-hours.png",
-  "sceneText": "비 내리는 밤, 'CLOSED' 팻말이 걸린 카페 내부를 정면에서 본 모습이다. 왼쪽 출입문 옆 우산꽂이에는 젖은 남색 접이식 우산이 꽂혀 있고 그 아래 바닥에 물이 고여 있다. 옷걸이에는 마른 자주색 장우산이 걸려 있다. 가운데에는 테이블 여러 개가 있고 의자는 모두 테이블 위에 올려져 있는데, 한 테이블만 의자 두 개가 바닥에 내려져 마주 보고 있다. 오른쪽 계산대 포스기에는 '23:40 아메리카노 2'라고 찍힌 긴 영수증이 늘어져 있고, 계산대에는 '원두 쏟았어요, 내일 치울게요 - 준호'라고 적힌 메모가 붙어 있다. 그 위 선반의 CCTV 모니터는 꺼져 있고, 녹화기 전원 플러그는 콘센트에서 빠져 늘어져 있다. 오른쪽 주방 입구 바닥에는 넓은 물웅덩이가 있고, 문 뒤로 쓰러진 사람의 다리가 보인다. 주방 입구 옆에는 바싹 마른 대걸레가 기대 서 있다. 싱크대에는 흰 컵 두 개가 있는데 하나의 테두리에 붉은 립스틱 자국이 묻어 있다. 건조대에는 탬퍼 하나만 씻겨 놓여 있고, 에스프레소 머신 옆 탬퍼 받침은 비어 있다. 바닥 앞쪽에는 원두 봉지가 넘어져 원두가 쏟아져 있고, 옷걸이 옆에는 노란 '미끄럼 주의' 표지판이 세워져 있다. 벽에는 칠판 메뉴판이, 창가에는 화분이 있고 창밖에는 비가 내린다.",
+  "sceneText": "비 내리는 밤, 'CLOSED' 팻말이 걸린 카페 내부를 정면에서 본 모습이다. 왼쪽 출입문 옆 우산꽂이에는 젖은 남색 접이식 우산이 꽂혀 있고 그 아래 바닥에 물이 고여 있다. 옷걸이에는 마른 자주색 장우산이 걸려 있다. 가운데에는 테이블 여러 개가 있고 의자는 모두 테이블 위에 올려져 있는데, 한 테이블만 의자 두 개가 바닥에 내려져 마주 보고 있다. 오른쪽 계산대 포스기에는 '23:40 아메리카노 2'라고 찍힌 긴 영수증이 늘어져 있고, 계산대에는 '원두 쏟았어요, 내일 치울게요 - 준호'라고 적힌 메모가 붙어 있다. 그 위 선반의 CCTV 모니터는 꺼져 있고, 녹화기 전원 플러그는 콘센트에서 빠져 늘어져 있다. 오른쪽 주방 입구 바닥에는 넓은 물웅덩이가 있고, 문 뒤로 쓰러진 사람의 다리가 보인다. 주방 입구 옆에는 바싹 마른 대걸레가 기대 서 있다. 싱크대 옆 조리대에는 흰 컵 두 개가 있는데 하나의 테두리에 붉은 립스틱 자국이 묻어 있다. 건조대에는 탬퍼 하나만 씻겨 놓여 있고, 에스프레소 머신 옆 탬퍼 받침은 비어 있다. 바닥 앞쪽에는 원두 봉지가 넘어져 원두가 쏟아져 있고, 옷걸이 옆에는 노란 '미끄럼 주의' 표지판이 세워져 있다. 벽에는 칠판 메뉴판이, 창가에는 화분이 있고 창밖에는 비가 내린다.",
   "maxTurns": 20,
   "options": {
     "hintPenalty": { "enabled": false, "points": 0 },
@@ -131,13 +131,13 @@
   "strongHintCost": 2,
   "character": { "name": "진행자 하린", "image": "assets/characters/host-harin.png" },
   "closeups": [
-    { "id": "receipt", "label": "영수증", "rect": { "x": 63.5, "y": 46, "w": 3, "h": 12.5 }, "image": "assets/scenarios/closeups/receipt.svg" },
-    { "id": "memo", "label": "계산대 메모", "rect": { "x": 67.2, "y": 54, "w": 2.8, "h": 5 }, "image": "assets/scenarios/closeups/memo.svg" },
-    { "id": "cups", "label": "싱크대 컵", "rect": { "x": 91.5, "y": 69.5, "w": 8.5, "h": 7.5 }, "image": "assets/scenarios/closeups/cups.svg" },
-    { "id": "cctv", "label": "CCTV 선반", "rect": { "x": 65.5, "y": 19.5, "w": 7, "h": 20 }, "image": "assets/scenarios/closeups/cctv.svg" },
-    { "id": "tamper-holder", "label": "에스프레소 머신 옆", "rect": { "x": 92, "y": 58, "w": 8, "h": 8.5 }, "image": "assets/scenarios/closeups/tamper-holder.svg" },
-    { "id": "beans", "label": "쏟아진 원두", "rect": { "x": 23, "y": 81.5, "w": 15.5, "h": 12 }, "image": "assets/scenarios/closeups/beans.svg" },
-    { "id": "menu", "label": "메뉴판", "rect": { "x": 53, "y": 23, "w": 6, "h": 16 }, "image": "assets/scenarios/closeups/menu.svg" }
+    { "id": "receipt", "label": "영수증", "rect": { "x": 60.5, "y": 49.5, "w": 5.4, "h": 28.5 }, "image": "assets/scenarios/closeups/receipt.svg" },
+    { "id": "memo", "label": "계산대 메모", "rect": { "x": 69.3, "y": 56, "w": 3.2, "h": 5.4 }, "image": "assets/scenarios/closeups/memo.svg" },
+    { "id": "cups", "label": "싱크대 컵", "rect": { "x": 68, "y": 85.5, "w": 15.5, "h": 13.5 }, "image": "assets/scenarios/closeups/cups.svg" },
+    { "id": "cctv", "label": "CCTV 선반", "rect": { "x": 67, "y": 22, "w": 11.5, "h": 22 }, "image": "assets/scenarios/closeups/cctv.svg" },
+    { "id": "tamper-holder", "label": "에스프레소 머신 옆", "rect": { "x": 93.3, "y": 47, "w": 6.7, "h": 23 }, "image": "assets/scenarios/closeups/tamper-holder.svg" },
+    { "id": "beans", "label": "쏟아진 원두", "rect": { "x": 23.3, "y": 82.5, "w": 15.8, "h": 13.5 }, "image": "assets/scenarios/closeups/beans.svg" },
+    { "id": "menu", "label": "메뉴판", "rect": { "x": 49.4, "y": 22, "w": 13.9, "h": 17.5 }, "image": "assets/scenarios/closeups/menu.svg" }
   ],
   "difficulties": {
     "easy": {
