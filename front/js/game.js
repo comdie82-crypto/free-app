@@ -13,6 +13,7 @@ import {
   VERDICT_LABEL,
   DIFFICULTY_LABEL,
 } from './api.js';
+import { createCloseupZoom } from './closeupZoom.js';
 import { $, el, showOnly } from './ui.js';
 import { createScene } from './scene.js';
 import * as sound from './sound.js';
@@ -33,6 +34,7 @@ let busy = false; // 요청 하나가 끝나기 전에는 다음 요청을 보�
 let sheetHidden = false; // 최종 추리·결과 시트를 잠깐 내리고 현장을 다시 보는 중
 let hostTimer = 0;
 let toastTimer = 0;
+let closeupZoom = null; // 근접 사진 확대 보기 (WU-14)
 let seenNotes = 0; // 수첩에서 이미 본 힌트 수
 
 const scene = createScene({
@@ -251,6 +253,13 @@ function bindEvents() {
     if (e.target === closeup) closeup.close(); // 바깥(배경) 누르면 닫기
   });
   closeup.addEventListener('close', () => sound.play('close'));
+  closeupZoom = createCloseupZoom({
+    stage: $('#closeupStage'),
+    image: $('#closeupImg'),
+    zoomIn: $('#closeupZoomIn'),
+    zoomOut: $('#closeupZoomOut'),
+    zoomReset: $('#closeupZoomReset'),
+  });
 
   // Esc: 열린 패널 닫기 (대화 상자는 브라우저가 닫는다)
   document.addEventListener('keydown', (e) => {
@@ -485,6 +494,8 @@ function openCloseup(id) {
   $('#closeupImg').alt = `${c.label} 근접 사진`;
   $('#closeupLabel').textContent = c.label;
   if (!dialog.open) dialog.showModal();
+  closeupZoom?.reset(); // 열 때마다 원래 크기로 (크기를 안 뒤에 계산)
+  $('#closeupStage').focus();
   sound.play('open');
 }
 

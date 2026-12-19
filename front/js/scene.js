@@ -18,6 +18,7 @@ const DOUBLE_TAP_SCALE = 2.5;
 const EXAMINE_SCALE = 1.5;
 const TAP_MOVE = 8; // px: 이보다 덜 움직이면 '누르기'
 const DOUBLE_TAP_MS = 320;
+const HIT_SLOP = 16; // px: 작은 단서(메모 등)도 누르기 쉽게 화면 기준으로 이만큼 여유를 둔다 (WU-14)
 
 export function createScene({ viewport, canvas, image, markLayer, onExamine, onScaleChange }) {
   let natural = { w: 16, h: 9 };
@@ -206,10 +207,14 @@ export function createScene({ viewport, canvas, image, markLayer, onExamine, onS
     const py = ((p.y - cur.y) / cur.s / base.h) * 100;
     if (px < 0 || px > 100 || py < 0 || py > 100) return;
     showMark(px, py);
-    // 여러 곳이 겹치면 가장 작은(더 구체적인) 곳
-    const hit = spots
-      .filter((c) => px >= c.rect.x && px <= c.rect.x + c.rect.w && py >= c.rect.y && py <= c.rect.y + c.rect.h)
-      .sort((a, b) => a.rect.w * a.rect.h - b.rect.w * b.rect.h)[0];
+    // 손가락·커서가 살짝 빗나가도 열리게 화면 기준 HIT_SLOP만큼 넓혀 판정한다
+    const sx = (HIT_SLOP / cur.s / base.w) * 100;
+    const sy = (HIT_SLOP / cur.s / base.h) * 100;
+    const inside = (c, mx, my) => px >= c.rect.x - mx && px <= c.rect.x + c.rect.w + mx && py >= c.rect.y - my && py <= c.rect.y + c.rect.h + my;
+    const bySize = (a, b) => a.rect.w * a.rect.h - b.rect.w * b.rect.h;
+    // 정확히 누른 곳이 먼저, 없으면 여유 안의 곳. 여러 곳이 겹치면 가장 작은(더 구체적인) 곳
+    const hit = spots.filter((c) => inside(c, 0, 0)).sort(bySize)[0]
+      || spots.filter((c) => inside(c, sx, sy)).sort(bySize)[0];
     onExamine(hit ? hit.id : null);
   }
 

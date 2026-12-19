@@ -260,8 +260,26 @@
 }
 .game-page dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
 .closeup figure { margin: 0; }
-.closeup img { display: block; width: min(800px, 86vw); height: auto; max-height: 72dvh; object-fit: contain; border-radius: 6px; }
-.closeup figcaption { margin-top: 8px; font-weight: 700; color: var(--accent); }
+/* 근접 사진 확대 보기 (WU-14): 휠·핀치·끌기는 js/closeupZoom.js */
+.closeup-stage {
+  position: relative; overflow: hidden; border-radius: 6px; background: #0d0b09;
+  touch-action: none; cursor: zoom-in; user-select: none; -webkit-user-select: none;
+}
+.closeup-stage.zoomed { cursor: grab; }
+.closeup-stage.zoomed:active { cursor: grabbing; }
+.closeup-stage:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.closeup img {
+  display: block; width: min(800px, 86vw); height: auto; max-height: 68dvh; object-fit: contain;
+  transform-origin: 0 0; will-change: transform; pointer-events: none;
+}
+.closeup figcaption {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  margin-top: 8px; font-weight: 700; color: var(--accent);
+}
+.closeup-zoom { display: inline-flex; gap: 6px; }
+.game-page .closeup-zoom button { min-width: 44px; min-height: 36px; padding: 4px 10px; font-weight: 700; }
+.game-page .closeup-zoom button:disabled { opacity: 0.4; }
+.closeup-tip { margin: 6px 0 0; font-size: 0.8rem; color: var(--ink-dim); }
 .closeup #closeupClose { margin-top: 10px; width: 100%; }
 .closeup[open] { animation: pop 0.25s ease-out; }
 @keyframes pop { from { transform: scale(0.94); opacity: 0; } to { transform: none; opacity: 1; } }

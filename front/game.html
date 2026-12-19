@@ -175,8 +175,18 @@
 
   <dialog id="closeupDialog" class="closeup" aria-labelledby="closeupLabel">
     <figure>
-      <img id="closeupImg" alt="" width="800" height="600">
-      <figcaption id="closeupLabel"></figcaption>
+      <div id="closeupStage" class="closeup-stage" tabindex="0" aria-describedby="closeupTip">
+        <img id="closeupImg" alt="" width="800" height="600" draggable="false">
+      </div>
+      <figcaption>
+        <span id="closeupLabel"></span>
+        <span class="closeup-zoom" role="group" aria-label="근접 사진 확대 조절">
+          <button type="button" id="closeupZoomOut" class="ghost" aria-label="축소">−</button>
+          <button type="button" id="closeupZoomIn" class="ghost" aria-label="확대">+</button>
+          <button type="button" id="closeupZoomReset" class="ghost" aria-label="원래 크기">원래</button>
+        </span>
+      </figcaption>
+      <p id="closeupTip" class="closeup-tip">마우스 휠·두 손가락으로 확대, 끌어서 이동, 두 번 누르면 확대/원래대로</p>
     </figure>
     <button type="button" id="closeupClose" class="ghost">닫기</button>
   </dialog>
