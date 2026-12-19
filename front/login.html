@@ -5,26 +5,55 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>로그인 — 그림 추리 게임</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/login.css">
 </head>
-<body>
-  <main class="narrow">
-    <h1>그림 추리 게임</h1>
-    <p id="mockBadge" class="badge" hidden>목업 모드</p>
-    <form id="authForm" novalidate>
-      <label for="email">이메일</label>
-      <input id="email" name="email" type="email" autocomplete="username" maxlength="254" required>
+<body class="login-page">
+  <!-- 배경: 현장 그림을 흐리게 (장식) -->
+  <div class="login-bg" aria-hidden="true"></div>
 
-      <label for="password">비밀번호</label>
-      <input id="password" name="password" type="password" autocomplete="current-password" maxlength="72" required>
-      <p class="help">가입할 때 비밀번호는 8자 이상, 영문 대문자·소문자·숫자를 모두 넣으세요.</p>
+  <main class="login-layout">
+    <section class="login-hero">
+      <p class="hero-kicker">CASE FILE · 사진 한 장의 진실</p>
+      <h1 class="logo">
+        <span class="logo-small">그림</span>
+        <span class="logo-big">추리 게임</span>
+      </h1>
+      <p class="hero-tagline">현장 사진을 살펴보고, 진행자에게 질문 20번.<br>범인과 범행 방식, 결정적 모순을 찾아내세요.</p>
+      <ul class="hero-features">
+        <li><strong>살펴보기</strong> 확대해서 단서 찾기</li>
+        <li><strong>질문 20번</strong> 예 · 아니요로 좁히기</li>
+        <li><strong>최종 추리</strong> 진실을 맞히기</li>
+      </ul>
 
-      <p id="authMessage" class="message" role="alert" aria-live="polite"></p>
+      <figure class="host">
+        <img src="assets/characters/host-harin.png" alt="진행자 하린" width="640" height="846">
+        <figcaption class="host-bubble">
+          <span class="host-name">진행자 하린</span>
+          어서 오세요, 탐정님. 오늘 밤의 사건 파일을 준비해 뒀어요.
+        </figcaption>
+      </figure>
+    </section>
 
-      <div class="row">
-        <button type="submit" id="loginBtn" data-action="login">로그인</button>
-        <button type="submit" id="signupBtn" data-action="signup" class="secondary">가입하기</button>
-      </div>
-    </form>
+    <section class="login-card" aria-labelledby="loginTitle">
+      <h2 id="loginTitle">탐정 로그인</h2>
+      <p class="card-sub">계정이 없으면 이메일과 비밀번호를 넣고 [가입하기]를 누르세요.</p>
+      <p id="mockBadge" class="badge" hidden>목업 모드</p>
+      <form id="authForm" novalidate>
+        <label for="email">이메일</label>
+        <input id="email" name="email" type="email" autocomplete="username" maxlength="254" required placeholder="name@example.com">
+
+        <label for="password">비밀번호</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" maxlength="72" required>
+        <p class="help">가입할 때 비밀번호는 8자 이상, 영문 대문자·소문자·숫자를 모두 넣으세요.</p>
+
+        <p id="authMessage" class="message" role="alert" aria-live="polite"></p>
+
+        <div class="login-actions">
+          <button type="submit" id="loginBtn" data-action="login">로그인하고 사건 시작</button>
+          <button type="submit" id="signupBtn" data-action="signup" class="secondary">가입하기</button>
+        </div>
+      </form>
+    </section>
   </main>
   <!-- supabase-js: 버전 고정 + 무결성 해시(SRI) (S-34). 버전을 바꾸면 integrity도 다시 계산한다. -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"
