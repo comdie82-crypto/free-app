@@ -189,7 +189,7 @@
 | D-01 | Supabase 프로젝트 | 서울 리전 새 프로젝트. 기존 프랑크푸르트 프로젝트는 그대로 | ✅ | picture-mystery ap-northeast-2(서울) ACTIVE_HEALTHY. 기존 eu-central-1 프로젝트는 건드리지 않음 |
 | D-02 | 마이그레이션 일치 | 클라우드 마이그레이션 목록 = `DB/supabase/migrations/` 파일 목록 | ✅ | 클라우드 3개(20261218000000 games, 20261218120000 turns_20_strong_hints, 20261219120000 difficulty) = 파일 3개 |
 | D-03 | Auth 설정 일치 | 클라우드 Auth 설정 = `DB/supabase/config.jsonc` (비밀번호 정책, 이메일 확인 끔, 주소) | ✅ | `supabase config diff --remote=kulfcjzsbniqtwsbhafv` → 차이 0 |
-| D-04 | Render 서비스 | Static Site(front), Web Service(back) 최근 배포 성공 | ✅ | free-app-api live(67a964d, D-07 재배포), free-app-web live(88f5b99). push 자동 배포는 동작 안 해 MCP trigger_deploy 사용 |
+| D-04 | Render 서비스 | Static Site(front), Web Service(back) 최근 배포 성공 | ✅ | free-app-api live(67a964d, D-07 재배포), free-app-web live(1e00976, push 자동 배포). 자동 배포 원인(GitHub Render 앱 저장소 접근) 해결 |
 | D-05 | 환경 변수 이름 | 백엔드: `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `ALLOWED_ORIGINS` / 프론트: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `API_BASE_URL` | ✅ | S-21과 같음(+ 백엔드 NODE_VERSION) |
 | D-06 | 헬스 체크 | `GET /api/health` → `{ ok: true }` | ✅ | `GET /api/health` → `{"ok":true}` |
 | D-07 | 재배포 | 백엔드를 다시 배포해도 진행 중인 판이 이어짐 (상태가 DB에 있음) | ✅ | 하드 판 3턴 → 백엔드 재배포(live) → GET 200·3턴·기록 3·하드 그대로, 다음 질문 → 4턴 |
@@ -237,7 +237,7 @@
 | 4. 배포·설정 | ✅ 8 / ❌ 0 |
 | 6. 코드·문서 | ✅ 9 / ❌ 0 |
 | MVP 완료 여부 | **완료** |
-| 남은 문제 | Render push 자동 배포 원인(GitHub Render 앱 저장소 접근에 free-app 없음)을 찾아 추가함 — 다음 push로 확인. 실사용 전 할 일은 5장(E-01~E-10) |
+| 남은 문제 | Render push 자동 배포는 GitHub Render 앱 저장소 접근에 free-app을 추가해 해결(1e00976 자동 배포 확인). 실사용 전 할 일은 5장(E-01~E-10) |
 
 ## 8. 결정 사항
 
