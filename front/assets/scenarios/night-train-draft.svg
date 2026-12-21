@@ -26,7 +26,7 @@
   </g>
   <g>
     <rect x="320" y="297" width="208" height="81" rx="10" fill="#f4efe2" stroke="#c49a6c" stroke-width="3"/>
-    <text x="424" y="343.8" font-size="18" text-anchor="middle" fill="#f3e7d8">쪽지</text>
+    <text x="424" y="343.8" font-size="18" text-anchor="middle" fill="#2b2620">쪽지</text>
   </g>
   <g>
     <rect x="608" y="45" width="416" height="180" rx="10" fill="#3d2d27" stroke="#c49a6c" stroke-width="3" stroke-dasharray="10 8"/>
@@ -45,11 +45,11 @@
   </g>
   <g>
     <rect x="624" y="261" width="208" height="81" rx="10" fill="#f4efe2" stroke="#c49a6c" stroke-width="3"/>
-    <text x="728" y="307.45" font-size="17" text-anchor="middle" fill="#f3e7d8">찻잔 두 개</text>
+    <text x="728" y="307.45" font-size="17" text-anchor="middle" fill="#2b2620">찻잔 두 개</text>
   </g>
   <g>
     <rect x="880.0000000000001" y="261" width="128" height="81" rx="10" fill="#f4efe2" stroke="#c49a6c" stroke-width="3"/>
-    <text x="944.0000000000001" y="307.45" font-size="17" text-anchor="middle" fill="#f3e7d8">약통</text>
+    <text x="944.0000000000001" y="307.45" font-size="17" text-anchor="middle" fill="#2b2620">약통</text>
   </g>
   <g>
     <rect x="1072" y="162" width="448.00000000000006" height="270" rx="10" fill="#3d2d27" stroke="#c49a6c" stroke-width="3"/>

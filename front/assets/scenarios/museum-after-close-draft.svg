@@ -20,8 +20,8 @@
   </g>
   <g>
     <rect x="64" y="324" width="224.00000000000003" height="99" rx="10" fill="#f4efe2" stroke="#8fa0bf" stroke-width="3"/>
-    <text x="176" y="368.8" font-size="18" text-anchor="middle" fill="#e6e9f0">출입 기록</text>
-    <text x="176" y="390.8" font-size="18" text-anchor="middle" fill="#e6e9f0">출력지</text>
+    <text x="176" y="368.8" font-size="18" text-anchor="middle" fill="#2b2620">출입 기록</text>
+    <text x="176" y="390.8" font-size="18" text-anchor="middle" fill="#2b2620">출력지</text>
   </g>
   <g>
     <rect x="480" y="198" width="640" height="324" rx="10" fill="#2b3549" stroke="#8fa0bf" stroke-width="3" stroke-dasharray="10 8"/>
@@ -32,9 +32,10 @@
   </g>
   <g>
     <rect x="640" y="36" width="336" height="144" rx="10" fill="#3f5f86" stroke="#8fa0bf" stroke-width="3"/>
-    <text x="808" y="92.3" font-size="18" text-anchor="middle" fill="#e6e9f0">2층 벽</text>
-    <text x="808" y="114.3" font-size="18" text-anchor="middle" fill="#e6e9f0">'푸른 저수지'</text>
-    <text x="808" y="136.3" font-size="18" text-anchor="middle" fill="#e6e9f0">(금빛 액자)</text>
+    <text x="808" y="81.3" font-size="18" text-anchor="middle" fill="#e6e9f0">2층 벽 '푸른 저수지'</text>
+    <text x="808" y="103.3" font-size="18" text-anchor="middle" fill="#e6e9f0">(금빛 액자)</text>
+    <text x="808" y="125.3" font-size="18" text-anchor="middle" fill="#e6e9f0"></text>
+    <text x="808" y="147.3" font-size="18" text-anchor="middle" fill="#e6e9f0"></text>
   </g>
   <g>
     <rect x="816" y="108" width="144" height="72" rx="10" fill="#2c6fb3" stroke="#8fa0bf" stroke-width="3"/>
@@ -47,8 +48,8 @@
   </g>
   <g>
     <rect x="720" y="270" width="144" height="72" rx="10" fill="#f4efe2" stroke="#8fa0bf" stroke-width="3"/>
-    <text x="792" y="301.6" font-size="16" text-anchor="middle" fill="#e6e9f0">계단참</text>
-    <text x="792" y="321.6" font-size="16" text-anchor="middle" fill="#e6e9f0">면장갑</text>
+    <text x="792" y="301.6" font-size="16" text-anchor="middle" fill="#2b2620">계단참</text>
+    <text x="792" y="321.6" font-size="16" text-anchor="middle" fill="#2b2620">면장갑</text>
   </g>
   <g>
     <rect x="576" y="450" width="272" height="72" rx="10" fill="#2b3549" stroke="#8fa0bf" stroke-width="3"/>
@@ -70,8 +71,8 @@
   </g>
   <g>
     <rect x="1264" y="396" width="176" height="81" rx="10" fill="#f6e27a" stroke="#8fa0bf" stroke-width="3"/>
-    <text x="1352" y="432.25" font-size="15" text-anchor="middle" fill="#e6e9f0">받침대 메모</text>
-    <text x="1352" y="451.25" font-size="15" text-anchor="middle" fill="#e6e9f0">(노란 테이프)</text>
+    <text x="1352" y="432.25" font-size="15" text-anchor="middle" fill="#2b2620">받침대 메모</text>
+    <text x="1352" y="451.25" font-size="15" text-anchor="middle" fill="#2b2620">(노란 테이프)</text>
   </g>
   <g>
     <rect x="1312" y="45" width="240" height="108" rx="10" fill="#2b3549" stroke="#8fa0bf" stroke-width="3" stroke-dasharray="10 8"/>
