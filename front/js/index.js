@@ -123,6 +123,7 @@ function renderStart(scenarios) {
   const showChoices = (on) => {
     card.hidden = on;
     $('#startMessage').hidden = on;
+    $('.howto').hidden = on; // 난이도를 고르는 동안 아래 게임 설명('이렇게 풀어요')은 숨긴다 (사용자 요청)
     panel.hidden = !on;
     (on ? choices.querySelector('button') : open).focus();
   };
