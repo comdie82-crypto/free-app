@@ -96,11 +96,31 @@
 @media (max-width: 420px) {
   .lobby-page h1 { font-size: 1.5rem; }
   .lobby-page .card { padding: 16px 14px 14px; }
+  .lobby-page .action-card, .lobby-page .card.difficulty-choices { padding: 12px; }
+  .lobby-tagline { font-size: 0.92rem; }
   .lobby-page .topbar #userEmail { display: none; }
 }
 
-/* 오류가 없을 때는 카드 아래 빈 줄을 접는다 */
-.lobby-page .card > .message:empty { min-height: 0; margin: 0; }
+/* 오류가 없을 때는 빈 안내 줄을 접는다 (카드 아래, 제목 아래, 난이도 아래) */
+.lobby-page .card > .message:empty,
+.lobby-page main > .message:empty,
+.difficulty-panel > .message:empty { min-height: 0; margin: 0; }
 
-/* 첫 화면: 게임 시작(사건 랜덤)·이어하기 (2026-12-21). 버튼 크기는 예전 사건 카드 버튼과 같게(위 '버튼' 규칙) */
-.lobby-page .card + .card { margin-top: 16px; }
+/* 첫 화면 (2026-12-21) */
+/* 진행자 하린 소개 (로그인 화면 login.css와 같은 모양) */
+.lobby-tagline { margin: 0 0 12px; font-size: 1rem; color: var(--ink); }
+.lobby-page .host-bubble {
+  margin: 0 0 18px; padding: 10px 14px; max-width: 340px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 14px 14px 14px 4px;
+  font-size: 0.92rem; color: var(--ink); backdrop-filter: blur(4px);
+}
+.lobby-page .host-name { display: block; font-size: 0.75rem; font-weight: 700; color: var(--accent); letter-spacing: 0.08em; }
+/* [게임 시작]·[이어하기]: 한 틀 안에 나란히, 같은 폭. 버튼 높이는 위 '버튼' 규칙(46px) 그대로 */
+.lobby-page .action-card { padding: 14px; }
+.action-row { display: flex; gap: 10px; }
+.action-row button { flex: 1 1 0; min-width: 0; padding-left: 8px; padding-right: 8px; white-space: nowrap; }
+.action-row button[hidden] { display: none; }
+/* 난이도 고르기: 제목·돌아가기는 틀 밖, 이지·노멀·하드만 한 틀 */
+.difficulty-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 10px; }
+.difficulty-head h2 { margin: 0; font-size: 1.15rem; color: var(--ink); }
+.lobby-page .card.difficulty-choices { display: grid; margin-top: 0; padding: 12px; }

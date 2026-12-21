@@ -95,17 +95,19 @@ async function go(scenarioId, difficulty, errorBox) {
   }
 }
 
+// 첫 화면 (2026-12-21 사용자 결정): [게임 시작]·[이어하기]를 한 줄에 나란히.
+// [게임 시작]을 누르면 그 줄을 숨기고 난이도 고르기(이지·노멀·하드)만 보여 준다. 이어하기는 이때 보이지 않는다.
 function renderStart(scenarios) {
   const pool = drawPool(scenarios);
-  const card = $('#startCard');
+  const card = $('#actionCard');
   const open = $('#startBtn');
+  const panel = $('#difficultyPanel');
   const choices = $('#difficultyChoices');
-  const error = $('#startMessage');
   card.hidden = false;
   if (!pool.length) {
     // 모든 사건에 진행 중인 판이 있다 (사건마다 진행 중인 판은 하나, R11)
     open.hidden = true;
-    showMessage(error, '진행 중인 사건을 먼저 끝내 주세요. 아래 [이어하기]로 이어서 할 수 있습니다.', 'info');
+    showMessage($('#startMessage'), '진행 중인 사건을 먼저 끝내 주세요. [이어하기]로 이어서 할 수 있습니다.', 'info');
     return;
   }
   // 난이도 설명은 후보 중 첫 사건 기준 (규칙은 사건마다 같다, PRD 4.11)
@@ -115,14 +117,16 @@ function renderStart(scenarios) {
       el('span', { text: DIFFICULTY_BLURB[d.id] || '', className: 'blurb' }),
       el('span', { text: difficultyDetail(d), className: 'detail' }),
     ]);
-    b.addEventListener('click', () => go(pickRandom(drawPool(scenarios)).id, d.id, error));
+    b.addEventListener('click', () => go(pickRandom(drawPool(scenarios)).id, d.id, $('#difficultyMessage')));
     choices.append(b);
   }
-  open.addEventListener('click', () => {
-    choices.hidden = !choices.hidden;
-    open.setAttribute('aria-expanded', String(!choices.hidden));
-    open.textContent = choices.hidden ? '게임 시작' : '난이도를 고르세요';
-  });
+  const showChoices = (on) => {
+    card.hidden = on;
+    panel.hidden = !on;
+    (on ? choices.querySelector('button') : open).focus();
+  };
+  open.addEventListener('click', () => showChoices(true));
+  $('#difficultyBack').addEventListener('click', () => showChoices(false));
 }
 
 function renderResume(scenarios) {
@@ -132,6 +136,7 @@ function renderResume(scenarios) {
   if (!playing.length) return;
   const time = (s) => Date.parse(s.inProgressUpdatedAt || '') || 0;
   const last = playing.reduce((a, b) => (time(b) > time(a) ? b : a));
-  $('#resumeBtn').addEventListener('click', () => go(last.id, undefined, $('#resumeMessage')));
-  $('#resumeCard').hidden = false;
+  const resume = $('#resumeBtn');
+  resume.addEventListener('click', () => go(last.id, undefined, $('#startMessage')));
+  resume.hidden = false;
 }

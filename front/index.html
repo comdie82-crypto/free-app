@@ -21,16 +21,31 @@
     <p class="lobby-kicker">CASE FILES</p>
     <h1>오늘의 사건</h1>
     <p id="listMessage" class="message" role="alert"></p>
-    <!-- 사건은 고르지 않는다: [게임 시작] → 난이도 → 사건 랜덤 (PRD 4.10, 2026-12-21) -->
-    <section id="startCard" class="card start-card" hidden>
-      <button type="button" id="startBtn" aria-expanded="false">게임 시작</button>
-      <div id="difficultyChoices" class="difficulty-choices" role="group" aria-label="난이도 고르기" hidden></div>
+    <!-- 진행자 하린 소개 (로그인 화면과 같은 문구) -->
+    <section class="lobby-intro">
+      <p class="lobby-tagline">현장 사진을 살펴보고, 진행자에게 질문 20번.<br>범인과 범행 방식, 결정적 모순을 찾아내세요.</p>
+      <p class="host-bubble">
+        <span class="host-name">진행자 하린</span>
+        어서 오세요, 탐정님. 오늘 밤의 사건 파일을 준비해 뒀어요.
+      </p>
+    </section>
+    <!-- 사건은 고르지 않는다: [게임 시작] → 난이도 → 사건 랜덤 (PRD 4.10, 2026-12-21).
+         [게임 시작]·[이어하기]는 한 줄에 나란히. [이어하기]는 진행 중인 판이 있을 때만(마지막에 한 판으로) -->
+    <section id="actionCard" class="card action-card" hidden>
+      <div class="action-row">
+        <button type="button" id="startBtn">게임 시작</button>
+        <button type="button" id="resumeBtn" hidden>이어하기</button>
+      </div>
       <p id="startMessage" class="message" role="alert"></p>
     </section>
-    <!-- 진행 중인 판이 있으면 [이어하기] 하나 (마지막에 한 판으로, 사건 제목·난이도는 보이지 않음) -->
-    <section id="resumeCard" class="card" hidden>
-      <button type="button" id="resumeBtn">이어하기</button>
-      <p id="resumeMessage" class="message" role="alert"></p>
+    <!-- [게임 시작]을 누르면 위 줄 대신 난이도 고르기를 보여 준다. 제목은 틀 밖, 이지·노멀·하드만 한 틀에 -->
+    <section id="difficultyPanel" class="difficulty-panel" hidden aria-labelledby="difficultyTitle">
+      <div class="difficulty-head">
+        <h2 id="difficultyTitle">난이도를 고르세요</h2>
+        <button type="button" id="difficultyBack" class="link">← 돌아가기</button>
+      </div>
+      <div id="difficultyChoices" class="card difficulty-choices" role="group" aria-labelledby="difficultyTitle"></div>
+      <p id="difficultyMessage" class="message" role="alert"></p>
     </section>
   </main>
   <!-- supabase-js: 버전 고정 + 무결성 해시(SRI) (S-34). 버전을 바꾸면 integrity도 다시 계산한다. -->
