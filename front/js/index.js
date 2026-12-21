@@ -108,6 +108,7 @@ function renderStart(scenarios) {
     // 모든 사건에 진행 중인 판이 있다 (사건마다 진행 중인 판은 하나, R11)
     open.hidden = true;
     showMessage($('#startMessage'), '진행 중인 사건을 먼저 끝내 주세요. [이어하기]로 이어서 할 수 있습니다.', 'info');
+    card.classList.add('single');
     return;
   }
   // 난이도 설명은 후보 중 첫 사건 기준 (규칙은 사건마다 같다, PRD 4.11)
@@ -120,8 +121,10 @@ function renderStart(scenarios) {
     b.addEventListener('click', () => go(pickRandom(drawPool(scenarios)).id, d.id, $('#difficultyMessage')));
     choices.append(b);
   }
+  card.classList.toggle('single', $('#resumeBtn').hidden);
   const showChoices = (on) => {
     card.hidden = on;
+    $('#startMessage').hidden = on;
     panel.hidden = !on;
     (on ? choices.querySelector('button') : open).focus();
   };
@@ -139,4 +142,5 @@ function renderResume(scenarios) {
   const resume = $('#resumeBtn');
   resume.addEventListener('click', () => go(last.id, undefined, $('#startMessage')));
   resume.hidden = false;
+  $('#actionCard').classList.remove('single');
 }

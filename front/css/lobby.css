@@ -96,8 +96,9 @@
 @media (max-width: 420px) {
   .lobby-page h1 { font-size: 1.5rem; }
   .lobby-page .card { padding: 16px 14px 14px; }
-  .lobby-page .action-card, .lobby-page .card.difficulty-choices { padding: 12px; }
+  .lobby-page .card.difficulty-choices { padding: 12px; }
   .lobby-tagline { font-size: 0.92rem; }
+  .lobby-page .host-bubble { font-size: 0.86rem; padding: 10px 12px; }
   .lobby-page .topbar #userEmail { display: none; }
 }
 
@@ -115,12 +116,46 @@
   font-size: 0.92rem; color: var(--ink); backdrop-filter: blur(4px);
 }
 .lobby-page .host-name { display: block; font-size: 0.75rem; font-weight: 700; color: var(--accent); letter-spacing: 0.08em; }
-/* [게임 시작]·[이어하기]: 한 틀 안에 나란히, 같은 폭. 버튼 높이는 위 '버튼' 규칙(46px) 그대로 */
-.lobby-page .action-card { padding: 14px; }
-.action-row { display: flex; gap: 10px; }
-.action-row button { flex: 1 1 0; min-width: 0; padding-left: 8px; padding-right: 8px; white-space: nowrap; }
-.action-row button[hidden] { display: none; }
+/* 말풍선(왼쪽) + [게임 시작]·[이어하기](오른쪽 위아래). 버튼 칸은 말풍선 높이에 맞춰 늘어난다 */
+.lobby-hero-row { display: flex; align-items: stretch; gap: 12px; margin: 0 0 18px; }
+.lobby-hero-row .host-bubble { flex: 1 1 auto; margin: 0; max-width: none; display: flex; flex-direction: column; justify-content: center; }
+.action-col { flex: 0 0 132px; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+.action-col[hidden] { display: none; }
+.lobby-page .action-col button {
+  flex: 1 1 0; min-height: 40px; max-height: 56px; padding: 4px 10px;
+  font-size: 0.95rem; white-space: nowrap; border-radius: 10px;
+}
+.lobby-page .action-col button[hidden] { display: none; }
+/* [이어하기]가 없으면 [게임 시작]만 가운데에 (말풍선 높이 전체로 늘리지 않음) */
+.lobby-page .action-col.single button { flex: 0 0 auto; min-height: 46px; }
+#startMessage:not(:empty) { margin: -8px 0 16px; }
+
+/* 플레이 방법 */
+.howto { margin-top: 26px; }
+.howto h2 { margin: 0 0 10px; font-size: 1.05rem; letter-spacing: 0.04em; color: var(--accent); }
+.howto-steps { list-style: none; counter-reset: step; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.howto-steps li {
+  counter-increment: step; position: relative; padding: 12px 12px 12px 44px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px; backdrop-filter: blur(4px);
+}
+.howto-steps li::before {
+  content: counter(step); position: absolute; left: 12px; top: 12px;
+  width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 0.8rem; font-weight: 800; color: var(--accent-ink); background: var(--accent);
+}
+.howto-steps strong { display: block; font-size: 0.95rem; color: var(--ink); margin-bottom: 2px; }
+.howto-steps span { display: block; font-size: 0.85rem; color: var(--ink-dim); line-height: 1.5; }
+.howto-tip { margin: 12px 0 0; font-size: 0.82rem; color: var(--ink-dim); }
 /* 난이도 고르기: 제목·돌아가기는 틀 밖, 이지·노멀·하드만 한 틀 */
 .difficulty-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 10px; }
 .difficulty-head h2 { margin: 0; font-size: 1.15rem; color: var(--ink); }
 .lobby-page .card.difficulty-choices { display: grid; margin-top: 0; padding: 12px; }
+
+/* 좁은 화면: 첫 화면 (위 규칙보다 뒤에 둬야 적용된다) */
+@media (max-width: 420px) {
+  .lobby-hero-row { gap: 10px; }
+  .action-col { flex-basis: 112px; }
+  .lobby-page .action-col button { font-size: 0.92rem; padding: 4px 6px; }
+  .howto-steps { grid-template-columns: 1fr; }
+  .howto-steps li { padding: 10px 12px 10px 42px; }
+}
