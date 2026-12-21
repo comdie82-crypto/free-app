@@ -102,7 +102,5 @@
 /* 오류가 없을 때는 카드 아래 빈 줄을 접는다 */
 .lobby-page .card > .message:empty { min-height: 0; margin: 0; }
 
-/* 첫 화면: 게임 시작(사건 랜덤)·이어하기 (2026-12-21) */
+/* 첫 화면: 게임 시작(사건 랜덤)·이어하기 (2026-12-21). 버튼 크기는 예전 사건 카드 버튼과 같게(위 '버튼' 규칙) */
 .lobby-page .card + .card { margin-top: 16px; }
-.lobby-page .start-card #startBtn,
-.lobby-page #resumeBtn { width: 100%; min-height: 56px; font-size: 1.2rem; letter-spacing: 0.04em; }
