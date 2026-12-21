@@ -105,9 +105,10 @@ function renderStart(scenarios) {
   const choices = $('#difficultyChoices');
   card.hidden = false;
   if (!pool.length) {
-    // 모든 사건에 진행 중인 판이 있다 (사건마다 진행 중인 판은 하나, R11)
-    open.hidden = true;
-    showMessage($('#startMessage'), '진행 중인 사건을 먼저 끝내 주세요. [이어하기]로 이어서 할 수 있습니다.', 'info');
+    // 모든 사건에 진행 중인 판이 있다 (사건마다 진행 중인 판은 하나, R11).
+    // 버튼은 늘 보이고, 누를 때 안내만 한다 (2026-12-21 사용자 요청)
+    open.addEventListener('click', () =>
+      showMessage($('#startMessage'), '진행 중인 사건을 먼저 끝내 주세요. [이어하기]로 이어서 할 수 있습니다.', 'info'));
     return;
   }
   // 난이도 설명은 후보 중 첫 사건 기준 (규칙은 사건마다 같다, PRD 4.11)
