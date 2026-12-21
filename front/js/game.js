@@ -26,6 +26,8 @@ const MAX_LEN = 200;
 const ITEM_LABEL = { culprit: '범인', method: '범행 방식', contradiction: '결정적 모순' };
 const HOST_ANSWER_MS = 3600; // 답만 말하고 들어가기까지
 const HOST_HINT_MS = 9000; // 자동 힌트까지 말했을 때
+// X-29: 최상위 await(load) 중 3초 타이머가 쓰므로 load 정의·호출보다 먼저 선언한다
+const SLOW_TEXT = '서버를 깨우는 중입니다… 처음 접속하면 최대 1분쯤 걸릴 수 있어요.';
 
 const gameId = new URLSearchParams(location.search).get('id') || '';
 const mainSections = [$('#loading'), $('#notFound'), $('#game')];
@@ -75,8 +77,6 @@ async function load(infoText = '') {
     clearTimeout(slow);
   }
 }
-
-const SLOW_TEXT = '서버를 깨우는 중입니다… 처음 접속하면 최대 1분쯤 걸릴 수 있어요.';
 
 function handleError(err) {
   if (err.status === 401) return goToLogin();
