@@ -11,6 +11,12 @@ const DIFFICULTY_BLURB = {
   hard: '힌트가 적고 모호합니다. 단서는 사진을 직접 확대해 찾아야 합니다.',
 };
 const DIFFICULTY_FALLBACK = [{ id: 'normal', label: '노멀' }]; // 난이도를 모르는 옛 서버
+// 아래 최상위 await render()가 쓰므로 상수·상태는 그보다 먼저 선언한다 (const는 선언 전에 못 씀)
+const labelOf = (id) => DIFFICULTY_LABEL[id] || id;
+const levelsOf = (s) => (Array.isArray(s.difficulties) && s.difficulties.length ? s.difficulties : DIFFICULTY_FALLBACK);
+const isSolved = (s) => s.bestVerdict === 'perfect' || Object.values(s.bestVerdicts || {}).includes('perfect');
+let busy = false;
+const allButtons = () => [...document.querySelectorAll('main button')];
 
 const session = await requireLogin();
 if (session) {
@@ -23,7 +29,6 @@ if (session) {
 }
 
 async function render() {
-  const list = $('#scenarioList');
   const message = $('#listMessage');
   showMessage(message, '불러오는 중…', 'info');
   // X-29: 무료 백엔드가 잠들어 있으면 첫 응답이 30~60초 걸린다 → 3초가 넘으면 안내
@@ -42,76 +47,111 @@ async function render() {
     clearTimeout(slow);
   }
   showMessage(message, scenarios.length ? '' : '아직 사건이 없습니다.');
-  list.replaceChildren(...scenarios.map(card));
+  if (!scenarios.length) return;
+  renderStart(scenarios);
+  renderResume(scenarios);
+  renderRecords(scenarios);
+}
+
+/**
+ * 새 판으로 뽑을 사건 후보 (PRD 4.10, 2026-12-21 사용자 결정)
+ * 진행 중인 판이 없는 사건 가운데 아직 '완벽 해결'하지 못한 사건. 모두 해결했으면 진행 중이 아닌 사건 전체.
+ */
+function drawPool(scenarios) {
+  const free = scenarios.filter((s) => !s.inProgressGameId);
+  const unsolved = free.filter((s) => !isSolved(s));
+  return unsolved.length ? unsolved : free;
+}
+
+function pickRandom(list) {
+  const r = new Uint32Array(1);
+  crypto.getRandomValues(r);
+  return list[r[0] % list.length];
 }
 
 function difficultyDetail(d) {
   if (!Number.isInteger(d.hintCount)) return '';
   const strong = d.strongHintCount > 0 ? `강한 힌트 ${d.strongHintCount}개(하나에 질문 ${d.strongHintCost}번)` : '강한 힌트 없음';
-  const closeups = d.closeupCount > 0 ? ` · 근접 사진 ${d.closeupCount}곳${d.closeupSpots ? ', 위치 표시' : ''}` : '';
+  // 사건마다 근접 사진 개수가 달라서 개수 대신 방식만 적는다 (사건은 시작 뒤에 정해짐)
+  const closeups = d.closeupCount > 0 ? ` · 근접 사진${d.closeupSpots ? ', 위치 표시' : ''}` : '';
   return `질문 20번 · 자동 힌트 ${d.hintCount}개 · ${strong}${closeups}`;
 }
 
-function card(s) {
-  const levels = Array.isArray(s.difficulties) && s.difficulties.length ? s.difficulties : DIFFICULTY_FALLBACK;
-  const labelOf = (id) => DIFFICULTY_LABEL[id] || id;
-  const bests = s.bestVerdicts || {};
-  const bestLine = levels
-    .filter((d) => bests[d.id])
-    .map((d) => `${labelOf(d.id)} ${VERDICT_LABEL[bests[d.id]] || bests[d.id]}`)
-    .join(' · ');
-  const status = s.inProgressGameId
-    ? `진행 중인 판이 있습니다${s.inProgressDifficulty ? ` (난이도 ${labelOf(s.inProgressDifficulty)})` : ''}${bestLine ? ` · 최고 판정: ${bestLine}` : ''}`
-    : bestLine
-      ? `최고 판정: ${bestLine}`
-      : s.bestVerdict
-        ? `최고 판정: ${VERDICT_LABEL[s.bestVerdict] || s.bestVerdict}`
-        : '아직 해 보지 않았습니다';
+function lock(on) {
+  busy = on;
+  allButtons().forEach((b) => { b.disabled = on; });
+}
+
+async function go(scenarioId, difficulty, errorBox) {
+  if (busy) return; // 연타 방지
+  lock(true);
+  showMessage(errorBox, '');
+  try {
+    const state = await startGame(scenarioId, difficulty);
+    location.href = 'game.html?id=' + encodeURIComponent(state.id);
+  } catch (err) {
+    if (err.status === 401) return goToLogin();
+    showMessage(errorBox, err.message);
+    lock(false);
+  }
+}
+
+function renderStart(scenarios) {
+  const pool = drawPool(scenarios);
+  const card = $('#startCard');
+  const open = $('#startBtn');
+  const choices = $('#difficultyChoices');
+  const error = $('#startMessage');
+  card.hidden = false;
+  if (!pool.length) {
+    // 모든 사건에 진행 중인 판이 있다 (사건마다 진행 중인 판은 하나, R11)
+    open.hidden = true;
+    showMessage(error, '모든 사건이 진행 중입니다. 아래에서 이어서 해 주세요.', 'info');
+    return;
+  }
+  // 난이도 설명은 후보 중 첫 사건 기준 (규칙은 사건마다 같다, PRD 4.11)
+  for (const d of levelsOf(pool[0])) {
+    const b = el('button', { className: `difficulty-choice d-${d.id}`, attrs: { type: 'button' } }, [
+      el('strong', { text: d.label || labelOf(d.id) }),
+      el('span', { text: DIFFICULTY_BLURB[d.id] || '', className: 'blurb' }),
+      el('span', { text: difficultyDetail(d), className: 'detail' }),
+    ]);
+    b.addEventListener('click', () => go(pickRandom(drawPool(scenarios)).id, d.id, error));
+    choices.append(b);
+  }
+  open.addEventListener('click', () => {
+    choices.hidden = !choices.hidden;
+    open.setAttribute('aria-expanded', String(!choices.hidden));
+    open.textContent = choices.hidden ? '게임 시작' : '난이도를 고르세요';
+  });
+}
+
+function renderResume(scenarios) {
+  const playing = scenarios.filter((s) => s.inProgressGameId);
+  if (!playing.length) return;
+  const list = $('#resumeList');
   const error = el('p', { className: 'message', attrs: { role: 'alert' } });
-  const buttons = [];
-
-  async function go(difficulty) {
-    if (buttons.some((b) => b.disabled)) return; // 연타 방지
-    buttons.forEach((b) => { b.disabled = true; });
-    showMessage(error, '');
-    try {
-      const state = await startGame(s.id, difficulty);
-      location.href = 'game.html?id=' + encodeURIComponent(state.id);
-    } catch (err) {
-      if (err.status === 401) return goToLogin();
-      showMessage(error, err.message);
-      buttons.forEach((b) => { b.disabled = false; });
-    }
-  }
-
-  const children = [el('h2', { text: s.title }), el('p', { text: status, className: 'muted' })];
-  if (s.inProgressGameId) {
+  for (const s of playing) {
     // 진행 중인 판은 난이도를 고르지 않고 바로 이어서 한다 (R11, R15)
-    const resume = el('button', { text: '이어하기' });
-    resume.addEventListener('click', () => go());
-    buttons.push(resume);
-    children.push(resume);
-  } else {
-    const choices = el('div', { className: 'difficulty-choices', attrs: { role: 'group', 'aria-label': '난이도 고르기' } });
-    for (const d of levels) {
-      const b = el('button', { className: `difficulty-choice d-${d.id}`, attrs: { type: 'button' } }, [
-        el('strong', { text: d.label || labelOf(d.id) }),
-        el('span', { text: DIFFICULTY_BLURB[d.id] || '', className: 'blurb' }),
-        el('span', { text: difficultyDetail(d), className: 'detail' }),
-      ]);
-      b.addEventListener('click', () => go(d.id));
-      buttons.push(b);
-      choices.append(b);
-    }
-    choices.hidden = true;
-    const open = el('button', { text: s.bestVerdict ? '새 판 시작' : '시작하기', attrs: { 'aria-expanded': 'false' } });
-    open.addEventListener('click', () => {
-      choices.hidden = !choices.hidden;
-      open.setAttribute('aria-expanded', String(!choices.hidden));
-      open.textContent = choices.hidden ? (s.bestVerdict ? '새 판 시작' : '시작하기') : '난이도를 고르세요';
-    });
-    children.push(open, choices);
+    const text = `이어하기 · ${s.title}${s.inProgressDifficulty ? ` (${labelOf(s.inProgressDifficulty)})` : ''}`;
+    const b = el('button', { text, attrs: { type: 'button' } });
+    b.addEventListener('click', () => go(s.id, undefined, error));
+    list.append(b);
   }
-  children.push(error);
-  return el('li', { className: 'card' }, children);
+  list.append(error);
+  $('#resumeCard').hidden = false;
+}
+
+function renderRecords(scenarios) {
+  const items = scenarios.map((s) => {
+    const bests = s.bestVerdicts || {};
+    const line = levelsOf(s)
+      .filter((d) => bests[d.id])
+      .map((d) => `${labelOf(d.id)} ${VERDICT_LABEL[bests[d.id]] || bests[d.id]}`)
+      .join(' · ');
+    const record = line || (s.bestVerdict ? VERDICT_LABEL[s.bestVerdict] || s.bestVerdict : '아직 해 보지 않았습니다');
+    return el('li', {}, [el('span', { text: s.title, className: 'record-title' }), el('span', { text: record, className: 'muted' })]);
+  });
+  $('#recordList').replaceChildren(...items);
+  $('#recordCard').hidden = false;
 }
