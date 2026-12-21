@@ -127,9 +127,6 @@
   font-size: 0.95rem; white-space: nowrap; border-radius: 10px;
 }
 .lobby-page .action-col button[hidden] { display: none; }
-/* [이어하기]가 없으면 [게임 시작] 하나만 보통 높이로 (말풍선 높이로 늘리지 않음) */
-.lobby-page .action-col.single { justify-content: flex-start; }
-.lobby-page .action-col.single button:not(.link):not(.difficulty-choice) { flex: 0 0 auto; min-height: 46px; }
 #startMessage:not(:empty) { margin: -8px 0 16px; }
 
 /* 플레이 방법 */

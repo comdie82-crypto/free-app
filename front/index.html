@@ -29,10 +29,10 @@
         <span class="host-name">진행자 하린</span>
         어서 오세요, 탐정님. 오늘 밤의 사건 파일을 준비해 뒀어요.
       </p>
-      <!-- 사건은 고르지 않는다: [게임 시작] → 난이도 → 사건 랜덤 (PRD 4.10). [이어하기]는 진행 중인 판이 있을 때만(마지막에 한 판으로) -->
+      <!-- 사건은 고르지 않는다: [게임 시작] → 난이도 → 사건 랜덤 (PRD 4.10). [이어하기]는 늘 보인다(진행 중인 판이 있으면 마지막에 한 판으로, 없으면 안내) -->
       <section id="actionCard" class="action-col" hidden>
         <button type="button" id="startBtn">게임 시작</button>
-        <button type="button" id="resumeBtn" hidden>이어하기</button>
+        <button type="button" id="resumeBtn">이어하기</button>
       </section>
     </div>
     <p id="startMessage" class="message" role="alert"></p>
