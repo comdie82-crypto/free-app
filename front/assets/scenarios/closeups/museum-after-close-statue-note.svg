@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="조각상 받침대 메모 근접 사진: 오후 3시 관람객 부딪힘, 내일 수리 - 경비 오만석">
+  <defs>
+    <radialGradient id="light" cx="0.5" cy="0.4" r="0.8"><stop offset="0" stop-color="#ffe2b8" stop-opacity="0.12"/><stop offset="1" stop-color="#000" stop-opacity="0.55"/></radialGradient>
+    
+  </defs>
+  <rect width="800" height="600" fill="#d9d4ca"/>
+  <rect x="0" y="0" width="800" height="600" fill="#bdb6a8" opacity="0.4"/>
+  <g stroke="#e3c21c" stroke-width="40" opacity="0.95"><path d="M-20 120 L820 60"/><path d="M-20 560 L820 500"/></g>
+  <g transform="rotate(-4 400 300)">
+    <rect x="200" y="150" width="400" height="320" fill="#000" opacity="0.3" transform="translate(8 10)"/>
+    <rect x="200" y="150" width="400" height="320" fill="#f6e27a"/>
+    <g font-family="'Nanum Pen Script','Malgun Gothic','Apple SD Gothic Neo',sans-serif" fill="#2a3a8c" font-weight="700">
+      <text x="230" y="230" font-size="40">오후 3시 관람객 부딪힘</text>
+      <text x="230" y="305" font-size="40">내일 수리</text>
+      <text x="570" y="420" font-size="36" text-anchor="end">- 경비 오만석</text>
+    </g>
+  </g>
+  <rect width="800" height="600" fill="url(#light)"/>
+</svg>

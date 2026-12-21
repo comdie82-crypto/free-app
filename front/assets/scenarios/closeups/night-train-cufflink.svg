@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="좌석 아래 커프스단추 근접 사진: 'C.M.S'가 새겨진 금색 커프스단추">
+  <defs>
+    <radialGradient id="light" cx="0.5" cy="0.4" r="0.8"><stop offset="0" stop-color="#ffe2b8" stop-opacity="0.12"/><stop offset="1" stop-color="#000" stop-opacity="0.55"/></radialGradient>
+    <radialGradient id="g" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#9a7020"/></radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="#2b1d18"/>
+  <g stroke="#3a2820" stroke-width="6" opacity="0.8"><path d="M0 120 H800"/><path d="M0 240 H800"/><path d="M0 360 H800"/><path d="M0 480 H800"/></g>
+  <rect x="0" y="0" width="800" height="90" fill="#5a1f24"/>
+  <rect x="470" y="310" width="110" height="34" rx="8" fill="#8a6418" transform="rotate(20 525 327)"/>
+  <circle cx="380" cy="320" r="150" fill="url(#g)" stroke="#6b4a10" stroke-width="8"/>
+  <circle cx="380" cy="320" r="118" fill="none" stroke="#c9a040" stroke-width="4"/>
+  <text x="380" y="345" font-family="Georgia,'Times New Roman',serif" font-size="76" font-style="italic" text-anchor="middle" fill="#5a3e0a">C.M.S</text>
+  <rect width="800" height="600" fill="url(#light)"/>
+</svg>

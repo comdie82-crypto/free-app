@@ -288,7 +288,7 @@ WU-03 그림 ─▶ WU-04 화면(목업) ┘        ▲
 |------|------|
 | 목표 | `museum-after-close`, `night-train` 시나리오 JSON 2개를 4.6 기준으로 쓰고, 그림 없이(플레이스홀더+장면 설명) 끝까지 플레이할 수 있게 한다 |
 | 읽을 문서 | PRD 4.5~4.7, 4.10, 4.11 · TECH_SPEC 9 · `back/scenarios/cafe-after-hours.json`(형식 예시) · `docs/handoff/WU-10.md` |
-| 작업 범위 | `back/scenarios/` 새 JSON 2개, 근접 사진 SVG(`front/assets/scenarios/closeups/` 아래 사건별 폴더), 시나리오 테스트(`back/test/`), 필요하면 `front/js/mock/mockScenarios.js`, PRD 4.11 표 세부 |
+| 작업 범위 | `back/scenarios/` 새 JSON 2개, 근접 사진 SVG(`front/assets/scenarios/closeups/<사건 id>-<이름>.svg` — 로더가 하위 폴더를 허용하지 않아 이름 앞에 사건 id를 붙임, 2026-12-21 사용자 결정), 그림 준비 전 임시 그림 `front/assets/scenarios/<사건 id>-draft.svg`(그림 준비 중 + 장면 배치·설명), 시나리오 테스트(`back/test/`), 필요하면 `front/js/mock/mockScenarios.js`, PRD 4.11 표 세부 |
 | 하지 않는 것 | 게임 규칙·API·DB 변경, 카페 시나리오 수정, 현장 그림(PNG) 만들기(WU-16) |
 | 완료 기준 | ① 두 JSON이 서버 시작 시 형식 검사 통과 ② 사건마다 답 판정 키워드 4종·힌트(난이도 3종)·강한 힌트·최종 판정·진실·단서·미끼 해설이 있음 ③ 근접 사진에 단서와 **미끼 모두** 있음 ④ 대표 질문 20개씩 넣어 예/아니요/일부 맞음/무관함이 의도대로 나오는 테스트 ⑤ 정답 입력 시 '해결', 범인만 맞히면 '부분 해결' ⑥ 사건 목록에 3개가 보이고 각각 시작·이어하기 됨 ⑦ 기존 테스트 모두 통과 |
 | 테스트 | `npm test`, 로컬 백엔드로 두 사건 한 판씩(그림은 플레이스홀더) |

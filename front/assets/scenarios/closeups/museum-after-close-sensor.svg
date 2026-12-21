@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="동작 감지 센서 근접 사진: 표시등이 꺼진 천장 센서와 스위치가 끔으로 내려간 열린 제어함">
+  <defs>
+    <radialGradient id="light" cx="0.5" cy="0.4" r="0.8"><stop offset="0" stop-color="#ffe2b8" stop-opacity="0.12"/><stop offset="1" stop-color="#000" stop-opacity="0.55"/></radialGradient>
+    
+  </defs>
+  <rect width="800" height="600" fill="#3a3f48"/>
+  <rect x="0" y="0" width="800" height="130" fill="#2c3038"/>
+  <!-- 천장 센서 -->
+  <rect x="90" y="110" width="220" height="40" rx="6" fill="#d8d8d4"/>
+  <path d="M120 150 Q200 260 280 150 Z" fill="#ecece8" stroke="#a9a9a4" stroke-width="3"/>
+  <circle cx="200" cy="185" r="14" fill="#4a1d1d" stroke="#222" stroke-width="3"/>
+  <text x="200" y="300" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="22" text-anchor="middle" fill="#cfd3da">표시등 꺼짐</text>
+  <!-- 제어함 -->
+  <rect x="430" y="170" width="280" height="340" rx="8" fill="#9aa0a8" stroke="#555" stroke-width="4"/>
+  <rect x="450" y="190" width="240" height="300" fill="#5b616a"/>
+  <path d="M430 170 L330 210 L330 520 L430 510 Z" fill="#b5bbc3" stroke="#555" stroke-width="4"/>
+  <g font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" fill="#f0f0f0">
+    <text x="570" y="235" font-size="24" text-anchor="middle">2층 동작 감지</text>
+    <text x="520" y="300" font-size="22" text-anchor="middle">켬</text>
+    <text x="520" y="450" font-size="26" text-anchor="middle" font-weight="bold" fill="#ffd36b">끔</text>
+  </g>
+  <rect x="590" y="280" width="50" height="180" rx="8" fill="#2a2d33"/>
+  <rect x="595" y="400" width="40" height="55" rx="6" fill="#e04a3a"/>
+  <rect width="800" height="600" fill="url(#light)"/>
+</svg>

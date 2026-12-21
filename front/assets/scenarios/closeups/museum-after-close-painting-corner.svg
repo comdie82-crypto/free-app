@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="'푸른 저수지' 액자 귀퉁이 근접 사진: 액자 오른쪽 아래로 흘러내린 덜 마른 파란 물감">
+  <defs>
+    <radialGradient id="light" cx="0.5" cy="0.4" r="0.8"><stop offset="0" stop-color="#ffe2b8" stop-opacity="0.12"/><stop offset="1" stop-color="#000" stop-opacity="0.55"/></radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e2c070"/><stop offset="1" stop-color="#7a5a1c"/></linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="#5a4e44"/>
+  <!-- 그림 면 -->
+  <rect x="0" y="0" width="600" height="440" fill="#2f5a86"/>
+  <path d="M0 260 C150 230 300 300 600 250 L600 440 L0 440Z" fill="#244b73"/>
+  <path d="M0 330 C200 310 380 360 600 320" stroke="#5f8fbf" stroke-width="10" fill="none" opacity="0.6"/>
+  <!-- 금빛 액자 -->
+  <path d="M600 0 H680 V520 H0 V440 H600 Z" fill="url(#gold)" stroke="#5a4012" stroke-width="4"/>
+  <path d="M620 0 V460 H0" stroke="#f3dc9a" stroke-width="6" fill="none" opacity="0.7"/>
+  <!-- 흘러내린 물감 (번들거림) -->
+  <path d="M560 430 C566 470 552 500 560 540 C566 580 590 590 592 600 L612 600 C604 570 606 520 598 480 C592 452 590 436 588 430 Z" fill="#2c6fb3"/>
+  <path d="M520 440 C524 480 516 500 522 530 L536 530 C532 500 538 470 536 440 Z" fill="#2c6fb3"/>
+  <circle cx="602" cy="596" r="14" fill="#2c6fb3"/>
+  <path d="M572 450 C576 490 570 520 578 560" stroke="#bfe0ff" stroke-width="5" fill="none" opacity="0.8"/>
+  <ellipse cx="528" cy="470" rx="3" ry="14" fill="#cfe8ff" opacity="0.8"/>
+  <rect width="800" height="600" fill="url(#light)"/>
+</svg>

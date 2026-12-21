@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="비서의 쪽지 근접 사진: 22:10 내일 9시 회의 자료 두고 갑니다 - 유다인">
+  <defs>
+    <radialGradient id="light" cx="0.5" cy="0.4" r="0.8"><stop offset="0" stop-color="#ffe2b8" stop-opacity="0.12"/><stop offset="1" stop-color="#000" stop-opacity="0.55"/></radialGradient>
+    
+  </defs>
+  <rect width="800" height="600" fill="#5a2a2e"/>
+  <g stroke="#4a2024" stroke-width="2" opacity="0.6"><path d="M0 100 H800"/><path d="M0 300 H800"/><path d="M0 500 H800"/></g>
+  <rect x="80" y="330" width="520" height="230" fill="#c9b48a" transform="rotate(6 340 445)"/>
+  <g transform="rotate(-5 400 260)">
+    <rect x="190" y="90" width="430" height="300" fill="#000" opacity="0.3" transform="translate(8 10)"/>
+    <rect x="190" y="90" width="430" height="300" fill="#fbf8f0"/>
+    <g font-family="'Nanum Pen Script','Malgun Gothic','Apple SD Gothic Neo',sans-serif" fill="#1f2a5a" font-weight="700">
+      <text x="220" y="155" font-size="34">22:10</text>
+      <text x="220" y="220" font-size="38">내일 9시 회의 자료</text>
+      <text x="220" y="280" font-size="38">두고 갑니다</text>
+      <text x="590" y="355" font-size="34" text-anchor="end">- 유다인</text>
+    </g>
+  </g>
+  <rect width="800" height="600" fill="url(#light)"/>
+</svg>

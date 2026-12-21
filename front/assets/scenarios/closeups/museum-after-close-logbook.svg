@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="출입 기록 출력지 근접 사진: 21:05 복원실 문 열림, 22:20 직원 출입문 열림">
+  <defs>
+    <radialGradient id="light" cx="0.5" cy="0.4" r="0.8"><stop offset="0" stop-color="#ffe2b8" stop-opacity="0.12"/><stop offset="1" stop-color="#000" stop-opacity="0.55"/></radialGradient>
+    
+  </defs>
+  <rect width="800" height="600" fill="#3a3530"/>
+  <rect x="0" y="420" width="800" height="180" fill="#2a2622"/>
+  <g transform="rotate(-3 400 300)">
+    <rect x="170" y="50" width="460" height="500" fill="#000" opacity="0.35" transform="translate(10 12)"/>
+    <rect x="170" y="50" width="460" height="500" fill="#f7f4ec"/>
+    <g font-family="'Consolas','D2Coding',monospace" fill="#2b2b2b">
+      <text x="400" y="110" font-size="28" text-anchor="middle" font-weight="bold">시립미술관 출입 기록</text>
+      <text x="400" y="145" font-size="20" text-anchor="middle">12/20 (일)</text>
+      <path d="M200 165 H600" stroke="#888" stroke-dasharray="6 6"/>
+      <text x="205" y="215" font-size="26">18:10  복원실 문 잠김</text>
+      <text x="205" y="260" font-size="26">19:02  정문 잠김</text>
+      <text x="205" y="330" font-size="30" font-weight="bold" fill="#111">21:05  복원실 문 열림</text>
+      <text x="205" y="400" font-size="30" font-weight="bold" fill="#111">22:20  직원 출입문 열림</text>
+      <path d="M200 440 H600" stroke="#888" stroke-dasharray="6 6"/>
+      <text x="400" y="490" font-size="20" text-anchor="middle">보안 데스크 자동 출력</text>
+    </g>
+  </g>
+  <rect width="800" height="600" fill="url(#light)"/>
+</svg>

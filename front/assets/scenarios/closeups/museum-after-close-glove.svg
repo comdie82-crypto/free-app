@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="계단참 면장갑 근접 사진: 파란 물감이 묻은 흰 면장갑 한 짝">
+  <defs>
+    <radialGradient id="light" cx="0.5" cy="0.4" r="0.8"><stop offset="0" stop-color="#ffe2b8" stop-opacity="0.12"/><stop offset="1" stop-color="#000" stop-opacity="0.55"/></radialGradient>
+    
+  </defs>
+  <rect width="800" height="600" fill="#6b5a4a"/>
+  <g fill="#7b6956"><rect x="0" y="0" width="800" height="200"/><rect x="0" y="200" width="800" height="12" fill="#4a3d31"/></g>
+  <path d="M0 212 H800" stroke="#a08a70" stroke-width="3"/>
+  <g transform="rotate(-18 400 380)">
+    <path d="M260 300 C250 240 270 200 300 200 L310 300 L320 180 C322 150 360 150 360 180 L360 300 L375 170 C378 140 416 142 415 172 L410 300 L432 196 C438 168 474 174 468 204 L448 320 L500 270 C520 250 550 270 530 296 L460 400 C440 440 400 470 340 470 C290 470 262 440 258 400 Z" fill="#f2f0ea" stroke="#bdb8ad" stroke-width="4"/>
+    <path d="M262 400 H460" stroke="#d6d2c8" stroke-width="10"/>
+    <!-- 파란 물감 얼룩 -->
+    <path d="M330 220 C350 210 372 230 360 260 C345 290 318 270 322 248Z" fill="#2c6fb3"/>
+    <path d="M390 190 C405 186 414 200 408 216 C400 230 384 222 386 206Z" fill="#2c6fb3"/>
+    <circle cx="430" cy="330" r="12" fill="#2c6fb3"/>
+    <path d="M300 330 C330 320 350 350 330 370 C310 380 292 360 300 330Z" fill="#3d7fc0" opacity="0.85"/>
+  </g>
+  <rect width="800" height="600" fill="url(#light)"/>
+</svg>
