@@ -102,15 +102,7 @@
 /* 오류가 없을 때는 카드 아래 빈 줄을 접는다 */
 .lobby-page .card > .message:empty { min-height: 0; margin: 0; }
 
-/* 첫 화면: 게임 시작(사건 랜덤)·이어하기·기록 (2026-12-21) */
+/* 첫 화면: 게임 시작(사건 랜덤)·이어하기 (2026-12-21) */
 .lobby-page .card + .card { margin-top: 16px; }
-.lobby-page .start-card #startBtn { width: 100%; min-height: 56px; font-size: 1.2rem; letter-spacing: 0.04em; }
-.lobby-page .resume-list { display: grid; gap: 8px; margin-top: 10px; }
-.lobby-page .resume-list button { width: 100%; text-align: left; }
-.lobby-page .resume-list .message:empty { min-height: 0; margin: 0; }
-.lobby-page .record-card { border-left-color: var(--line); }
-.lobby-page .record-card h2 { font-size: 1rem; color: var(--ink-dim); }
-.lobby-page .record-list { list-style: none; margin: 8px 0 0; padding: 0; font-size: 0.88rem; }
-.lobby-page .record-list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 6px 0; border-top: 1px solid var(--line); }
-.lobby-page .record-list li:first-child { border-top: 0; }
-.lobby-page .record-title { color: var(--ink); }
+.lobby-page .start-card #startBtn,
+.lobby-page #resumeBtn { width: 100%; min-height: 56px; font-size: 1.2rem; letter-spacing: 0.04em; }

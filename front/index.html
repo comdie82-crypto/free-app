@@ -23,18 +23,14 @@
     <p id="listMessage" class="message" role="alert"></p>
     <!-- 사건은 고르지 않는다: [게임 시작] → 난이도 → 사건 랜덤 (PRD 4.10, 2026-12-21) -->
     <section id="startCard" class="card start-card" hidden>
-      <p class="muted">어떤 사건이 나올지는 시작해 봐야 압니다.</p>
       <button type="button" id="startBtn" aria-expanded="false">게임 시작</button>
       <div id="difficultyChoices" class="difficulty-choices" role="group" aria-label="난이도 고르기" hidden></div>
       <p id="startMessage" class="message" role="alert"></p>
     </section>
+    <!-- 진행 중인 판이 있으면 [이어하기] 하나 (마지막에 한 판으로, 사건 제목·난이도는 보이지 않음) -->
     <section id="resumeCard" class="card" hidden>
-      <h2>진행 중인 사건</h2>
-      <div id="resumeList" class="resume-list"></div>
-    </section>
-    <section id="recordCard" class="card record-card" hidden>
-      <h2>내 기록</h2>
-      <ul id="recordList" class="record-list"></ul>
+      <button type="button" id="resumeBtn">이어하기</button>
+      <p id="resumeMessage" class="message" role="alert"></p>
     </section>
   </main>
   <!-- supabase-js: 버전 고정 + 무결성 해시(SRI) (S-34). 버전을 바꾸면 integrity도 다시 계산한다. -->

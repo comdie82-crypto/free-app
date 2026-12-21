@@ -1,7 +1,7 @@
 // 시나리오 목록 (홈)
 import { USE_MOCK } from './config.js';
 import { requireLogin, signOut, goToLogin } from './auth.js';
-import { listScenarios, startGame, VERDICT_LABEL, DIFFICULTY_LABEL } from './api.js';
+import { listScenarios, startGame, DIFFICULTY_LABEL } from './api.js';
 import { $, el, showMessage } from './ui.js';
 
 // 난이도 (WU-13, PRD 4.10). 숫자는 서버가 준 요약(difficulties)으로 쓰고, 한 줄 설명만 화면에 둔다.
@@ -50,7 +50,6 @@ async function render() {
   if (!scenarios.length) return;
   renderStart(scenarios);
   renderResume(scenarios);
-  renderRecords(scenarios);
 }
 
 /**
@@ -106,7 +105,7 @@ function renderStart(scenarios) {
   if (!pool.length) {
     // 모든 사건에 진행 중인 판이 있다 (사건마다 진행 중인 판은 하나, R11)
     open.hidden = true;
-    showMessage(error, '모든 사건이 진행 중입니다. 아래에서 이어서 해 주세요.', 'info');
+    showMessage(error, '진행 중인 사건을 먼저 끝내 주세요. 아래 [이어하기]로 이어서 할 수 있습니다.', 'info');
     return;
   }
   // 난이도 설명은 후보 중 첫 사건 기준 (규칙은 사건마다 같다, PRD 4.11)
@@ -127,31 +126,12 @@ function renderStart(scenarios) {
 }
 
 function renderResume(scenarios) {
+  // 진행 중인 판은 난이도를 고르지 않고 바로 이어서 한다 (R11, R15).
+  // 여러 판이면 마지막에 한 판으로 간다. 사건 제목·난이도는 보이지 않는다 (2026-12-21 사용자 결정)
   const playing = scenarios.filter((s) => s.inProgressGameId);
   if (!playing.length) return;
-  const list = $('#resumeList');
-  const error = el('p', { className: 'message', attrs: { role: 'alert' } });
-  for (const s of playing) {
-    // 진행 중인 판은 난이도를 고르지 않고 바로 이어서 한다 (R11, R15)
-    const text = `이어하기 · ${s.title}${s.inProgressDifficulty ? ` (${labelOf(s.inProgressDifficulty)})` : ''}`;
-    const b = el('button', { text, attrs: { type: 'button' } });
-    b.addEventListener('click', () => go(s.id, undefined, error));
-    list.append(b);
-  }
-  list.append(error);
+  const time = (s) => Date.parse(s.inProgressUpdatedAt || '') || 0;
+  const last = playing.reduce((a, b) => (time(b) > time(a) ? b : a));
+  $('#resumeBtn').addEventListener('click', () => go(last.id, undefined, $('#resumeMessage')));
   $('#resumeCard').hidden = false;
-}
-
-function renderRecords(scenarios) {
-  const items = scenarios.map((s) => {
-    const bests = s.bestVerdicts || {};
-    const line = levelsOf(s)
-      .filter((d) => bests[d.id])
-      .map((d) => `${labelOf(d.id)} ${VERDICT_LABEL[bests[d.id]] || bests[d.id]}`)
-      .join(' · ');
-    const record = line || (s.bestVerdict ? VERDICT_LABEL[s.bestVerdict] || s.bestVerdict : '아직 해 보지 않았습니다');
-    return el('li', {}, [el('span', { text: s.title, className: 'record-title' }), el('span', { text: record, className: 'muted' })]);
-  });
-  $('#recordList').replaceChildren(...items);
-  $('#recordCard').hidden = false;
 }

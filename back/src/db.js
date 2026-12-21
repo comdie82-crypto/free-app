@@ -47,7 +47,7 @@ export function createDb({ supabaseUrl, supabaseSecretKey }) {
     async listGames(userId) {
       return check(
         'listGames',
-        await sb.from('games').select('id, scenario_id, phase, verdict, difficulty').eq('user_id', userId),
+        await sb.from('games').select('id, scenario_id, phase, verdict, difficulty, updated_at').eq('user_id', userId),
       );
     },
 

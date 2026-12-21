@@ -64,6 +64,8 @@ export function gamesRouter({ scenarios, db }) {
         title: s.title,
         inProgressGameId: active ? active.id : null,
         inProgressDifficulty: active ? levelOf(active) : null,
+        // 첫 화면 [이어하기] 하나가 마지막에 한 판으로 가도록 (2026-12-21 사용자 결정)
+        inProgressUpdatedAt: active ? active.updated_at ?? null : null,
         bestVerdict: bestOf(mine),
         bestVerdicts: Object.fromEntries(DIFFICULTIES.map((d) => [d, bestOf(mine.filter((g) => levelOf(g) === d))])),
         difficulties: difficultySummary(s),

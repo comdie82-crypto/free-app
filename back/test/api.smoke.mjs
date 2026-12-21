@@ -193,7 +193,7 @@ async function run() {
       Array.isArray(list0.json) &&
       list0.json.some((x) => x.id === SCENARIO_ID && x.inProgressGameId === null && x.bestVerdict === null) &&
       list0.json.every((x) => Object.keys(x).sort().join() ===
-        'bestVerdict,bestVerdicts,difficulties,id,inProgressDifficulty,inProgressGameId,title'),
+        'bestVerdict,bestVerdicts,difficulties,id,inProgressDifficulty,inProgressGameId,inProgressUpdatedAt,title'),
     list0.text.slice(0, 200),
   );
   expectStatus('없는 시나리오 id → 400', await call('POST', '/api/games', { token: A.token, body: { scenarioId: 'nope' } }), 400);

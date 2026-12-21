@@ -132,6 +132,7 @@ export async function mockRequest(userKey, method, path, body = {}) {
           title: s.title,
           inProgressGameId: inProgress ? inProgress.id : null,
           inProgressDifficulty: inProgress ? levelOf(inProgress) : null,
+          inProgressUpdatedAt: null, // 목업은 시각을 기록하지 않음 → 첫 화면은 첫 판으로 이어 감
           bestVerdict: bestOf(list),
           bestVerdicts: Object.fromEntries(MOCK_DIFFICULTIES.map((d) => [d, bestOf(list.filter((g) => levelOf(g) === d))])),
           difficulties: MOCK_DIFFICULTIES.map((d) => {

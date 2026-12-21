@@ -1,6 +1,6 @@
 # 2. 기술명세서 (TECH SPEC)
 
-> 문서 상태: v0.6 (2026-12-19) — 난이도: `games.difficulty`, API `difficulty`, 시나리오 `difficulties`, D6 (v0.5: 질문 받는 캐릭터를 진행자 하린(`host-harin.png`)으로 변경 (v0.4: 질문 20번, 강한 힌트 API·`strong_hints` 컬럼, 캐릭터·근접 사진 필드, D5)
+> 문서 상태: v0.7 (2026-12-21) — 목록 API에 `inProgressUpdatedAt`(첫 화면 [이어하기]가 마지막에 한 판으로) (v0.6: 난이도: `games.difficulty`, API `difficulty`, 시나리오 `difficulties`, D6 (v0.5: 질문 받는 캐릭터를 진행자 하린(`host-harin.png`)으로 변경 (v0.4: 질문 20번, 강한 힌트 API·`strong_hints` 컬럼, 캐릭터·근접 사진 필드, D5))
 > 이전 문서: [1_PRD.md](1_PRD.md) · 다음 문서: [3_WORK_UNITS.md](3_WORK_UNITS.md)
 
 ## 1. 전체 구성
@@ -171,7 +171,7 @@ Supabase CLI 3.7부터 `supabase init`은 `config.toml` 대신 `config.jsonc`(JS
 | 메서드 | 경로 | 설명 | 주요 응답 |
 |--------|------|------|-----------|
 | GET | `/api/health` | 상태 확인 (로그인 불필요) | `{ ok: true }` |
-| GET | `/api/scenarios` | 시나리오 목록 + 내 진행 중 판·최고 판정·난이도 요약 | `[{ id, title, inProgressGameId, inProgressDifficulty, bestVerdict, bestVerdicts: { easy, normal, hard }, difficulties: [{ id, label, hintCount, strongHintCount, strongHintCost, closeupCount, closeupSpots }] }]` |
+| GET | `/api/scenarios` | 시나리오 목록 + 내 진행 중 판·최고 판정·난이도 요약 | `[{ id, title, inProgressGameId, inProgressDifficulty, inProgressUpdatedAt, bestVerdict, bestVerdicts: { easy, normal, hard }, difficulties: [{ id, label, hintCount, strongHintCount, strongHintCost, closeupCount, closeupSpots }] }]` |
 | POST | `/api/games` | `{ scenarioId, difficulty }` 진행 중 판이 있으면 그 판(난이도는 무시), 없으면 고른 난이도로 새 판. `difficulty`가 없으면 `normal`(옛 화면 호환), `easy`/`normal`/`hard`가 아니면 400 | 공개 상태 |
 | GET | `/api/games/:id` | 판 상태 | 공개 상태 (끝난 판이면 결과 포함) |
 | POST | `/api/games/:id/questions` | `{ question }` 질문 1개 처리 | `{ answer, newHint, state }` |
