@@ -180,8 +180,8 @@ for (const c of CASES) {
       for (const k of ['culprit', 'method', 'contradiction']) assert.ok(s.final[k], k);
     });
 
-    test('그림 준비 전 임시 그림(장면 배치·설명)이 있고, 장면 설명이 있음', () => {
-      assert.equal(s.image, `assets/scenarios/${c.id}-draft.svg`);
+    test('현장 그림(Gemini PNG)이 있고, 장면 설명이 있음', () => {
+      assert.equal(s.image, `assets/scenarios/${c.id}.png`);
       assert.ok(existsSync(join(FRONT_DIR, s.image)), s.image);
       assert.ok(s.sceneText.length > 200);
     });

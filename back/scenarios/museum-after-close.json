@@ -2,7 +2,7 @@
   "id": "museum-after-close",
   "title": "폐관 후 미술관",
   "intro": "폐관한 밤, 시립미술관 2층 전시실로 오르는 계단 아래에서 큐레이터 문세라가 숨진 채 발견됐다. 경찰은 어두운 계단을 헛디딘 사고로 보지만, 관장 백인호와 복원가 강도현, 야간 경비원 오만석은 \"그날 밤엔 큐레이터 혼자 남아 전시를 점검했다\"고만 말한다.",
-  "image": "assets/scenarios/museum-after-close-draft.svg",
+  "image": "assets/scenarios/museum-after-close.png",
   "sceneText": "폐관한 밤, 불이 꺼진 시립미술관 1층 로비에서 2층 전시실로 오르는 넓은 계단을 정면에서 본 모습이다. 왼쪽에는 보안 데스크가 있고, 데스크 위 출입 기록 출력지에 '21:05 복원실 문 열림 / 22:20 직원 출입문 열림'이라고 찍혀 있다. 계단 위 2층 벽에는 금빛 액자에 든 큰 풍경화 '푸른 저수지'가 걸려 있는데, 액자 오른쪽 아래 귀퉁이로 파란 물감이 흘러내려 아직 번들거린다. 그 옆 천장의 동작 감지 센서는 표시등이 꺼져 있고, 벽의 센서 제어함은 뚜껑이 열린 채 스위치가 '끔'으로 내려가 있다. 계단 중간 계단참에는 파란 물감이 묻은 흰 면장갑 한 짝이 떨어져 있다. 계단 아래 바닥에는 쓰러진 사람의 다리와 장갑을 끼지 않은 손, 떨어진 클립보드가 보이고, 그 옆 바닥에는 켜진 손전등이 놓여 빛을 비춘다. 오른쪽에는 한쪽 팔이 깨진 석고 조각상이 있고, 받침대에 노란 테이프와 '오후 3시 관람객 부딪힘, 내일 수리 - 경비 오만석'이라고 적힌 메모가 붙어 있다. 벽에는 다른 그림 몇 점과 '관람 동선' 화살표 표지판이 있고, 높은 창으로 달빛이 들어온다.",
   "maxTurns": 20,
   "options": {
@@ -145,12 +145,12 @@
   "strongHintCost": 2,
   "character": { "name": "진행자 하린", "image": "assets/characters/host-harin.png" },
   "closeups": [
-    { "id": "logbook", "label": "출입 기록 출력지", "rect": { "x": 4, "y": 36, "w": 14, "h": 11 }, "image": "assets/scenarios/closeups/museum-after-close-logbook.svg" },
-    { "id": "statue-note", "label": "조각상 메모", "rect": { "x": 79, "y": 44, "w": 11, "h": 9 }, "image": "assets/scenarios/closeups/museum-after-close-statue-note.svg" },
-    { "id": "painting-corner", "label": "액자 귀퉁이", "rect": { "x": 51, "y": 12, "w": 9, "h": 8 }, "image": "assets/scenarios/closeups/museum-after-close-painting-corner.svg" },
-    { "id": "glove", "label": "계단참 면장갑", "rect": { "x": 45, "y": 30, "w": 9, "h": 8 }, "image": "assets/scenarios/closeups/museum-after-close-glove.svg" },
-    { "id": "sensor", "label": "동작 감지 센서", "rect": { "x": 64, "y": 5, "w": 15, "h": 13 }, "image": "assets/scenarios/closeups/museum-after-close-sensor.svg" },
-    { "id": "flashlight", "label": "바닥의 손전등", "rect": { "x": 55, "y": 49, "w": 10, "h": 9 }, "image": "assets/scenarios/closeups/museum-after-close-flashlight.svg" }
+    { "id": "logbook", "label": "출입 기록 출력지", "rect": { "x": 10, "y": 72.5, "w": 10.5, "h": 8 }, "image": "assets/scenarios/closeups/museum-after-close-logbook.svg" },
+    { "id": "statue-note", "label": "조각상 메모", "rect": { "x": 84.5, "y": 77, "w": 4.5, "h": 7 }, "image": "assets/scenarios/closeups/museum-after-close-statue-note.svg" },
+    { "id": "painting-corner", "label": "액자 귀퉁이", "rect": { "x": 51.5, "y": 27.5, "w": 7.5, "h": 14.5 }, "image": "assets/scenarios/closeups/museum-after-close-painting-corner.svg" },
+    { "id": "glove", "label": "계단참 면장갑", "rect": { "x": 53, "y": 63.5, "w": 5.5, "h": 7.5 }, "image": "assets/scenarios/closeups/museum-after-close-glove.svg" },
+    { "id": "sensor", "label": "동작 감지 센서", "rect": { "x": 60, "y": 8, "w": 8, "h": 21 }, "image": "assets/scenarios/closeups/museum-after-close-sensor.svg" },
+    { "id": "flashlight", "label": "바닥의 손전등", "rect": { "x": 53.5, "y": 84, "w": 6.5, "h": 8 }, "image": "assets/scenarios/closeups/museum-after-close-flashlight.svg" }
   ],
   "difficulties": {
     "easy": {
