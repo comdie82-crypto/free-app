@@ -15,7 +15,7 @@
     <span id="caseTitle" class="hud-title"></span>
     <span class="spacer"></span>
     <span id="difficultyBadge" class="hud-difficulty" title="난이도"></span>
-    <span id="remainingBox" class="hud-remaining" aria-live="polite">남은 질문 <strong id="remainingText">-</strong></span>
+    <span id="remainingBox" class="hud-remaining" aria-live="polite"><span class="hud-wide">남은 </span>질문 <strong id="remainingText">-</strong></span>
     <button type="button" id="soundBtn" class="hud-btn" aria-pressed="true">소리 켜짐</button>
     <button type="button" id="logoutBtn" class="hud-btn">로그아웃</button>
   </header>
@@ -41,10 +41,17 @@
 
       <div class="zoom-controls" aria-label="확대 조절">
         <button type="button" id="zoomInBtn" aria-label="확대">+</button>
+        <output id="zoomLevel" class="zoom-level" aria-label="현재 배율">1.0x</output>
         <button type="button" id="zoomOutBtn" aria-label="축소">−</button>
-        <button type="button" id="zoomResetBtn" aria-label="원래 크기">⤢</button>
+        <button type="button" id="zoomResetBtn" class="zoom-reset" aria-label="원래대로 1배">1x</button>
       </div>
-      <p id="zoomTip" class="zoom-tip" aria-hidden="true">확대한 뒤 궁금한 곳을 누르면 살펴볼 수 있습니다</p>
+      <p id="zoomTip" class="zoom-tip" aria-hidden="true">궁금한 곳을 계속 확대하면 자세히 보입니다</p>
+
+      <!-- 이어서 확대하면 떠오르는 근접 사진 (누를 수 없음: 휠·핀치가 그대로 사진에 닿는다) -->
+      <figure id="peek" class="peek" aria-hidden="true" hidden>
+        <img id="peekImg" alt="" width="800" height="600" draggable="false">
+        <figcaption id="peekLabel"></figcaption>
+      </figure>
 
       <p id="toast" class="toast" role="status" aria-live="polite"></p>
 
@@ -124,14 +131,9 @@
             <span class="spacer"></span>
             <button type="button" class="ghost sheet-hide">현장 다시 보기</button>
           </div>
-          <p class="sheet-lead">기회는 한 번입니다. 세 항목을 각각 글로 쓰세요.</p>
+          <p class="sheet-lead">기회는 한 번입니다. 질문 5개에 짧은 문장으로 답하세요.</p>
           <form id="accuseForm" novalidate>
-            <label for="culprit">1. 범인</label>
-            <textarea id="culprit" rows="2" maxlength="200"></textarea>
-            <label for="method">2. 범행 방식</label>
-            <textarea id="method" rows="3" maxlength="200"></textarea>
-            <label for="contradiction">3. 결정적 모순</label>
-            <textarea id="contradiction" rows="3" maxlength="200"></textarea>
+            <div id="accuseFields"></div>
             <button type="submit" id="accuseBtn" class="wide">제출하기</button>
           </form>
         </div>
@@ -145,6 +147,7 @@
             <span class="spacer"></span>
             <button type="button" class="ghost sheet-hide">현장 다시 보기</button>
           </div>
+          <p id="resultProgress" class="result-progress" hidden></p>
           <ul id="itemResults" class="plain item-results"></ul>
           <h3>전체 진실</h3>
           <p id="truthText" class="truth"></p>
@@ -152,7 +155,7 @@
           <ul id="clueList" class="explain"></ul>
           <h3>미끼</h3>
           <ul id="decoyList" class="explain"></ul>
-          <a class="button wide" href="index.html">첫 화면으로</a>
+          <a class="button wide" href="index.html">다음 사건 고르기</a>
         </div>
       </section>
 
@@ -163,8 +166,8 @@
           <h1 id="briefTitle"></h1>
           <p id="briefIntro" class="intro"></p>
           <ul class="brief-tips">
-            <li>사진은 휠·핀치·두 번 누르기로 확대하고 끌어서 둘러봅니다.</li>
-            <li>확대한 뒤 궁금한 곳을 한 번 누르면 그 자리를 살펴봅니다.</li>
+            <li>휠이나 두 손가락으로 사진을 부드럽게 확대하고, 끌어서 둘러봅니다.</li>
+            <li>수상한 곳을 계속 확대하면 근접 사진이 떠오릅니다. 누르면 크게 볼 수 있습니다.</li>
             <li>[질문하기]를 누르면 진행자에게 예/아니요 질문을 할 수 있습니다.</li>
           </ul>
           <button type="button" id="briefStart" class="wide">현장 조사 시작</button>

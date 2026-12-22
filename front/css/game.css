@@ -101,6 +101,19 @@
   width: 40px; min-height: 40px; padding: 0; border-radius: 50%; font-size: 1.2rem;
   background: rgba(0, 0, 0, 0.5); color: var(--ink); border: 1px solid var(--line);
 }
+.game-page .zoom-controls { align-items: center; }
+.zoom-level { font-size: 0.72rem; font-variant-numeric: tabular-nums; color: var(--ink); text-shadow: 0 1px 3px #000; line-height: 1; }
+.game-page .zoom-controls .zoom-reset { width: 34px; min-height: 34px; font-size: 0.75rem; font-weight: 700; }
+.game-page .zoom-controls .zoom-reset:disabled { opacity: 0.4; cursor: default; }
+/* 이어서 확대하면 떠오르는 근접 사진 (js/scene.js onPeek). 누를 수 없어 휠·핀치가 사진에 그대로 닿는다 */
+.peek {
+  position: fixed; left: 50%; top: calc(50% - 16px); z-index: 8; margin: 0; padding: 6px;
+  width: min(680px, 94vw, calc((100dvh - 190px) * 1.333)); transform: translate(-50%, -50%);
+  background: var(--panel-solid); border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.7); pointer-events: none; will-change: transform, opacity;
+}
+.peek img { display: block; width: 100%; height: auto; border-radius: 6px; }
+.peek figcaption { padding: 4px 4px 0; font-size: 0.85rem; font-weight: 700; color: var(--accent); }
 .zoom-tip {
   position: fixed; left: 50%; bottom: calc(84px + var(--safe-b)); transform: translateX(-50%); z-index: 9;
   margin: 0; padding: 4px 12px; border-radius: 14px; font-size: 0.8rem; color: var(--ink-dim);
@@ -179,6 +192,9 @@
 .host-extra-text { margin: 4px 0 0; }
 .ask-form { margin-top: 10px; }
 .ask-form textarea { min-height: 3.2em; }
+/* 최종 추리: 한 줄 높이에서 시작해 글 길이만큼 늘어난다. 낱말 중간에서 줄을 바꾸지 않는다 */
+#accuseFields textarea { field-sizing: content; }
+#accuseFields label, #resultProgress, #itemResults { word-break: keep-all; }
 .ask-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
 .counter { font-size: 0.8rem; color: var(--ink-dim); }
 .ask-form button { min-width: 88px; }
@@ -193,7 +209,7 @@
 .notebook.open { transform: none; visibility: visible; transition: transform 0.35s ease; }
 .notebook-head { display: flex; align-items: center; padding: 12px 16px; padding-top: max(12px, env(safe-area-inset-top, 0px)); border-bottom: 1px solid var(--line); }
 .notebook-head h2 { margin: 0; font-size: 1.1rem; }
-.notebook-body { overflow-y: auto; padding: 4px 16px calc(24px + var(--safe-b)); }
+.notebook-body { overflow-y: auto; overscroll-behavior: contain; padding: 4px 16px calc(24px + var(--safe-b)); }
 .notebook-body h3 { color: var(--accent); font-size: 0.95rem; margin: 18px 0 6px; }
 .intro { white-space: pre-line; }
 .muted-note { color: var(--ink-dim); font-size: 0.85rem; margin: 4px 0; }
@@ -214,7 +230,7 @@
 
 /* ---- 최종 추리·결과 시트 ---- */
 .sheet {
-  position: fixed; inset: 0; z-index: 22; overflow-y: auto;
+  position: fixed; inset: 0; z-index: 22; overflow-y: auto; overscroll-behavior: contain;
   background: rgba(8, 7, 6, 0.86); backdrop-filter: blur(4px);
   padding: 64px 12px calc(96px + var(--safe-b));
 }
@@ -228,6 +244,7 @@
 .sheet label { color: var(--ink); }
 .game-page .sheet-hide { min-height: 36px; padding: 4px 12px; font-size: 0.85rem; font-weight: 500; }
 .sheet h3 { color: var(--accent); margin-top: 20px; }
+.result-progress { margin: 10px 0 6px; padding: 6px 12px; width: fit-content; max-width: 100%; border-radius: 8px; font-size: 0.9rem; color: var(--accent); background: rgba(217, 164, 65, 0.12); }
 .item-results li { padding: 8px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 .item-results .mine { color: var(--ink-dim); font-size: 0.9rem; white-space: pre-wrap; }
 .game-page .ok { color: var(--ok); }
@@ -289,7 +306,11 @@
 
 /* ---- 좁은 화면 (모바일 375px) ---- */
 @media (max-width: 600px) {
-  .hud { gap: 6px; padding-left: 8px; padding-right: 8px; }
+  .hud { gap: 5px; padding-left: 8px; padding-right: 8px; }
+  .hud > * { white-space: nowrap; flex-shrink: 0; }
+  .hud > .hud-title, .hud > .spacer { flex-shrink: 1; }
+  .hud-wide { display: none; }
+  .game-page .hud-btn { padding-left: 8px; padding-right: 8px; }
   .hud-title { display: none; }
   .game-page .hud-btn { padding: 4px 8px; }
   .actionbar { gap: 2px; padding: 4px; left: 8px; right: 8px; transform: none; justify-content: space-between; }

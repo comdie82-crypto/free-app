@@ -1,4 +1,8 @@
-// 현장 사진 보기: 화면 전체에 사진을 두고 부드럽게 확대(1~6배)·이동한다.
+// 현장 사진 보기: 화면 전체에 사진을 두고 부드럽게 확대(1~4배)·이동한다. (WU-17: 연속 줌이 기본, 누르기는 보조)
+// - 이어서 확대: 근접 사진이 있는 곳을 REVEAL_SCALE보다 크게 확대하면 onPeek(id, 0~1)로 근접 사진이 서서히 떠오른다.
+//   축소하면 서서히 사라진다. 누르지 않아도 된다.
+// - 페이지 스크롤과 섞이지 않게: 휠·iOS 제스처는 이 요소에서만 passive: false로 막고, 터치는 CSS touch-action: none.
+//   시트·수첩은 다른 스크롤 상자라 영향을 받지 않는다.
 // - 마우스 휠·트랙패드(ctrl+휠 핀치 포함): 커서 위치를 중심으로 확대/축소
 // - 터치 두 손가락 핀치: 손가락 가운데를 중심으로 확대/축소, 함께 이동
 // - 끌기: 이동
@@ -13,14 +17,16 @@
 import { el } from './ui.js';
 
 const MIN_SCALE = 1;
-const MAX_SCALE = 6;
+const MAX_SCALE = 4;
+const REVEAL_SCALE = 2.2; // 이 배율부터 근접 사진이 떠오르기 시작
+const REVEAL_FULL = 3.2; // 이 배율이면 완전히 보인다
 const DOUBLE_TAP_SCALE = 2.5;
 const EXAMINE_SCALE = 1.5;
 const TAP_MOVE = 8; // px: 이보다 덜 움직이면 '누르기'
 const DOUBLE_TAP_MS = 320;
 const HIT_SLOP = 16; // px: 작은 단서(메모 등)도 누르기 쉽게 화면 기준으로 이만큼 여유를 둔다 (WU-14)
 
-export function createScene({ viewport, canvas, image, markLayer, onExamine, onScaleChange }) {
+export function createScene({ viewport, canvas, image, markLayer, onExamine, onScaleChange, onPeek }) {
   let natural = { w: 16, h: 9 };
   let base = { w: 0, h: 0 }; // 1배일 때 사진 크기 (화면에 꽉 차게, 비율 유지)
   const cur = { s: 1, x: 0, y: 0 };
@@ -32,6 +38,8 @@ export function createScene({ viewport, canvas, image, markLayer, onExamine, onS
   let lastTap = null;
   let tapTimer = 0;
   let spots = []; // [{ id, rect: {x,y,w,h} (%) }]
+  let focus = null; // 지금 들여다보는 곳 (사진 기준 %). 확대·축소의 중심점
+  let peekKey = '';
 
   // ---- 배치 계산 ----
 
@@ -64,7 +72,27 @@ export function createScene({ viewport, canvas, image, markLayer, onExamine, onS
     canvas.style.setProperty('--inv-scale', String(1 / cur.s));
     markLayer.classList.toggle('spots-visible', cur.s >= EXAMINE_SCALE);
     if (onScaleChange) onScaleChange(cur.s);
+    updatePeek();
   }
+
+  // ---- 이어서 확대하면 떠오르는 근접 사진 ----
+
+  /** 화면 좌표 → 사진 기준 % */
+  function toPercent(p) {
+    return { x: ((p.x - cur.x) / cur.s / base.w) * 100, y: ((p.y - cur.y) / cur.s / base.h) * 100 };
+  }
+
+  function updatePeek() {
+    if (!onPeek) return;
+    const hit = focus && cur.s > REVEAL_SCALE ? spotAt(focus.x, focus.y) : null;
+    const amount = hit ? Math.min(1, (cur.s - REVEAL_SCALE) / (REVEAL_FULL - REVEAL_SCALE)) : 0;
+    const key = hit ? `${hit.id}:${amount.toFixed(3)}` : '';
+    if (key === peekKey) return;
+    peekKey = key;
+    onPeek(hit ? hit.id : null, amount);
+  }
+
+  const viewCenter = () => ({ x: viewport.clientWidth / 2, y: viewport.clientHeight / 2 });
 
   /** 즉시 이동 (끌기·핀치) */
   function setNow(s, x, y) {
@@ -119,11 +147,14 @@ export function createScene({ viewport, canvas, image, markLayer, onExamine, onS
       const speed = e.ctrlKey ? 0.01 : 0.0018; // ctrl+휠 = 트랙패드 핀치
       const factor = Math.exp(-dy * speed);
       const p = localPoint(e);
+      focus = toPercent(p);
       const z = zoomAround(p.x, p.y, target.s * factor);
       animateTo(z.s, z.x, z.y);
     },
     { passive: false },
   );
+  // iOS 사파리의 페이지 확대 제스처가 핀치와 겹치지 않게
+  for (const type of ['gesturestart', 'gesturechange']) viewport.addEventListener(type, (e) => e.preventDefault(), { passive: false });
 
   // ---- 포인터 (마우스·터치·펜) ----
 
@@ -142,6 +173,7 @@ export function createScene({ viewport, canvas, image, markLayer, onExamine, onS
         mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
         from: { ...cur },
       };
+      focus = toPercent(gesture.mid);
     }
     viewport.classList.add('grabbing');
   });
@@ -154,6 +186,7 @@ export function createScene({ viewport, canvas, image, markLayer, onExamine, onS
       const dx = p.x - gesture.start.x;
       const dy = p.y - gesture.start.y;
       gesture.moved = Math.max(gesture.moved, Math.hypot(dx, dy));
+      if (gesture.moved > TAP_MOVE) focus = null; // 옮겨 다니는 동안에는 접는다
       if (gesture.moved > TAP_MOVE) setNow(gesture.from.s, gesture.from.x + dx, gesture.from.y + dy);
     } else if (gesture.kind === 'pinch' && pointers.size >= 2) {
       const [a, b] = [...pointers.values()];
@@ -170,6 +203,10 @@ export function createScene({ viewport, canvas, image, markLayer, onExamine, onS
     pointers.delete(e.pointerId);
     if (gesture && gesture.kind === 'pan' && pointers.size === 0 && e.type === 'pointerup') {
       if (gesture.moved <= TAP_MOVE) handleTap(p);
+      else {
+        focus = toPercent(viewCenter()); // 옮긴 뒤에는 화면 가운데를 들여다본다
+        updatePeek();
+      }
     }
     if (pointers.size === 0) {
       gesture = null;
@@ -191,6 +228,7 @@ export function createScene({ viewport, canvas, image, markLayer, onExamine, onS
       lastTap = null;
       if (target.s > 1.05) reset();
       else {
+        focus = toPercent(p);
         const z = zoomAround(p.x, p.y, DOUBLE_TAP_SCALE);
         animateTo(z.s, z.x, z.y);
       }
@@ -203,19 +241,23 @@ export function createScene({ viewport, canvas, image, markLayer, onExamine, onS
 
   /** 화면 좌표 p를 사진 기준 %로 바꿔 그 자리를 살펴본다. */
   function examine(p) {
-    const px = ((p.x - cur.x) / cur.s / base.w) * 100;
-    const py = ((p.y - cur.y) / cur.s / base.h) * 100;
+    const { x: px, y: py } = toPercent(p);
     if (px < 0 || px > 100 || py < 0 || py > 100) return;
     showMark(px, py);
+    const hit = spotAt(px, py);
+    onExamine(hit ? hit.id : null);
+  }
+
+  /** 사진 기준 % 위치에 있는 근접 사진 자리 (없으면 undefined) */
+  function spotAt(px, py) {
     // 손가락·커서가 살짝 빗나가도 열리게 화면 기준 HIT_SLOP만큼 넓혀 판정한다
     const sx = (HIT_SLOP / cur.s / base.w) * 100;
     const sy = (HIT_SLOP / cur.s / base.h) * 100;
     const inside = (c, mx, my) => px >= c.rect.x - mx && px <= c.rect.x + c.rect.w + mx && py >= c.rect.y - my && py <= c.rect.y + c.rect.h + my;
     const bySize = (a, b) => a.rect.w * a.rect.h - b.rect.w * b.rect.h;
     // 정확히 누른 곳이 먼저, 없으면 여유 안의 곳. 여러 곳이 겹치면 가장 작은(더 구체적인) 곳
-    const hit = spots.filter((c) => inside(c, 0, 0)).sort(bySize)[0]
+    return spots.filter((c) => inside(c, 0, 0)).sort(bySize)[0]
       || spots.filter((c) => inside(c, sx, sy)).sort(bySize)[0];
-    onExamine(hit ? hit.id : null);
   }
 
   /** 누른 자리에 잠깐 퍼지는 고리 (어디를 살펴봤는지 보여 줄 뿐, 근접 사진 여부와 상관없이 같다) */
@@ -253,6 +295,8 @@ export function createScene({ viewport, canvas, image, markLayer, onExamine, onS
   }
 
   function zoomBy(factor) {
+    // 버튼·키보드는 화면 가운데를 중심으로
+    focus = toPercent(viewCenter());
     const z = zoomAround(viewport.clientWidth / 2, viewport.clientHeight / 2, target.s * factor);
     animateTo(z.s, z.x, z.y);
   }

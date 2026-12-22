@@ -54,12 +54,12 @@ async function request(method, path, body) {
 
 const gamePath = (id) => '/api/games/' + encodeURIComponent(id);
 
-/** GET /api/scenarios → [{ id, title, inProgressGameId, inProgressDifficulty, bestVerdict, bestVerdicts, difficulties }] */
+/** GET /api/scenarios → [{ id, title, summary, progress, recommended, inProgressGameId, inProgressDifficulty, bestVerdict, bestVerdicts, difficulties }] */
 export const listScenarios = () => request('GET', '/api/scenarios');
 
-/** POST /api/games → 공개 상태 (진행 중 판이 있으면 그 판, 난이도는 무시). difficulty: easy/normal/hard (WU-13) */
-export const startGame = (scenarioId, difficulty) =>
-  request('POST', '/api/games', difficulty ? { scenarioId, difficulty } : { scenarioId });
+/** POST /api/games → 공개 상태 (진행 중 판이 있으면 그 판, 난이도는 무시). difficulty: easy/normal/hard, mode: 'cold'면 재수사 (WU-17) */
+export const startGame = (scenarioId, difficulty, mode) =>
+  request('POST', '/api/games', { scenarioId, ...(difficulty ? { difficulty } : {}), ...(mode ? { mode } : {}) });
 
 /** GET /api/games/:id → 공개 상태 (끝난 판이면 결과 포함) */
 export const getGame = (id) => request('GET', gamePath(id));
@@ -73,9 +73,8 @@ export const useStrongHint = (id) => request('POST', gamePath(id) + '/strong-hin
 /** POST /api/games/:id/finalize → 공개 상태 (phase: accusing) */
 export const finalizeGame = (id) => request('POST', gamePath(id) + '/finalize', {});
 
-/** POST /api/games/:id/accusation → 공개 상태 (phase: done, 결과 포함) */
-export const submitAccusation = (id, { culprit, method, contradiction }) =>
-  request('POST', gamePath(id) + '/accusation', { culprit, method, contradiction });
+/** POST /api/games/:id/accusation → 공개 상태 (phase: done, 결과 포함). answers: { culprit, motive, method, cover, contradiction } */
+export const submitAccusation = (id, answers) => request('POST', gamePath(id) + '/accusation', answers);
 
 export const ANSWER_LABEL = { yes: '예', no: '아니요', partial: '일부 맞음', irrelevant: '무관함' };
 export const DIFFICULTY_LABEL = { easy: '이지', normal: '노멀', hard: '하드' };

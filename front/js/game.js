@@ -23,7 +23,12 @@ const DEFAULT_HINT_TURNS = [5, 10, 14, 17]; // 노멀 (서버가 hintTurns를 �
 const hintTurns = () => (Array.isArray(state.hintTurns) ? state.hintTurns : DEFAULT_HINT_TURNS); // 난이도별 공개 규칙
 const hintsTotal = () => state.hintsTotal ?? hintTurns().length;
 const MAX_LEN = 200;
-const ITEM_LABEL = { culprit: '범인', method: '범행 방식', contradiction: '결정적 모순' };
+const FINAL_FALLBACK = [ // finalQuestions를 주지 않는 옛 서버용
+  { key: 'culprit', label: '범인', question: '범인' },
+  { key: 'method', label: '범행 방식', question: '범행 방식' },
+  { key: 'contradiction', label: '결정적 모순', question: '결정적 모순' },
+];
+const finalQuestions = () => (Array.isArray(state.finalQuestions) ? state.finalQuestions : FINAL_FALLBACK);
 const HOST_ANSWER_MS = 3600; // 답만 말하고 들어가기까지
 const HOST_HINT_MS = 9000; // 자동 힌트까지 말했을 때
 // X-29: 최상위 await(load) 중 3초 타이머가 쓰므로 load 정의·호출보다 먼저 선언한다
@@ -46,8 +51,11 @@ const scene = createScene({
   markLayer: $('#marks'),
   onExamine: (id) => (id ? openCloseup(id) : toast(nothingLine(), 'info', 1800)),
   onScaleChange: (s) => {
+    $('#zoomLevel').textContent = `${s.toFixed(1)}x`;
+    $('#zoomResetBtn').disabled = s < 1.01;
     if (s >= 1.5) $('#zoomTip').classList.add('gone');
   },
+  onPeek: showPeek,
 });
 
 const session = await requireLogin();
@@ -231,11 +239,7 @@ function bindEvents() {
   $('#accuseForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     if (busy) return;
-    const values = {
-      culprit: $('#culprit').value,
-      method: $('#method').value,
-      contradiction: $('#contradiction').value,
-    };
+    const values = Object.fromEntries(finalQuestions().map(({ key }) => [key, $(`#final-${key}`).value]));
     if (Object.values(values).some((v) => v.length > MAX_LEN)) {
       return toast(`각 칸은 ${MAX_LEN}자까지 쓸 수 있습니다`, 'error');
     }
@@ -288,7 +292,7 @@ function render(next) {
   $('#caseTitle').textContent = state.scenario.title;
   scene.setImage(state.scenario.image, state.scenario.sceneText || '사건 현장 사진');
   scene.setSpots(state.scenario.closeups, { show: state.scenario.closeupSpots === true }); // 이지만 위치 표시
-  $('#difficultyBadge').textContent = DIFFICULTY_LABEL[state.difficulty] || '';
+  $('#difficultyBadge').textContent = levelText();
   $('#viewport').setAttribute('aria-label', `사건 현장 사진. ${state.scenario.sceneText || ''}`);
   const character = state.scenario.character || { name: '진행자', image: '' };
   $('#hostName').textContent = character.name;
@@ -300,6 +304,7 @@ function render(next) {
 
   renderNotebook();
   renderControls();
+  if (state.phase === 'accusing') renderAccuseFields();
   renderSheets();
   if (state.phase === 'done') renderResult();
 }
@@ -380,16 +385,51 @@ function renderNotebook() {
   $('#notebookCount').textContent = `+${unseen}`;
 }
 
+/** 난이도와 단계 (예: '이지 2단계'), 재수사면 '재수사' */
+function levelText() {
+  if (state.mode === 'cold') return '재수사';
+  const label = DIFFICULTY_LABEL[state.difficulty] || '';
+  return label && state.stage > 1 ? `${label} ${state.stage}단계` : label;
+}
+
+/** 최종 추리 칸: 서버가 준 질문으로 만든다. 이미 만들었으면 쓰던 글을 지우지 않게 그대로 둔다 */
+function renderAccuseFields() {
+  const box = $('#accuseFields');
+  const key = finalQuestions().map((q) => q.key).join();
+  if (box.dataset.keys === key) return;
+  box.dataset.keys = key;
+  box.replaceChildren(
+    ...finalQuestions().flatMap((q, i) => [
+      el('label', { text: `${i + 1}. ${q.question}`, attrs: { for: `final-${q.key}` } }),
+      el('textarea', { attrs: { id: `final-${q.key}`, rows: '1', maxlength: String(MAX_LEN) } }),
+    ]),
+  );
+}
+
+function renderProgress() {
+  const p = state.progress;
+  const box = $('#resultProgress');
+  box.hidden = !p;
+  if (!p) return;
+  const parts = [`이 사건 ${p.variantsSolved}/${p.variantsTotal} 해결`];
+  const best = state.mode === 'cold' ? p.coldBest : p.best;
+  if (best) parts.push(`최고 기록 질문 ${best.turns}번 · 힌트 ${best.hints}개`);
+  if (p.master) parts.push(p.coldCleared ? '재수사 완료' : '마스터 — 콜드케이스 재수사가 열렸습니다');
+  else parts.push('다시 하면 진실이 달라집니다');
+  box.textContent = parts.join(' · ');
+}
+
 function renderResult() {
+  renderProgress();
   $('#verdictText').textContent = VERDICT_LABEL[state.verdict] || state.verdict;
   $('#verdictText').className = `verdict v-${state.verdict}`;
-  $('#resultDifficulty').textContent = DIFFICULTY_LABEL[state.difficulty] ? `난이도 ${DIFFICULTY_LABEL[state.difficulty]}` : '';
+  $('#resultDifficulty').textContent = state.mode === 'cold' ? '콜드케이스 재수사' : levelText() ? `난이도 ${levelText()}` : '';
   $('#itemResults').replaceChildren(
-    ...Object.keys(ITEM_LABEL).map((key) => {
+    ...finalQuestions().map(({ key, label }) => {
       const met = Boolean(state.itemResults && state.itemResults[key]);
       const mine = state.accusation ? state.accusation[key] : '';
       return el('li', {}, [
-        el('strong', { text: `${ITEM_LABEL[key]}: ${met ? '충족' : '미충족'}`, className: met ? 'ok' : 'ng' }),
+        el('strong', { text: `${label}: ${met ? '충족' : '미충족'}`, className: met ? 'ok' : 'ng' }),
         el('div', { text: `내 답: ${mine && mine.trim() ? mine : '(빈 칸)'}`, className: 'mine' }),
       ]);
     }),
@@ -490,6 +530,18 @@ function closeNotebook() {
   if (nb.contains(document.activeElement)) document.activeElement.blur();
   nb.classList.remove('open');
   nb.setAttribute('aria-hidden', 'true');
+}
+
+/** 이어서 확대하면 근접 사진이 서서히 떠오른다 (amount 0~1). 배율이 줄면 서서히 사라진다 */
+function showPeek(id, amount) {
+  const box = $('#peek');
+  const c = id && state && (state.scenario.closeups || []).find((x) => x.id === id);
+  box.hidden = !c;
+  if (!c) return;
+  if ($('#peekImg').getAttribute('src') !== c.image) $('#peekImg').src = c.image;
+  $('#peekLabel').textContent = c.label;
+  box.style.opacity = String(amount);
+  box.style.transform = `translate(-50%, -50%) scale(${0.6 + 0.4 * amount})`;
 }
 
 function openCloseup(id) {
