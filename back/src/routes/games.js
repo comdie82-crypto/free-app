@@ -42,7 +42,7 @@ export function gamesRouter({ scenarios, db }) {
     const game = await db.getGame(userId, rawId.toLowerCase());
     if (!game) throw notFound();
     const base = scenarios.get(game.scenario_id);
-    if (!base) throw new Error(`시나리오가 없습니다: ${game.scenario_id}`);
+    if (!base) throw notFound(); // 나중에 뺀 사건의 옛 판 (기록은 DB에 남는다)
     return { game, scenario: gameScenario(base, game) };
   }
 

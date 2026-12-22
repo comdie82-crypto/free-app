@@ -273,7 +273,7 @@ DB와 상관없는 **순수 함수**로 만들어 단위 테스트한다.
 - 위쪽은 사건이 함께 쓰는 값(`summary`, `finalQuestions`, `people`, `closeups` 자리 등), `variants[]`는 간단 양식이다. 필드 표와 예시는 [guide-add-case.md](guide-add-case.md).
 - 위쪽에 `answerRules`가 있는 파일(카페·미술관·열차)은 그 내용이 첫 변형 `base`다. 위 9장 예시가 이 형식이며 `final`에 `motive`, `cover`가 더해졌다.
 - 근접 사진 카드는 `npm run art`가 `cards`로 `front/assets/scenarios/closeups/<사건>-<변형>-<자리>.svg`를 만든다. JSON과 그림이 다르면 테스트가 실패한다.
-- 새 장면 4개의 원본은 `back/scripts/scene-art.mjs` → `back/art/*.svg`, 화면용은 2배 크기 WebP다.
+- 새 장면 4개도 Gemini 그림이다(1344×756 WebP). 그릴 때 쓴 글은 [art-prompts.md](art-prompts.md).
 
 ## 10. 보안 구현
 

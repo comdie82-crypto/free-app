@@ -18,7 +18,7 @@ import { allCards } from '../scripts/build-case-art.mjs';
 const FRONT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'front');
 const raw = (id) => JSON.parse(readFileSync(join(SCENARIO_DIR, `${id}.json`), 'utf8'));
 const all = loadAllScenarios();
-const NEW_CASES = ['old-bookshop', 'storm-lighthouse', 'last-encore', 'rooftop-greenhouse'];
+const NEW_CASES = ['old-bookshop', 'last-subway', 'last-encore', 'rooftop-greenhouse'];
 
 describe('실제 사건 파일', () => {
   test('사건 7개, 사건마다 변형 2개 이상, 모두 17개', () => {
