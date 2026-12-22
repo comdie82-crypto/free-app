@@ -3,6 +3,7 @@ import { USE_MOCK } from './config.js';
 import { requireLogin, signOut, goToLogin } from './auth.js';
 import { listScenarios, startGame, DIFFICULTY_LABEL } from './api.js';
 import { $, el, showMessage } from './ui.js';
+import { WAKE_EVENT, WAKE_TEXT } from './wake.js';
 
 // 난이도 (WU-13, PRD 4.10). 숫자는 서버가 준 요약(difficulties)으로 쓰고, 한 줄 설명만 화면에 둔다.
 const DIFFICULTY_BLURB = {
@@ -35,7 +36,7 @@ async function render() {
   showMessage(message, '불러오는 중…', 'info');
   // X-29: 무료 백엔드가 잠들어 있으면 첫 응답이 30~60초 걸린다 → 3초가 넘으면 안내
   const slow = setTimeout(
-    () => showMessage(message, '서버를 깨우는 중입니다… 처음 접속하면 최대 1분쯤 걸릴 수 있어요.', 'info'),
+    () => showMessage(message, WAKE_TEXT, 'info'),
     3000,
   );
   let scenarios;
@@ -90,6 +91,8 @@ async function go(scenarioId, difficulty, errorBox, mode) {
   if (busy) return; // 연타 방지
   lock(true);
   showMessage(errorBox, '');
+  const waking = () => showMessage(errorBox, WAKE_TEXT, 'info');
+  window.addEventListener(WAKE_EVENT, waking);
   try {
     const state = await startGame(scenarioId, difficulty, mode);
     location.href = 'game.html?id=' + encodeURIComponent(state.id);
@@ -97,6 +100,8 @@ async function go(scenarioId, difficulty, errorBox, mode) {
     if (err.status === 401) return goToLogin();
     showMessage(errorBox, err.message);
     lock(false);
+  } finally {
+    window.removeEventListener(WAKE_EVENT, waking);
   }
 }
 

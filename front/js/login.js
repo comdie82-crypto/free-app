@@ -1,9 +1,10 @@
 // 로그인·가입 화면
-import { USE_MOCK } from './config.js';
+import { CONFIG, USE_MOCK } from './config.js';
 import {
   getSession, signIn, signUp, normalizeEmail, validateEmail, validatePassword, safeNext,
 } from './auth.js';
 import { $, showMessage } from './ui.js';
+import { wakeServer } from './wake.js';
 
 const form = $('#authForm');
 const message = $('#authMessage');
@@ -12,6 +13,8 @@ const next = safeNext(new URLSearchParams(location.search).get('next'));
 let busy = false;
 
 $('#mockBadge').hidden = !USE_MOCK;
+
+if (!USE_MOCK) wakeServer(CONFIG.API_BASE_URL); // 로그인하는 동안 백엔드를 미리 깨운다 (기다리지 않음)
 
 // 이미 로그인했으면 목록(또는 가려던 곳)으로 (X-10)
 if (await getSession()) location.replace(next);

@@ -15,6 +15,7 @@ import {
 } from './api.js';
 import { createCloseupZoom } from './closeupZoom.js';
 import { $, el, showOnly } from './ui.js';
+import { WAKE_EVENT, WAKE_TEXT } from './wake.js';
 import { createScene } from './scene.js';
 import * as sound from './sound.js';
 import * as host from './host.js';
@@ -31,8 +32,6 @@ const FINAL_FALLBACK = [ // finalQuestions를 주지 않는 옛 서버용
 const finalQuestions = () => (Array.isArray(state.finalQuestions) ? state.finalQuestions : FINAL_FALLBACK);
 const HOST_ANSWER_MS = 3600; // 답만 말하고 들어가기까지
 const HOST_HINT_MS = 9000; // 자동 힌트까지 말했을 때
-// X-29: 최상위 await(load) 중 3초 타이머가 쓰므로 load 정의·호출보다 먼저 선언한다
-const SLOW_TEXT = '서버를 깨우는 중입니다… 처음 접속하면 최대 1분쯤 걸릴 수 있어요.';
 
 const gameId = new URLSearchParams(location.search).get('id') || '';
 const mainSections = [$('#loading'), $('#notFound'), $('#game')];
@@ -66,6 +65,7 @@ if (session) {
   $('#logoutBtn').addEventListener('click', signOut);
   sound.unlockOnFirstGesture();
   bindEvents();
+  window.addEventListener(WAKE_EVENT, () => { if (state) toast(WAKE_TEXT, 'info', 75000); }); // 게임 중에 서버가 잠들었을 때
   await load();
 }
 
@@ -74,7 +74,7 @@ if (session) {
 async function load(infoText = '') {
   if (!gameId) return showOnly(mainSections, $('#notFound')); // X-16 (id=)
   // X-29: 무료 백엔드가 잠들어 있으면 첫 응답이 30~60초 걸린다 → 3초가 넘으면 안내
-  const slow = setTimeout(() => { $('#loading').textContent = SLOW_TEXT; }, 3000);
+  const slow = setTimeout(() => { $('#loading').textContent = WAKE_TEXT; }, 3000);
   try {
     render(await getGame(gameId));
     if (infoText) toast(infoText);

@@ -4,6 +4,7 @@
 import { CONFIG, USE_MOCK } from './config.js';
 import { getSession, clearLocalSession } from './auth.js';
 import { mockRequest } from './mock/mockApi.js';
+import { wakeServer, WAKE_EVENT } from './wake.js';
 
 export class ApiError extends Error {
   constructor(status, message) {
@@ -22,27 +23,41 @@ const DEFAULT_MESSAGE = {
   500: '서버에 문제가 생겼습니다. 잠시 후 다시 시도하세요.',
 };
 
-async function request(method, path, body) {
+const BACK_TEXT = '연결이 잠시 끊겼다가 돌아왔습니다. 한 번 더 눌러 주세요.';
+
+/**
+ * 보내고, 네트워크 오류면 서버를 깨운 뒤 repeatable일 때만 다시 보낸다.
+ * 질문·강한 힌트·최종 추리는 두 번 처리되면 안 되므로 자동으로 다시 보내지 않는다.
+ */
+async function sendAwake(send, repeatable) {
+  try {
+    return await send();
+  } catch {
+    if (navigator.onLine === false) throw new ApiError(0, DEFAULT_MESSAGE[0]);
+    window.dispatchEvent(new Event(WAKE_EVENT));
+    if (!(await wakeServer(CONFIG.API_BASE_URL))) throw new ApiError(0, DEFAULT_MESSAGE[0]);
+    if (!repeatable) throw new ApiError(0, BACK_TEXT);
+    return send().catch(() => { throw new ApiError(0, DEFAULT_MESSAGE[0]); });
+  }
+}
+
+async function request(method, path, body, { repeatable = method === 'GET' } = {}) {
   const session = await getSession();
   let status;
   let data;
   if (USE_MOCK) {
     ({ status, body: data } = await mockRequest(session ? session.user.email : null, method, path, body));
   } else {
-    try {
-      const res = await fetch(CONFIG.API_BASE_URL + path, {
-        method,
-        headers: {
-          'Content-Type': 'application/json',
-          ...(session ? { Authorization: `Bearer ${session.access_token}` } : {}),
-        },
-        body: body === undefined ? undefined : JSON.stringify(body),
-      });
-      status = res.status;
-      data = await res.json().catch(() => null);
-    } catch {
-      throw new ApiError(0, DEFAULT_MESSAGE[0]);
-    }
+    const res = await sendAwake(() => fetch(CONFIG.API_BASE_URL + path, {
+      method,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(session ? { Authorization: `Bearer ${session.access_token}` } : {}),
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    }), repeatable);
+    status = res.status;
+    data = await res.json().catch(() => null);
   }
   if (status >= 200 && status < 300) return data;
   if (status === 401) await clearLocalSession();
@@ -59,7 +74,8 @@ export const listScenarios = () => request('GET', '/api/scenarios');
 
 /** POST /api/games → 공개 상태 (진행 중 판이 있으면 그 판, 난이도는 무시). difficulty: easy/normal/hard, mode: 'cold'면 재수사 (WU-17) */
 export const startGame = (scenarioId, difficulty, mode) =>
-  request('POST', '/api/games', { scenarioId, ...(difficulty ? { difficulty } : {}), ...(mode ? { mode } : {}) });
+  request('POST', '/api/games', { scenarioId, ...(difficulty ? { difficulty } : {}), ...(mode ? { mode } : {}) },
+    { repeatable: true }); // 사건마다 진행 중인 판은 하나라서 다시 보내도 같은 판이 온다 (R11)
 
 /** GET /api/games/:id → 공개 상태 (끝난 판이면 결과 포함) */
 export const getGame = (id) => request('GET', gamePath(id));
