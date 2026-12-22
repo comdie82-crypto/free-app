@@ -1,6 +1,6 @@
 # 2. 기술명세서 (TECH SPEC)
 
-> 문서 상태: v0.8 (2026-12-22) — 변형 풀(9.1)·games 컬럼 3개·최종 추리 5항목·진행도 API (이전 v0.7: 목록 API에 `inProgressUpdatedAt`(첫 화면 [이어하기]가 마지막에 한 판으로) (v0.6: 난이도: `games.difficulty`, API `difficulty`, 시나리오 `difficulties`, D6 (v0.5: 질문 받는 캐릭터를 진행자 하린(`host-harin.png`)으로 변경 (v0.4: 질문 20번, 강한 힌트 API·`strong_hints` 컬럼, 캐릭터·근접 사진 필드, D5))
+> 문서 상태: v0.9 (2026-12-22) — 사건 10개·변형 23개(WU-18, 형식·API 변경 없음), 근접 사진 물건 그림 11종 추가 (이전 v0.8: 변형 풀(9.1)·games 컬럼 3개·최종 추리 5항목·진행도 API (이전 v0.7: 목록 API에 `inProgressUpdatedAt`(첫 화면 [이어하기]가 마지막에 한 판으로) (v0.6: 난이도: `games.difficulty`, API `difficulty`, 시나리오 `difficulties`, D6 (v0.5: 질문 받는 캐릭터를 진행자 하린(`host-harin.png`)으로 변경 (v0.4: 질문 20번, 강한 힌트 API·`strong_hints` 컬럼, 캐릭터·근접 사진 필드, D5))
 > 이전 문서: [1_PRD.md](1_PRD.md) · 다음 문서: [3_WORK_UNITS.md](3_WORK_UNITS.md)
 
 ## 1. 전체 구성

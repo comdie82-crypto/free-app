@@ -1,4 +1,4 @@
-# 새 사건 4개 장면 그림 프롬프트 (Gemini)
+# 새 사건 7개 장면 그림 프롬프트 (Gemini)
 
 미술관·야간 열차 그림(WU-16)과 같은 그림체로 다시 그리기 위한 글이다. **공통 머리말 + 장면** 순서로 이어 붙여 하나씩 새 채팅에 넣는다.
 받은 그림은 `front/assets/scenarios/<사건 id>`로 넣고, 물건 위치가 달라지므로 `back/scenarios/<사건 id>.json`의 `closeups.rect`를 새로 맞춘다.
@@ -53,4 +53,43 @@ Scene: a backstage dressing room of a concert hall late at night, viewed at eye 
 
 ```text
 Scene: a glass greenhouse on a city rooftop at night, moonlight through the glass panes, blurred city lights outside, viewed at eye level. LEFT: a control panel with a small green screen and switches mounted on an iron pillar. LEFT-CENTER: a single rare blue orchid in a white pot standing on a stone pedestal. CENTER FLOOR, front: a heavy cast-iron watering can standing on wet stone tiles. CENTER: a tall wooden plant shelf toppled over at an angle, broken clay pots and soil around it; behind it only the legs and shoes of a fallen man are visible (no face). RIGHT-CENTER: a black electric cable hanging from a ceiling lamp down to the floor and coiled on the tiles. RIGHT: a wooden workbench with an open research notebook under a warm amber work lamp. Many lush plants in the background.
+```
+
+# 사건 현장이 아닌 장소 3개 (WU-18)
+
+맨 위 공통 머리말 대신 아래 **평범한 장소용 머리말**을 쓴다. 이 머리말로는 지하철역 때와 달리 첫 장부터 그림체가 맞았다.
+별 표시는 그림 오른쪽 아래(1344×756에서 가운데가 약 (1224, 636), 반지름 25)에 흰색이 약 25% 섞인 모양이라, 그만큼 되돌려 계산하면 밑그림이 살아난다.
+
+## 평범한 장소용 머리말
+
+```text
+Create one wide 16:9 landscape image. It must clearly look like a hand-drawn comic illustration, NOT a photo and NOT a photo with a filter. Style: a panel from a mature detective graphic novel: confident clean black ink outlines around every object and person, fine pen cross-hatching in the shadows, muted hand-painted watercolor-like coloring with a few tones per surface. No 3D, no photographic texture, no blur, not cute, not anime. Clearly bright and easy to read, with only soft shadows. No readable text, no letters, no numbers, no logos, no watermark, no border.
+```
+
+## night-laundry — 0시 50분의 빨래방
+
+```text
+Scene: a small 24-hour self-service laundromat just after midnight, an ordinary quiet night, NOT a crime scene. Color mood: cool white fluorescent light, pale mint and cream walls, light grey tile floor, soft coral-pink accents; a big front window at the far back shows a dark blue street. The camera stands in a corner at eye level and looks diagonally across the room; the middle of the floor is open and empty. OBJECTS, each large, clearly outlined, far apart from each other, fully inside the picture and not covered by any person: along the LEFT wall a row of front-loading washing machines, one of them running with wet clothes visible behind its round glass door and a small glowing display; in the BACK LEFT, a standing payment kiosk with a glowing blank screen; on the BACK wall, a cork notice board with several blank papers pinned to it; along the RIGHT wall a row of large stacked tumble dryers, one of them lit inside with clothes tumbling; at RIGHT front, a low folding table with a blue plastic laundry basket full of clothes on it; at LEFT front on the floor, a pair of white sneakers standing side by side. PEOPLE, four, spread naturally: a student with headphones sitting on a bench near the back window reading, a middle-aged woman folding a towel at the far end of the right side, a man in a hooded jacket walking in through the glass door, an old man standing in the middle distance looking at a dryer. No blood, no body, no weapon.
+```
+
+바구니가 가장자리에 걸려 같은 채팅에서 한 번 고쳤다. **고친 그림을 쓴다.**
+
+```text
+Keep exactly the same picture: camera angle, room, machines, sneakers, art style, brightness and colors. Change only two things. 1) Move the folding table with the blue laundry basket to the left and slightly down, away from the picture edge, so the whole basket and the whole table are fully inside the picture with clear empty space on their right side; the basket must not cover the lit dryer. 2) The man at the door is an ordinary neighbor: no hood, short hair, open casual jacket, relaxed, carrying a small laundry bag. It is an ordinary quiet night. No readable text, no border. Not a photo.
+```
+
+## small-post-office — 부치지 못한 소포
+
+첫 그림(나무 접수대와 놋쇠 사서함의 옛 우체국)은 우체국 느낌이 약해 버리고, 아래 글로 새 채팅에서 다시 그렸다(사용자 요청).
+
+```text
+Scene: the public hall of a busy neighborhood POST OFFICE in South Korea in the late morning, an ordinary weekday, NOT a crime scene. Anyone must recognize it as a post office at first glance. Post office look: a long white service counter with three separate clerk windows divided by clear glass partitions; a wide red band running along the wall above the counter with one large simple white envelope pictogram; behind the counter, tall shelves full of cardboard parcels of many sizes, letter sorting pigeonholes stuffed with envelopes, and a canvas mail sack on a wheeled cart; on one wall, a display of flat cardboard shipping boxes in rising sizes and framed postage stamps showing birds and flowers. Color mood: clean white and light grey walls, clear daylight, strong post-office red accents, pale wood, a little sky blue. The camera stands in a corner at eye level and looks diagonally across the hall; the middle of the floor is open and empty. SIX KEY OBJECTS, each large, clearly outlined, far apart from each other, fully inside the picture and not covered by any person: 1) on the near end of the counter at RIGHT, a brown paper parcel tied with string on a postal weighing scale; 2) further along the counter, well apart from it, a big hand date stamp with a wooden handle beside its red ink pad; 3) on the BACK wall, a grid of metal post office boxes with one little door standing open; 4) at BACK LEFT, a slim standing queue-ticket machine with a paper slip sticking out; 5) along the LEFT wall, a writing table with a blank form, a pen on a cord and a glue pot; 6) at LEFT front, a red street-style mailbox with a wide letter slot and a white envelope pictogram. PEOPLE, six, spread naturally: two postal clerks in navy uniform vests behind different windows, one of them weighing a letter; a customer holding a cardboard box at a far window; an old woman sitting on a waiting chair; a mother and a small child walking in the middle distance. No blood, no body, no weapon.
+```
+
+## hotel-lobby — 돌아오지 않은 열쇠
+
+머리말의 `Clearly bright and easy to read, with only soft shadows.`를 `Easy to read, softly lit, not too dark.`로 바꿔 쓴다.
+
+```text
+Scene: the lobby of an old small-town hotel in the late evening, an ordinary evening, NOT a crime scene. Color mood: golden chandelier and wall-lamp light, burgundy carpet, dark walnut panels, ivory walls, a little deep green. The camera stands in a corner at eye level and looks diagonally across the room; the middle of the floor is open and empty. OBJECTS, each large, clearly outlined, far apart from each other, fully inside the picture and not covered by any person: at BACK LEFT a walnut reception desk; on the wall behind it, high and fully visible, a wooden key cabinet with many small pigeonholes and brass keys hanging in some of them; on the front end of the desk, a large open guest register book with a pen; along the RIGHT wall, a wooden coat stand with one single heavy dark navy winter coat hanging on it; at RIGHT front, a low round table with a folded newspaper on it beside a green armchair; at LEFT front, a brass luggage cart with one brown leather suitcase on it; at BACK RIGHT, a small side table with an old-fashioned black telephone. PEOPLE, five, spread naturally: a receptionist in a waistcoat standing at the far end of the desk, not in front of the key cabinet; an elderly couple chatting on a sofa in the back; a woman in a long coat walking toward a staircase; a bellboy walking in the middle distance. No blood, no body, no weapon.
 ```
