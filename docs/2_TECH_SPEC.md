@@ -1,6 +1,6 @@
 # 2. 기술명세서 (TECH SPEC)
 
-> 문서 상태: v0.7 (2026-12-21) — 목록 API에 `inProgressUpdatedAt`(첫 화면 [이어하기]가 마지막에 한 판으로) (v0.6: 난이도: `games.difficulty`, API `difficulty`, 시나리오 `difficulties`, D6 (v0.5: 질문 받는 캐릭터를 진행자 하린(`host-harin.png`)으로 변경 (v0.4: 질문 20번, 강한 힌트 API·`strong_hints` 컬럼, 캐릭터·근접 사진 필드, D5))
+> 문서 상태: v0.8 (2026-12-22) — 변형 풀(9.1)·games 컬럼 3개·최종 추리 5항목·진행도 API (이전 v0.7: 목록 API에 `inProgressUpdatedAt`(첫 화면 [이어하기]가 마지막에 한 판으로) (v0.6: 난이도: `games.difficulty`, API `difficulty`, 시나리오 `difficulties`, D6 (v0.5: 질문 받는 캐릭터를 진행자 하린(`host-harin.png`)으로 변경 (v0.4: 질문 20번, 강한 힌트 API·`strong_hints` 컬럼, 캐릭터·근접 사진 필드, D5))
 > 이전 문서: [1_PRD.md](1_PRD.md) · 다음 문서: [3_WORK_UNITS.md](3_WORK_UNITS.md)
 
 ## 1. 전체 구성
@@ -131,7 +131,10 @@ Supabase CLI 3.7부터 `supabase init`은 `config.toml` 대신 `config.jsonc`(JS
 | `strong_hints` | `int[]` NOT NULL 기본 `{}` | 열린 강한 힌트 번호 (2026-12-18 추가, 새 마이그레이션) |
 | `difficulty` | `text` NOT NULL 기본 `'normal'`, `easy` / `normal` / `hard` | 판의 난이도 (2026-12-19 추가, 새 마이그레이션). 새 판을 만들 때만 쓰고 바꾸지 않는다. 기본값 덕분에 난이도를 모르는 옛 코드·옛 판은 노멀 |
 | `revealed_hints` | `int[]` NOT NULL 기본 `{}` | 열린 힌트 번호 |
-| `final_input` | `jsonb` | 범인·범행 방식·결정적 모순 입력 |
+| `variant_id` | `text`, null 가능 | 변형 id (2026-12-22). null이면 첫 변형(옛 판) |
+| `mode` | `text` NOT NULL 기본 `'normal'`, `normal` / `cold` | 재수사 여부 (2026-12-22) |
+| `stage` | `smallint` NOT NULL 기본 1, 1~3 | 판을 시작할 때의 단계 (2026-12-22) |
+| `final_input` | `jsonb` | 최종 추리 5항목 입력 (옛 판은 3항목) |
 | `item_results` | `jsonb` | 항목별 충족 여부 |
 | `verdict` | `text`, `perfect` / `partial` / `unsolved` | 최종 판정 |
 | `created_at`, `updated_at`, `finished_at` | `timestamptz` | |
@@ -177,7 +180,7 @@ Supabase CLI 3.7부터 `supabase init`은 `config.toml` 대신 `config.jsonc`(JS
 | POST | `/api/games/:id/questions` | `{ question }` 질문 1개 처리 | `{ answer, newHint, state }` |
 | POST | `/api/games/:id/strong-hints` | 본문 없음. 강한 힌트 1개를 열고 `turn`을 2 올린다 (R13) | `{ strongHint, newHints, state }` |
 | POST | `/api/games/:id/finalize` | 질문을 끝내고 최종 추리 단계로 | 공개 상태 |
-| POST | `/api/games/:id/accusation` | `{ culprit, method, contradiction }` 최종 추리 | 결과 |
+| POST | `/api/games/:id/accusation` | `{ culprit, motive, method, cover, contradiction }` 최종 추리 | 결과 |
 
 **공개 상태** (게임 중 브라우저로 보내는 것)
 ```json
@@ -193,6 +196,7 @@ Supabase CLI 3.7부터 `supabase init`은 `config.toml` 대신 `config.jsonc`(JS
   "strongHintsLeft": 1, "strongHintCost": 2
 }
 ```
+- 2026-12-22 추가: 공개 상태에 `mode`, `stage`, `finalQuestions`(`{ key, label, question }` 5개), 끝난 판에는 `progress`. 목록에는 사건마다 `summary`, `progress`(해결한 변형 수·전체 수·마스터·최고 기록·재수사), `recommended`(`normal`/`cold`/null), `inProgressMode`, `difficulties[].stage`. 새 판 요청은 `mode: 'cold'`를 받고(모든 변형을 해결하지 않았으면 400), 변형과 단계는 **서버가 정한다**. 변형 id는 응답에 넣지 않는다.
 - **결과** (`phase = done`일 때만): `verdict`, `itemResults`, `truth`, `clueExplanations`, `decoyExplanations`.
 - 답 종류·판정 키워드·잠긴 힌트 문장은 어떤 응답에도 넣지 않는다.
 - 난이도(2026-12-19): `hints`·`strongHints`·`strongHintsLeft`·`strongHintCost`·`hintsTotal`·`hintTurns`·`scenario.closeups`·`scenario.closeupSpots`는 **그 판 난이도의 값**이다. 다른 난이도의 문구, 그 난이도에 없는 근접 사진은 넣지 않는다. `hintsTotal`은 자동 힌트 개수, `hintTurns`는 각 힌트가 열리는 턴(문장 없음, 수첩 칸과 안내용 공개 규칙).
@@ -217,7 +221,9 @@ DB와 상관없는 **순수 함수**로 만들어 단위 테스트한다.
 | `hintsToReveal(scenario, turn)` | → 힌트 번호 목록 | 시나리오의 `hints[].afterTurn`이 `turn` 이하인 것 (강한 힌트로 턴을 넘겨도 같은 규칙) |
 | `canUseStrongHint(scenario, game)` | → `boolean` | `phase = asking`, 남은 강한 힌트 ≥ 1, `maxTurns - turn` ≥ `strongHintCost` |
 | `levelScenario(scenario, difficulty)` | → 난이도를 적용한 시나리오 | `difficulties[difficulty]`에 있는 값(`hints`, `strongHints`, `strongHintCost`, `closeups` id 목록, `closeupSpots`)으로 바꾼 사본. 없는 값은 위쪽(노멀) 값. 위 함수들은 이 사본을 받으므로 난이도를 몰라도 된다. 로더가 시작할 때 세 난이도를 미리 만들어 검사한다 |
-| `judgeFinal(scenario, input)` | → `{ items, verdict }` | 항목별 `any`/`allGroups` 조건, 충족 3 = `perfect`, 2 = `partial`, 1 이하 = `unsolved` |
+| `judgeFinal(scenario, input)` | → `{ items, verdict }` | 항목별 `any`/`allGroups` 조건, 충족 5 = `perfect`, 3~4 = `partial`, 2 이하 = `unsolved` |
+| `variants.js` | `compileVariant`, `pickVariant`, `checkVariantLogic` | 간단 양식 → 엔진 형식, 변형 고르기, 단서·정답 일치 검사 (9.1) |
+| `progress.js` | `gameScenario`, `stageFor`, `scenarioProgress`, `recommendScenario` | 판에 맞는 변형+난이도+단계(또는 재수사) 적용, 수집률·추천. 판 기록(`games`)만으로 계산하므로 따로 저장하지 않는다 |
 
 ## 9. 시나리오 JSON 형식 (`back/scenarios/*.json`)
 
@@ -261,6 +267,13 @@ DB와 상관없는 **순수 함수**로 만들어 단위 테스트한다.
 - `strongHints`의 문장은 열린 것만 응답에 넣는다. `character`, `closeups`는 그림에 보이는 것만 담으므로 처음부터 공개 상태에 넣는다. `closeups.rect`는 사진 크기에 대한 백분율(%)이다.
 - `difficulties`(2026-12-19): `easy`·`normal`·`hard` 세 개가 모두 있어야 한다. 각각 `label`(필수)과 바꿀 값만 적는다: `hints`(전체 목록), `strongHints`(전체 목록), `strongHintCost`, `closeups`(위 `closeups`의 id 목록, 순서대로 그 난이도에서 쓸 것), `closeupSpots`(확대 시 근접 사진 위치를 은은히 보일지, 기본 false). 적지 않은 값은 위쪽 값(= 노멀). 바꾼 결과도 위 규칙(힌트 턴 ≤ maxTurns, 번호 중복 금지, 비용 1~maxTurns)으로 검사한다.
 - 캐릭터 대사(4종 답마다 2~3문장)는 화면 코드(`front/`)에 둔다. 답의 뜻은 백엔드가 준 코드(`yes`/`no`/`partial`/`irrelevant`)로만 정한다.
+
+### 9.1 변형 풀 (2026-12-22)
+
+- 위쪽은 사건이 함께 쓰는 값(`summary`, `finalQuestions`, `people`, `closeups` 자리 등), `variants[]`는 간단 양식이다. 필드 표와 예시는 [guide-add-case.md](guide-add-case.md).
+- 위쪽에 `answerRules`가 있는 파일(카페·미술관·열차)은 그 내용이 첫 변형 `base`다. 위 9장 예시가 이 형식이며 `final`에 `motive`, `cover`가 더해졌다.
+- 근접 사진 카드는 `npm run art`가 `cards`로 `front/assets/scenarios/closeups/<사건>-<변형>-<자리>.svg`를 만든다. JSON과 그림이 다르면 테스트가 실패한다.
+- 새 장면 4개의 원본은 `back/scripts/scene-art.mjs` → `back/art/*.svg`, 화면용은 2배 크기 WebP다.
 
 ## 10. 보안 구현
 
