@@ -52,12 +52,25 @@ async function render() {
   if (!scenarios.length) return;
   renderStart(scenarios);
   renderResume(scenarios);
-  renderCases(scenarios);
 }
 
-/** [게임 시작]이 고를 사건: 서버 추천(미해결 변형 우선). 추천이 없는 옛 서버면 진행 중이 아닌 첫 사건 */
-function recommendedCase(scenarios) {
-  return scenarios.find((s) => s.recommended) || scenarios.find((s) => !s.inProgressGameId) || null;
+// 어떤 사건인지는 시작한 뒤에만 알려 준다 (2026-12-22 사용자 결정). 제목·요약은 이 화면에 쓰지 않는다
+const pickOne = (list) => list[Math.floor(Math.random() * list.length)] || null;
+
+/** [게임 시작]이 고를 사건: 진행 중이 아니고 못 푼 변형이 남은 사건 가운데 가장 덜 푼 사건에서 무작위. 다 풀었으면 아무 사건 */
+function nextCase(scenarios) {
+  const free = scenarios.filter((s) => !s.inProgressGameId);
+  const open = free.filter((s) => !s.progress?.master);
+  const solved = (s) => s.progress?.variantsSolved || 0;
+  const least = Math.min(...open.map(solved));
+  return pickOne(open.length ? open.filter((s) => solved(s) === least) : free);
+}
+
+/** 재수사할 사건: 모든 변형을 해결한 사건 가운데 재수사를 아직 못 끝낸 사건 먼저, 무작위 */
+function coldCase(scenarios) {
+  const ready = scenarios.filter((s) => !s.inProgressGameId && s.progress?.coldUnlocked);
+  const left = ready.filter((s) => !s.progress.coldCleared);
+  return pickOne(left.length ? left : ready);
 }
 
 function difficultyDetail(d) {
@@ -87,8 +100,8 @@ async function go(scenarioId, difficulty, errorBox, mode) {
   }
 }
 
-/** 난이도 고르기를 연다. 모든 변형을 해결한 사건이면 콜드케이스 재수사도 고를 수 있다 */
-function openPanel(s, from) {
+/** 난이도 고르기를 연다. 모든 변형을 해결한 사건(cold)이 있으면 콜드케이스 재수사도 고를 수 있다 */
+function openPanel(s, cold, from) {
   const choice = (id, title, blurb, detail, start) => {
     const b = el('button', { className: `difficulty-choice d-${id}`, attrs: { type: 'button' } }, [
       el('strong', { text: title }),
@@ -105,11 +118,10 @@ function openPanel(s, from) {
     return choice(d.id, `${d.label || labelOf(d.id)}${stage}${mark}`, (d.id === 'easy' && d.stage > 1 ? EASY_LATER : DIFFICULTY_BLURB[d.id]) || '', difficultyDetail(d),
       () => go(s.id, d.id, errorBox));
   });
-  if (s.progress?.coldUnlocked) {
+  if (cold) {
     list.unshift(choice('cold', '콜드케이스 재수사', '모두 해결한 사건을 더 적은 질문으로 다시 풉니다.',
-      '질문 12번 · 자동 힌트 1개 · 강한 힌트 없음', () => go(s.id, undefined, errorBox, 'cold')));
+      '질문 12번 · 자동 힌트 1개 · 강한 힌트 없음', () => go(cold.id, undefined, errorBox, 'cold')));
   }
-  $('#difficultyTitle').textContent = `${s.title} — 난이도를 고르세요`;
   $('#difficultyChoices').replaceChildren(...list);
   showMessage(errorBox, '');
   returnFocus = from;
@@ -119,7 +131,6 @@ function openPanel(s, from) {
 function showPanel(on) {
   $('#actionCard').hidden = on;
   $('#startMessage').hidden = on;
-  $('#caseFiles').hidden = on;
   $('.howto').hidden = on; // 난이도를 고르는 동안 아래 내용은 숨긴다 (사용자 요청)
   $('#difficultyPanel').hidden = !on;
   (on ? $('#difficultyChoices button') : returnFocus)?.focus();
@@ -129,47 +140,17 @@ function renderStart(scenarios) {
   const open = $('#startBtn');
   $('#actionCard').hidden = false;
   open.addEventListener('click', () => {
-    const next = recommendedCase(scenarios);
-    if (next) return openPanel(next, open);
+    const next = nextCase(scenarios);
+    if (next) return openPanel(next, coldCase(scenarios), open);
     // 모든 사건에 진행 중인 판이 있다 (사건마다 진행 중인 판은 하나, R11)
     showMessage($('#startMessage'), '진행 중인 사건을 먼저 끝내 주세요. [이어하기]로 이어서 할 수 있습니다.', 'info');
   });
   $('#difficultyBack').addEventListener('click', () => showPanel(false));
 }
 
-// 사건 파일: 카드 하나가 버튼 하나. 진행 중이면 이어서, 아니면 난이도 고르기로 간다
-function renderCases(scenarios) {
-  const solved = scenarios.reduce((n, s) => n + (s.progress?.variantsSolved || 0), 0);
-  const total = scenarios.reduce((n, s) => n + (s.progress?.variantsTotal || 0), 0);
-  $('#caseTotal').textContent = total ? `${solved}/${total} 해결` : '';
-  $('#caseList').replaceChildren(...scenarios.map((s) => el('li', {}, [caseCard(s)])));
-  $('#caseFiles').hidden = false;
-}
-
-function caseCard(s) {
-  const p = s.progress;
-  const badge = (text, kind) => el('span', { text, className: `case-badge b-${kind}` });
-  const badges = [];
-  if (s.inProgressGameId) badges.push(badge(s.inProgressMode === 'cold' ? '재수사 중' : '진행 중', 'playing'));
-  else if (s.recommended) badges.push(badge('추천', 'next'));
-  if (p) {
-    badges.push(badge(`${p.variantsSolved}/${p.variantsTotal} 해결`, p.variantsSolved ? 'some' : 'none'));
-    if (p.master) badges.push(badge('마스터', 'master'));
-    if (p.coldCleared) badges.push(badge('재수사 완료', 'cold'));
-    if (p.best) badges.push(badge(`최고 질문 ${p.best.turns} · 힌트 ${p.best.hints}`, 'best'));
-  }
-  const card = el('button', { className: 'case-card', attrs: { type: 'button' } }, [
-    el('strong', { text: s.title }),
-    ...(s.summary ? [el('span', { text: s.summary, className: 'case-summary' })] : []),
-    el('span', { className: 'case-badges' }, badges),
-  ]);
-  card.addEventListener('click', () => (s.inProgressGameId ? go(s.id, undefined, $('#startMessage')) : openPanel(s, card)));
-  return card;
-}
-
 function renderResume(scenarios) {
   // 진행 중인 판은 난이도를 고르지 않고 바로 이어서 한다 (R11, R15).
-  // 여러 판이면 마지막에 한 판으로 간다. 다른 판은 아래 사건 파일에서 이어 간다
+  // 여러 판이면 마지막에 한 판으로 간다. 그 판을 끝내면 다음 판이 이어진다
   // 버튼은 진행 중인 판이 없어도 늘 보인다 (2026-12-21 사용자 요청). 없으면 누를 때 안내만 한다
   const playing = scenarios.filter((s) => s.inProgressGameId);
   const resume = $('#resumeBtn');

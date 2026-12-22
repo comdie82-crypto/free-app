@@ -60,13 +60,13 @@
 .lobby-page .card > p.muted { margin: 0 0 10px; font-size: 0.92rem; }
 
 /* 버튼 */
-.lobby-page button:not(.link):not(.difficulty-choice):not(.case-card) {
+.lobby-page button:not(.link):not(.difficulty-choice) {
   min-height: 46px; padding: 8px 22px; font-weight: 700; border-radius: 10px;
   border: 1px solid var(--accent-deep);
   background: linear-gradient(180deg, #f2c160 0%, var(--accent) 55%, var(--accent-deep) 100%);
   color: var(--accent-ink); box-shadow: 0 6px 18px rgba(224, 170, 69, 0.22);
 }
-.lobby-page button:not(.link):not(.difficulty-choice):not(.case-card):hover:not(:disabled) { filter: brightness(1.07); }
+.lobby-page button:not(.link):not(.difficulty-choice):hover:not(:disabled) { filter: brightness(1.07); }
 .lobby-page button[aria-expanded="true"] {
   background: transparent; color: var(--accent); border-color: var(--accent); box-shadow: none;
 }
@@ -122,7 +122,7 @@
 .lobby-hero-row .host-bubble { flex: 1 1 auto; margin: 0; max-width: 330px; align-self: flex-start; }
 .action-col { flex: 0 0 128px; display: flex; flex-direction: column; gap: 8px; }
 .action-col[hidden] { display: none; }
-.lobby-page .action-col button:not(.link):not(.difficulty-choice):not(.case-card) {
+.lobby-page .action-col button:not(.link):not(.difficulty-choice) {
   flex: 1 1 0; min-height: 36px; padding: 2px 10px;
   font-size: 0.95rem; white-space: nowrap; border-radius: 10px;
 }
@@ -151,27 +151,7 @@
 .difficulty-head .link { flex: none; white-space: nowrap; }
 .lobby-page .card.difficulty-choices { display: grid; margin-top: 0; padding: 12px; }
 
-/* 사건 파일 (WU-17): 카드는 글자 크기대로, 두 칸 격자 */
-.case-files h2 { margin: 0 0 10px; font-size: 1.05rem; letter-spacing: 0.04em; color: var(--accent); }
-.case-files h2 small { margin-left: 4px; font-size: 0.8rem; font-weight: 500; color: var(--ink-dim); letter-spacing: 0; }
-.case-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.case-list li { display: grid; align-self: start; }
-.lobby-page button.case-card {
-  display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; gap: 4px;
-  min-height: 0; padding: 11px 13px; text-align: left; color: var(--ink);
-  background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 10px;
-  transition: border-color 0.15s, background 0.15s;
-}
-.lobby-page button.case-card:hover, .lobby-page button.case-card:focus-visible { background: rgba(40, 31, 18, 0.88); border-color: var(--accent); }
-.case-card strong { font-size: 1rem; }
-.case-summary, .difficulty-choice { word-break: keep-all; }
-.case-summary { font-size: 0.84rem; line-height: 1.45; color: var(--ink-dim); }
-.case-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
-.case-badge { padding: 0 8px; border-radius: 9px; font-size: 0.74rem; line-height: 1.55; border: 1px solid var(--line); color: var(--ink-dim); }
-.case-badge.b-some { color: #8fd19e; border-color: rgba(143, 209, 158, 0.5); }
-.case-badge.b-playing { color: #9cc9f0; border-color: rgba(156, 201, 240, 0.5); }
-.case-badge.b-next, .case-badge.b-master { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); font-weight: 700; }
-.case-badge.b-cold { color: #ff9e94; border-color: rgba(255, 158, 148, 0.5); }
+.difficulty-choice { word-break: keep-all; }
 .lobby-page .difficulty-choice.d-cold strong { color: #9cc9f0; }
 .lobby-page .difficulty-choice.d-cold { border-left: 3px solid #9cc9f0; }
 
@@ -179,7 +159,7 @@
 @media (max-width: 420px) {
   .lobby-hero-row { gap: 10px; }
   .action-col { flex-basis: 112px; }
-  .lobby-page .action-col button:not(.link):not(.difficulty-choice):not(.case-card) { font-size: 0.92rem; padding: 4px 6px; }
-  .howto-steps, .case-list { grid-template-columns: 1fr; }
+  .lobby-page .action-col button:not(.link):not(.difficulty-choice) { font-size: 0.92rem; padding: 4px 6px; }
+  .howto-steps { grid-template-columns: 1fr; }
   .howto-steps li { padding: 10px 12px 10px 42px; }
 }
