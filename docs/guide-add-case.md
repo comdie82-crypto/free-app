@@ -70,7 +70,7 @@
 | `title`, `summary` | 게임 화면 제목, 한 줄 요약(필수. 지금은 화면에 보이지 않음) |
 | `intro`, `sceneText`, `image` | 시작 설명, 그림을 글로 설명한 문장, 그림 경로 |
 | `maxTurns` | 20 |
-| `finalQuestions` | 최종 질문 5개: `culprit` `motive` `method` `cover` `contradiction`. 피해자 이름과 상황을 넣어 구체적으로 |
+| `finalQuestions` | 최종 질문 5개: `culprit` `motive` `method` `cover` `contradiction`. 짧고 담담하게 쓴다. 피해자 이름은 `culprit`에만 넣고, 용의자의 말을 인용하거나 답을 짐작하게 하는 내용은 넣지 않는다. 모든 변형의 답에 어울려야 한다 |
 | `people` | 용의자 2명 이상. `id`, `name`, `aliases`(부르는 말) |
 | `closeups` | 확대해서 볼 자리 5~7곳. `id`, `label`, `rect`(그림 크기에 대한 %, 왼쪽 위 x·y와 너비·높이) |
 | `variants` | 위 1장의 변형 2개 이상 |

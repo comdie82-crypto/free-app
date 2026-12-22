@@ -3,16 +3,16 @@
 // 설명이나 단서를 덧붙이지 않는다 (N-06).
 
 const LINES = {
-  yes: ['네, 맞아요.', '맞아요.', '네, 그렇습니다.'],
-  no: ['아니요, 그건 아니에요.', '아니요.', '그렇지 않아요.'],
-  partial: ['일부는 맞아요.', '반은 맞아요.', '맞는 부분도 있어요.'],
-  irrelevant: ['그건 사건과 관계없어요.', '사건과는 상관없는 이야기예요.', '그건 이번 일과 무관해요.'],
+  yes: ['네, 그렇습니다.', '맞습니다.', '네, 사실입니다.'],
+  no: ['아니요, 그렇지 않습니다.', '아닙니다.', '아니요, 사실이 아닙니다.'],
+  partial: ['일부는 맞습니다.', '절반은 사실입니다.', '맞는 부분도 있습니다.'],
+  irrelevant: ['이 사건과는 관계가 없습니다.', '사건과는 무관한 이야기입니다.', '이번 일과는 관련이 없습니다.'],
 };
 
 const GREETINGS = [
-  '무엇이 궁금하세요? 예, 아니요로 답해 드릴게요.',
-  '질문을 들려주세요. 예, 아니요로만 답할게요.',
-  '다음 질문은요?',
+  '무엇을 확인하시겠습니까? 예, 아니요로 답해 드리겠습니다.',
+  '말씀하십시오. 예, 아니요로만 답해 드리겠습니다.',
+  '다음 질문을 듣겠습니다.',
 ];
 
 let last = {};
@@ -27,8 +27,8 @@ function pick(list, key) {
 
 export const answerLine = (answer) => pick(LINES[answer] || LINES.irrelevant, answer);
 
-export const greeting = (remaining) => `${pick(GREETINGS, 'greet')} 남은 질문은 ${remaining}번이에요.`;
+export const greeting = (remaining) => `${pick(GREETINGS, 'greet')} 남은 질문은 ${remaining}번입니다.`;
 
-export const STRONG_HINT_INTRO = '특별히 하나 알려 드릴게요.';
-export const AUTO_HINT_INTRO = '그리고 힌트가 하나 열렸어요.';
-export const OUT_OF_QUESTIONS = '질문은 여기까지예요. 이제 당신의 추리를 들려주세요.';
+export const STRONG_HINT_INTRO = '한 가지만 더 말씀드리겠습니다.';
+export const AUTO_HINT_INTRO = '새로운 힌트가 하나 열렸습니다.';
+export const OUT_OF_QUESTIONS = '질문은 여기까지입니다. 이제 탐정님의 추리를 들려주십시오.';

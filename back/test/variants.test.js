@@ -39,6 +39,18 @@ describe('실제 사건 파일', () => {
       }
     });
 
+    test(`${s.id}: 최종 질문은 피해자 이름을 1번에만 쓰고 말을 인용하지 않는다`, () => {
+      for (const v of s.variants) {
+        const { culprit, ...rest } = v.finalQuestions;
+        const victim = culprit.match(/^(\S+)[을를] 죽음에/)?.[1];
+        assert.ok(victim, culprit);
+        for (const q of Object.values(rest)) {
+          assert.ok(!/[“”"]/.test(q), q);
+          assert.ok(!q.includes(victim), q);
+        }
+      }
+    });
+
     test(`${s.id}: 변형마다 진실이 다르다`, () => {
       assert.equal(new Set(s.variants.map((v) => v.truth)).size, s.variants.length);
     });

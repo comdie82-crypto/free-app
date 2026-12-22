@@ -559,7 +559,7 @@ function openCloseup(id) {
 
 // 아래 함수들은 모듈 맨 위의 await 동안에도 불릴 수 있으므로 const/let을 바깥에 두지 않는다.
 function nothingLine() {
-  const lines = ['특별한 건 보이지 않는다.', '눈에 띄는 건 없다.', '평범해 보인다.', '여기엔 별다른 게 없다.'];
+  const lines = ['특이한 점은 보이지 않는다.', '눈에 띄는 것은 없다.', '평범해 보인다.', '이곳에는 별다른 흔적이 없다.'];
   let i = Math.floor(Math.random() * lines.length);
   if (i === nothingLine.last) i = (i + 1) % lines.length;
   nothingLine.last = i;
