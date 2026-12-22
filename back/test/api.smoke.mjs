@@ -41,7 +41,7 @@ function check(label, ok, detail = '') {
 const section = (title) => console.log(`\n${title}`);
 
 // ---------------------------------------------------------------- HTTP 도우미
-async function call(method, path, { token, body, raw, headers = {} } = {}) {
+async function rawCall(method, path, { token, body, raw, headers = {} } = {}) {
   const res = await fetch(BASE + path, {
     method,
     headers: {
@@ -59,6 +59,15 @@ async function call(method, path, { token, body, raw, headers = {} } = {}) {
     /* JSON 아님 */
   }
   return { status: res.status, json, text, headers: res.headers };
+}
+
+/** WU-17: 이 스크립트는 첫 변형(base)·1단계의 내용을 확인한다 → 새 판을 만들면 DB에서 고정하고 상태를 다시 읽는다 */
+async function call(method, path, opts = {}) {
+  const res = await rawCall(method, path, opts);
+  if (method !== 'POST' || path !== '/api/games' || res.status !== 201) return res;
+  const { error } = await admin.from('games').update({ variant_id: 'base', stage: 1 }).eq('id', res.json.id);
+  if (error) throw new Error(`첫 변형 고정 실패: ${error.message}`);
+  return { ...(await rawCall('GET', `/api/games/${res.json.id}`, { token: opts.token })), status: 201 };
 }
 
 /** 오류 응답이 { error: 문자열 } 하나뿐이고 내부 정보가 없는지 (⑧, S-29) */
@@ -193,7 +202,7 @@ async function run() {
       Array.isArray(list0.json) &&
       list0.json.some((x) => x.id === SCENARIO_ID && x.inProgressGameId === null && x.bestVerdict === null) &&
       list0.json.every((x) => Object.keys(x).sort().join() ===
-        'bestVerdict,bestVerdicts,difficulties,id,inProgressDifficulty,inProgressGameId,inProgressUpdatedAt,title'),
+        'bestVerdict,bestVerdicts,difficulties,id,inProgressDifficulty,inProgressGameId,inProgressMode,inProgressUpdatedAt,progress,recommended,summary,title'),
     list0.text.slice(0, 200),
   );
   expectStatus('없는 시나리오 id → 400', await call('POST', '/api/games', { token: A.token, body: { scenarioId: 'nope' } }), 400);
@@ -213,7 +222,7 @@ async function run() {
       start.json.strongHintsLeft === 2 && start.json.strongHintCost === 2);
   check('공개 상태 최상위 키가 7장 그대로',
     Object.keys(start.json).sort().join() ===
-      'difficulty,hintTurns,hints,hintsTotal,history,id,maxTurns,phase,remaining,scenario,strongHintCost,strongHints,strongHintsLeft,turn',
+      'difficulty,finalQuestions,hintTurns,hints,hintsTotal,history,id,maxTurns,mode,phase,remaining,scenario,stage,strongHintCost,strongHints,strongHintsLeft,turn',
     Object.keys(start.json).join());
   check('scenario 키는 title·intro·image·sceneText·character·closeupSpots·closeups만',
     Object.keys(start.json.scenario).sort().join() === 'character,closeupSpots,closeups,image,intro,sceneText,title');
@@ -335,7 +344,7 @@ async function run() {
     `${fin.json?.verdict} vs ${expected.verdict}`);
   check('결과 모양: phase done + verdict·itemResults·accusation·truth·해설',
     fin.json.phase === 'done' && typeof fin.json.truth === 'string' &&
-      Object.keys(fin.json.itemResults).sort().join() === 'contradiction,culprit,method' &&
+      Object.keys(fin.json.itemResults).sort().join() === 'contradiction,cover,culprit,method,motive' &&
       fin.json.accusation.contradiction === acc.contradiction &&
       Array.isArray(fin.json.clueExplanations) && fin.json.clueExplanations.every((c) => Object.keys(c).sort().join() === 'explanation,name') &&
       Array.isArray(fin.json.decoyExplanations));
@@ -569,7 +578,7 @@ async function difficultyTests(B) {
   expectStatus('이지: 강한 힌트 4번째 → 409', await sh(eid), 409);
   r = await ask(eid);
   check('이지: 9턴에 힌트 3', r.json.newHint?.no === 3);
-  const eDone = await finish(eid, { culprit: '서지안', method: '탬퍼로 때려 사고처럼 위장', contradiction: '영수증' });
+  const eDone = await finish(eid, { culprit: '서지안', motive: '장부로 횡령이 들켜서', method: '탬퍼로 때렸다', cover: '바닥에 물을 뿌려 사고처럼 꾸몄다', contradiction: '영수증' });
   check('이지 판 결과: 완벽 해결, 결과에 난이도 easy', eDone.status === 200 && eDone.json.verdict === 'perfect' && eDone.json.difficulty === 'easy');
 
   // 하드

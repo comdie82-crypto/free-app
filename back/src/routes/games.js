@@ -7,14 +7,18 @@ import { judgeQuestion } from '../engine/judgeQuestion.js';
 import { hintsToReveal } from '../engine/hints.js';
 import { canUseStrongHint, nextStrongHint, strongHintsLeft } from '../engine/strongHints.js';
 import { judgeFinal, FINAL_ITEMS } from '../engine/judgeFinal.js';
-import { DIFFICULTIES, DEFAULT_DIFFICULTY, isDifficulty, levelScenario, difficultySummary } from '../engine/difficulty.js';
-import { publicState, openHints, openStrongHints } from './publicState.js';
+import { DIFFICULTIES, DEFAULT_DIFFICULTY, isDifficulty } from '../engine/difficulty.js';
+import { pickVariant } from '../engine/variants.js';
+import {
+  gameScenario, playsOf, recommendScenario, scenarioProgress, stageFor, stagedSummary,
+} from '../engine/progress.js';
+import { publicState, openHints, openStrongHints, FINAL_LABEL } from './publicState.js';
 import { badRequest, notFound, conflict } from './errors.js';
 
 const MAX_LEN = 200;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const VERDICT_RANK = { perfect: 3, partial: 2, unsolved: 1 };
-const FINAL_LABEL = { culprit: '범인', method: '범행 방식', contradiction: '결정적 모순' };
+const MODES = ['normal', 'cold'];
 
 /** 글자 수 (DB char_length와 같게 코드 포인트로 센다) */
 const charCount = (s) => Array.from(s).length;
@@ -31,7 +35,7 @@ export function gamesRouter({ scenarios, db }) {
 
   /**
    * 내 판을 불러온다. 형식이 틀린 id, 없는 판, 남의 판은 모두 같은 404.
-   * scenario는 그 판의 난이도를 적용한 사본이다 (힌트·강한 힌트·근접 사진이 난이도별로 다름).
+   * scenario는 그 판의 변형·난이도·단계·재수사를 적용한 사본이다.
    */
   async function loadGame(userId, rawId) {
     if (typeof rawId !== 'string' || !UUID.test(rawId)) throw notFound();
@@ -39,17 +43,23 @@ export function gamesRouter({ scenarios, db }) {
     if (!game) throw notFound();
     const base = scenarios.get(game.scenario_id);
     if (!base) throw new Error(`시나리오가 없습니다: ${game.scenario_id}`);
-    return { game, scenario: levelScenario(base, game.difficulty) };
+    return { game, scenario: gameScenario(base, game) };
   }
 
   async function stateOf(userId, scenario, game) {
-    const questions = await db.listQuestions(userId, game.id);
-    return publicState(scenario, game, questions);
+    const done = game.phase === 'done';
+    const [questions, games] = await Promise.all([
+      db.listQuestions(userId, game.id),
+      done ? db.listGames(userId) : null,
+    ]);
+    const progress = done ? scenarioProgress(scenarios.get(game.scenario_id), games) : null;
+    return publicState(scenario, game, questions, progress);
   }
 
-  // GET /api/scenarios — 시나리오 목록 + 내 진행 중 판·최고 판정
+  // GET /api/scenarios — 시나리오 목록 + 내 진행 중 판·최고 판정·변형 수집률·추천
   router.get('/scenarios', async (req, res) => {
     const games = await db.listGames(req.user.id);
+    const next = recommendScenario([...scenarios.values()], games);
     const list = [...scenarios.values()].map((s) => {
       const mine = games.filter((g) => g.scenario_id === s.id);
       const active = mine.find((g) => g.phase !== 'done');
@@ -62,26 +72,32 @@ export function gamesRouter({ scenarios, db }) {
       return {
         id: s.id,
         title: s.title,
+        summary: s.summary,
+        progress: scenarioProgress(s, games),
+        recommended: next?.id === s.id ? next.mode : null, // 다음 판 추천: 'normal' | 'cold' | null
         inProgressGameId: active ? active.id : null,
+        inProgressMode: active ? active.mode ?? 'normal' : null,
         inProgressDifficulty: active ? levelOf(active) : null,
         // 첫 화면 [이어하기] 하나가 마지막에 한 판으로 가도록 (2026-12-21 사용자 결정)
         inProgressUpdatedAt: active ? active.updated_at ?? null : null,
         bestVerdict: bestOf(mine),
         bestVerdicts: Object.fromEntries(DIFFICULTIES.map((d) => [d, bestOf(mine.filter((g) => levelOf(g) === d))])),
-        difficulties: difficultySummary(s),
+        difficulties: stagedSummary(s, games),
       };
     });
     res.json(list);
   });
 
-  // POST /api/games { scenarioId, difficulty } — 진행 중 판이 있으면 그 판(난이도 무시), 없으면 고른 난이도로 새 판.
+  // POST /api/games { scenarioId, difficulty, mode } — 진행 중 판이 있으면 그 판(난이도·모드 무시), 없으면 고른 난이도로 새 판.
+  // 변형과 단계는 서버가 끝난 판을 보고 정한다 (요청에서 읽지 않는다). mode 'cold'는 모든 변형을 해결한 사건만.
   // difficulty가 없으면 normal (난이도를 모르는 옛 화면 호환)
   router.post('/games', async (req, res) => {
-    const { scenarioId, difficulty = DEFAULT_DIFFICULTY } = bodyOf(req);
+    const { scenarioId, difficulty = DEFAULT_DIFFICULTY, mode = 'normal' } = bodyOf(req);
     if (typeof scenarioId !== 'string' || !scenarios.has(scenarioId)) {
       throw badRequest('알 수 없는 시나리오입니다.');
     }
     if (!isDifficulty(difficulty)) throw badRequest('난이도는 이지·노멀·하드 중 하나를 고르세요.');
+    if (!MODES.includes(mode)) throw badRequest('알 수 없는 수사 방식입니다.');
     const base = scenarios.get(scenarioId);
     const userId = req.user.id;
 
@@ -89,7 +105,18 @@ export function gamesRouter({ scenarios, db }) {
     let created = false;
     if (!game) {
       try {
-        game = await db.createGame(userId, scenarioId, difficulty);
+        const games = await db.listGames(userId);
+        const cold = mode === 'cold';
+        if (cold && !scenarioProgress(base, games).coldUnlocked) {
+          throw badRequest('이 사건의 변형을 모두 해결하면 재수사할 수 있습니다.');
+        }
+        const level = cold ? DEFAULT_DIFFICULTY : difficulty;
+        game = await db.createGame(userId, scenarioId, {
+          difficulty: level,
+          variantId: pickVariant(base.variants.map((v) => v.variantId), playsOf(base, games)),
+          mode,
+          stage: cold ? 1 : stageFor(games, level),
+        });
         created = true;
       } catch (err) {
         // 같은 순간 다른 요청이 먼저 만들었다 (부분 유니크 인덱스) → 그 판을 돌려준다
@@ -98,7 +125,7 @@ export function gamesRouter({ scenarios, db }) {
         if (!game) throw err;
       }
     }
-    res.status(created ? 201 : 200).json(await stateOf(userId, levelScenario(base, game.difficulty), game));
+    res.status(created ? 201 : 200).json(await stateOf(userId, gameScenario(base, game), game));
   });
 
   // GET /api/games/:id — 판 상태 (끝난 판이면 결과 포함)
@@ -193,7 +220,7 @@ export function gamesRouter({ scenarios, db }) {
     res.json(await stateOf(userId, scenario, updated));
   });
 
-  // POST /api/games/:id/accusation { culprit, method, contradiction } — 최종 추리 (한 번만)
+  // POST /api/games/:id/accusation { culprit, motive, method, cover, contradiction } — 최종 추리 (한 번만)
   router.post('/games/:id/accusation', async (req, res) => {
     const userId = req.user.id;
     const body = bodyOf(req);
@@ -210,7 +237,7 @@ export function gamesRouter({ scenarios, db }) {
     if (game.phase !== 'final') throw conflict('지금은 최종 추리를 제출할 수 없는 단계입니다.');
 
     const { items, verdict } = judgeFinal(scenario, finalInput);
-    const itemResults = Object.fromEntries(FINAL_ITEMS.map((k) => [k, items[k].met]));
+    const itemResults = Object.fromEntries(Object.keys(items).map((k) => [k, items[k].met]));
     const updated = await db.finishGame(userId, game.id, { finalInput, itemResults, verdict });
     if (!updated) throw conflict('지금은 최종 추리를 제출할 수 없는 단계입니다.');
     res.json(await stateOf(userId, scenario, updated));

@@ -75,13 +75,13 @@ const CASES = [
       ['전시 제목이 무엇인가요?', 'irrelevant'],
     ],
     perfect: [
-      { culprit: '복원가 강도현', method: '위작으로 바꿔치기하다 들키자 계단에서 밀었다', contradiction: '액자의 덜 마른 물감과 21:05 복원실 출입 기록' },
-      { culprit: '강도현', method: '가짜 그림이 발각되자 계단 위에서 밀쳤다', contradiction: '계단참의 물감 묻은 면장갑' },
-      { culprit: '복원가', method: '진품을 바꿔 걸다 들켜서 떠밀었다', contradiction: '꺼진 동작 감지 센서' },
+      { culprit: '복원가 강도현', motive: '위작을 들켜서', method: '위작으로 바꿔치기하다 들키자 계단에서 밀었다', cover: '센서를 끄고 사고처럼 꾸몄다', contradiction: '액자의 덜 마른 물감과 21:05 복원실 출입 기록' },
+      { culprit: '강도현', motive: '위작을 들켜서', method: '가짜 그림이 발각되자 계단 위에서 밀쳤다', cover: '센서를 끄고 사고처럼 꾸몄다', contradiction: '계단참의 물감 묻은 면장갑' },
+      { culprit: '복원가', motive: '위작을 들켜서', method: '진품을 바꿔 걸다 들켜서 떠밀었다', cover: '센서를 끄고 사고처럼 꾸몄다', contradiction: '꺼진 동작 감지 센서' },
     ],
     partialCulpritOnly: { culprit: '강도현', method: '계단에서 헛디뎌 넘어졌다', contradiction: '깨진 조각상' },
-    partial: { culprit: '복원가 강도현', method: '계단에서 헛디뎌 넘어졌다', contradiction: '출입 기록 21:05' },
-    partialWrongCulprit: { culprit: '관장 백인호', method: '위작이 들키자 밀었다', contradiction: '센서' },
+    partial: { culprit: '복원가 강도현', motive: '위작을 들켜서', method: '계단에서 헛디뎌 넘어졌다', contradiction: '출입 기록 21:05' },
+    partialWrongCulprit: { culprit: '관장 백인호', motive: '위작을 들켜서', method: '위작이 들키자 밀었다', cover: '센서를 끄고 사고처럼 꾸몄다', contradiction: '센서' },
     unsolved: { culprit: '경비원', method: '사고', contradiction: '손전등' },
   },
   {
@@ -137,21 +137,21 @@ const CASES = [
       ['오늘 날씨가 어땠나요?', 'irrelevant'],
     ],
     perfect: [
-      { culprit: '동생 최명수', method: '심장약을 빻아 찻잔에 탔다', contradiction: '찻잔 두 개와 빈 약통' },
-      { culprit: '최명수', method: '약을 한꺼번에 차에 넣어 마시게 했다', contradiction: '카드 단말 23:12 출입 기록' },
-      { culprit: '동생', method: '약 가루를 섞었다', contradiction: 'C.M.S 커프스단추' },
+      { culprit: '동생 최명수', motive: '회사에서 쫓겨날 처지라', method: '심장약을 빻아 찻잔에 탔다', cover: '빈 약통을 두고 발작처럼 꾸몄다', contradiction: '찻잔 두 개와 빈 약통' },
+      { culprit: '최명수', motive: '회사에서 쫓겨날 처지라', method: '약을 한꺼번에 차에 넣어 마시게 했다', cover: '빈 약통을 두고 발작처럼 꾸몄다', contradiction: '카드 단말 23:12 출입 기록' },
+      { culprit: '동생', motive: '회사에서 쫓겨날 처지라', method: '약 가루를 섞었다', cover: '빈 약통을 두고 발작처럼 꾸몄다', contradiction: 'C.M.S 커프스단추' },
     ],
     partialCulpritOnly: { culprit: '최명수', method: '칼로 찔렀다', contradiction: '안경' },
-    partial: { culprit: '동생 최명수', method: '목을 졸랐다', contradiction: '약통이 비어 있음' },
-    partialWrongCulprit: { culprit: '비서 유다인', method: '심장약을 찻잔에 탔다', contradiction: '커프스단추' },
+    partial: { culprit: '동생 최명수', motive: '회사에서 쫓겨날 처지라', method: '목을 졸랐다', contradiction: '약통이 비어 있음' },
+    partialWrongCulprit: { culprit: '비서 유다인', motive: '회사에서 쫓겨날 처지라', method: '심장약을 찻잔에 탔다', cover: '빈 약통을 두고 발작처럼 꾸몄다', contradiction: '커프스단추' },
     unsolved: { culprit: '승무원', method: '지병 발작', contradiction: '대전역 표지판' },
   },
 ];
 
-describe('추가 시나리오가 모두 불러와짐 (①, ⑥ 목록 3개)', () => {
+describe('추가 시나리오가 모두 불러와짐 (①)', () => {
   test('cafe-after-hours, museum-after-close, night-train', () => {
-    const ids = [...loadAllScenarios().keys()].sort();
-    assert.deepEqual(ids, ['cafe-after-hours', 'museum-after-close', 'night-train']);
+    const ids = loadAllScenarios();
+    for (const id of ['cafe-after-hours', 'museum-after-close', 'night-train']) assert.ok(ids.has(id), id);
   });
 });
 
@@ -177,7 +177,7 @@ for (const c of CASES) {
       assert.ok(s.truth.length > 100);
       assert.equal(s.clues.length, 4);
       assert.equal(s.decoys.length, 3);
-      for (const k of ['culprit', 'method', 'contradiction']) assert.ok(s.final[k], k);
+      for (const k of ['culprit', 'motive', 'method', 'cover', 'contradiction']) assert.ok(s.final[k], k);
     });
 
     test('현장 그림(Gemini PNG)이 있고, 장면 설명이 있음', () => {
@@ -238,7 +238,7 @@ for (const c of CASES) {
       });
     }
 
-    test('범인 + 한 항목 → 부분 해결(partial)', () => {
+    test('범인 + 두 항목 (3/5) → 부분 해결(partial)', () => {
       const r = judgeFinal(s, c.partial);
       assert.equal(r.verdict, 'partial', JSON.stringify(r.items));
       assert.equal(r.items.culprit.met, true);
@@ -251,7 +251,7 @@ for (const c of CASES) {
       assert.equal(r.items.culprit.met, false);
     });
 
-    test('범인 하나만 맞힘 → 미제(R9: 1개 이하)', () => {
+    test('범인 하나만 맞힘 → 미제(R9: 2개 이하)', () => {
       const r = judgeFinal(s, c.partialCulpritOnly);
       assert.equal(r.items.culprit.met, true);
       assert.equal(r.metCount, 1);

@@ -6,7 +6,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(40);
+select plan(46);
 
 -- ---------------------------------------------------------------
 -- 준비: 사용자 A, B 와 각자의 판·질문 (postgres 권한으로 넣는다)
@@ -211,6 +211,35 @@ select throws_ok(
   $$update public.games set difficulty = null where id = '11111111-0000-0000-0000-00000000000a'$$,
   '23502', null, 'WU-13: 난이도는 null 일 수 없다'
 );
+
+-- WU-17: 변형·재수사·단계
+select is(
+  (select variant_id || '/' || mode || '/' || stage from (select coalesce(variant_id, 'null') as variant_id, mode, stage from public.games where id = '11111111-0000-0000-0000-00000000000a') g),
+  'null/normal/1', 'WU-17: 값을 주지 않은 판(옛 판)은 variant_id null, mode normal, stage 1'
+);
+select lives_ok(
+  $$insert into public.games (user_id, scenario_id, variant_id, mode, stage) values ('bbbbbbbb-0000-0000-0000-000000000002', 'variant-scenario', 'b', 'cold', 3)$$,
+  'WU-17: 변형·재수사·단계를 저장할 수 있다'
+);
+select throws_ok(
+  $$update public.games set mode = 'secret' where id = '11111111-0000-0000-0000-00000000000a'$$,
+  '23514', null, 'WU-17: 모르는 mode는 거부'
+);
+select throws_ok(
+  $$update public.games set stage = 4 where id = '11111111-0000-0000-0000-00000000000a'$$,
+  '23514', null, 'WU-17: 단계는 1~3'
+);
+select throws_ok(
+  $$update public.games set variant_id = 'Bad Id' where id = '11111111-0000-0000-0000-00000000000a'$$,
+  '23514', null, 'WU-17: 변형 id 형식'
+);
+set local role authenticated;
+set local request.jwt.claims to '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}';
+select throws_ok(
+  $$update public.games set stage = 3, variant_id = 'b' where id = '11111111-0000-0000-0000-00000000000a'$$,
+  '42501', null, 'WU-17: 로그인 사용자는 자기 판의 단계·변형을 바꿀 수 없다'
+);
+reset role;
 
 select * from finish();
 rollback;

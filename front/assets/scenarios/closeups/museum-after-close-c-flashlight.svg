@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="바닥의 손전등: 유리 테두리가 찌그러지고 붉은 얼룩, 손잡이만 깨끗이 닦여 있다">
+  <defs><radialGradient id="light" cx="0.5" cy="0.4" r="0.8"><stop offset="0" stop-color="#ffe2b8" stop-opacity="0.1"/><stop offset="1" stop-color="#000" stop-opacity="0.5"/></radialGradient></defs>
+  <rect width="800" height="600" fill="#26313a"/>
+  <path d="M0 90 H800 M0 230 H800 M0 390 H800 M0 520 H800" stroke="#1b242b" stroke-width="4"/>
+  <ellipse cx="400" cy="340" rx="290" ry="26" fill="#000" opacity="0.35"/>
+    <g><g transform="rotate(-12 400 215)"><path d="M560 150 L760 90 L760 330 L560 270 Z" fill="#ffe7a6" opacity="0.28"/><path d="M210 182 h230 v66 h-230 q-16 0 -16 -16 v-34 q0 -16 16 -16z" fill="#38434a" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M440 182 L520 150 h42 v130 h-42 L440 248z" fill="#4c5960" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="562" cy="215" rx="15" ry="65" fill="#ffefc0" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><rect x="316" y="172" width="52" height="16" rx="6" fill="#c6922f" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></g></g>
+    <g font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif"><rect x="40" y="408" width="720" height="168" rx="12" fill="#121a20" opacity="0.9" stroke="#51626d" stroke-width="3"/>
+    <text x="400" y="446" font-size="24" text-anchor="middle" fill="#e8b95c" font-weight="700">바닥의 손전등</text>
+    <text x="400" y="488" font-size="30" text-anchor="middle" fill="#ffffff" font-weight="700" xml:space="preserve">유리 테두리가 찌그러지고 붉은 얼룩</text>
+    <text x="400" y="534" font-size="27" text-anchor="middle" fill="#d5dde2" xml:space="preserve">손잡이만 깨끗이 닦여 있다</text></g>
+  <rect width="800" height="600" fill="url(#light)" pointer-events="none"/>
+</svg>

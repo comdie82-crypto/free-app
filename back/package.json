@@ -10,6 +10,7 @@
   "scripts": {
     "start": "node src/server.js",
     "test": "node --test test/*.test.js",
+    "art": "node scripts/build-case-art.mjs",
     "test:api": "node test/api.smoke.mjs"
   },
   "dependencies": {

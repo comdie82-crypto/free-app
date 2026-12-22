@@ -35,7 +35,7 @@ function check(label, ok, detail = '') {
   }
 }
 
-async function call(method, path, { token, body } = {}) {
+async function rawCall(method, path, { token, body } = {}) {
   const res = await fetch(BASE + path, {
     method,
     headers: { ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
@@ -49,6 +49,15 @@ async function call(method, path, { token, body } = {}) {
     /* JSON 아님 */
   }
   return { status: res.status, json, text };
+}
+
+/** WU-17: 이 스크립트는 첫 변형(base)·1단계의 내용을 확인한다 → 새 판을 만들면 DB에서 고정하고 상태를 다시 읽는다 */
+async function call(method, path, opts = {}) {
+  const res = await rawCall(method, path, opts);
+  if (method !== 'POST' || path !== '/api/games' || res.status !== 201) return res;
+  const { error } = await admin.from('games').update({ variant_id: 'base', stage: 1 }).eq('id', res.json.id);
+  if (error) throw new Error(`첫 변형 고정 실패: ${error.message}`);
+  return { ...(await rawCall('GET', `/api/games/${res.json.id}`, { token: opts.token })), status: 201 };
 }
 
 /** 게임 중 응답에 정답·해설·키워드가 들어 있지 않은지 */
@@ -105,13 +114,13 @@ const PLAYS = {
   },
   'museum-after-close': {
     questions: [['계단에서 헛디뎌 떨어졌나요?', 'no'], ['걸린 그림이 위작인가요?', 'yes'], ['계단에서 떨어졌나요?', 'partial'], ['미술관 입장료는 얼마인가요?', 'irrelevant']],
-    perfect: { culprit: '복원가 강도현', method: '위작으로 바꿔치기하다 들키자 계단에서 밀었다', contradiction: '액자의 덜 마른 물감, 21:05 복원실 출입 기록' },
-    partial: { culprit: '강도현', method: '계단에서 넘어졌다', contradiction: '계단참 면장갑' },
+    perfect: { culprit: '복원가 강도현', motive: '위작을 들켜서', method: '위작으로 바꿔치기하다 들키자 계단에서 밀었다', cover: '센서를 끄고 사고처럼 꾸몄다', contradiction: '액자의 덜 마른 물감, 21:05 복원실 출입 기록' },
+    partial: { culprit: '강도현', motive: '위작을 들켜서', method: '계단에서 넘어졌다', contradiction: '계단참 면장갑' },
   },
   'night-train': {
     questions: [['지병 발작으로 죽었나요?', 'no'], ['찻잔에 약을 탔나요?', 'yes'], ['독약을 탔나요?', 'partial'], ['열차 이름이 은하 23호인가요?', 'irrelevant']],
-    perfect: { culprit: '동생 최명수', method: '심장약을 빻아 찻잔에 탔다', contradiction: '찻잔 두 개와 빈 약통' },
-    partial: { culprit: '최명수', method: '목을 졸랐다', contradiction: 'C.M.S 커프스단추' },
+    perfect: { culprit: '동생 최명수', motive: '회사에서 쫓겨날 처지라', method: '심장약을 빻아 찻잔에 탔다', cover: '빈 약통을 두고 발작처럼 꾸몄다', contradiction: '찻잔 두 개와 빈 약통' },
+    partial: { culprit: '최명수', motive: '회사에서 쫓겨날 처지라', method: '목을 졸랐다', contradiction: 'C.M.S 커프스단추' },
   },
 };
 
@@ -123,7 +132,7 @@ async function run() {
   console.log('\n⑥ 사건 목록');
   const list = await call('GET', '/api/scenarios', { token });
   const ids = (list.json ?? []).map((x) => x.id).sort();
-  check('목록에 3개 (카페·미술관·열차)', list.status === 200 && ids.join() === 'cafe-after-hours,museum-after-close,night-train', ids.join());
+  check('목록에 모든 사건', list.status === 200 && ids.join() === [...scenarios.keys()].sort().join(), ids.join());
   check('목록에 제목이 보임', ['마감 후 카페', '폐관 후 미술관', '야간 열차'].every((t) => list.text.includes(t)));
 
   for (const [id, play] of Object.entries(PLAYS)) {

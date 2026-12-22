@@ -10,14 +10,20 @@ import { normalize } from './engine/normalize.js';
 import { ANSWERS } from './engine/judgeQuestion.js';
 import { FINAL_ITEMS } from './engine/judgeFinal.js';
 import { DIFFICULTIES, levelScenario } from './engine/difficulty.js';
+import {
+  BASE_VARIANT, checkCompactShape, checkVariantLogic, compileVariant,
+} from './engine/variants.js';
 
 export const SCENARIO_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'scenarios');
 
 const TOP_KEYS = [
   'id', 'title', 'intro', 'image', 'sceneText', 'maxTurns', 'options',
   'answerRules', 'hints', 'strongHints', 'strongHintCost', 'character', 'closeups', 'difficulties',
-  'final', 'truth', 'clues', 'decoys',
+  'final', 'finalQuestions', 'truth', 'clues', 'decoys',
+  'summary', 'people', 'variants', // WU-17: 변형 풀 (engine/variants.js)
 ];
+/** 엔진 형식의 첫 변형(base)이 파일 위쪽에 있을 때 함께 있는 항목 */
+const CONTENT_KEYS = ['answerRules', 'hints', 'strongHints', 'strongHintCost', 'difficulties', 'final', 'truth', 'clues', 'decoys'];
 /** DB 제약 games.turn 0~50, game_questions.turn 1~50 */
 export const MAX_TURNS_LIMIT = 50;
 const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -254,6 +260,16 @@ function checkFinal(final, errors) {
   }
 }
 
+/** 최종 추리 질문 문장: 항목 5개 모두 */
+function checkFinalQuestions(q, errors) {
+  if (!isObject(q)) {
+    errors.push('finalQuestions: 최종 추리 질문 5개가 있는 객체여야 합니다');
+    return;
+  }
+  for (const key of Object.keys(q)) if (!FINAL_ITEMS.includes(key)) errors.push(`finalQuestions.${key}: 알 수 없는 항목입니다`);
+  for (const key of FINAL_ITEMS) if (!isText(q[key])) errors.push(`finalQuestions.${key}: 비어 있지 않은 문자열이어야 합니다`);
+}
+
 function checkNamedList(list, path, errors, { allowEmpty }) {
   if (!Array.isArray(list) || (!allowEmpty && list.length === 0)) {
     errors.push(`${path}: ${allowEmpty ? '' : '항목이 1개 이상 있는 '}배열이어야 합니다`);
@@ -267,7 +283,7 @@ function checkNamedList(list, path, errors, { allowEmpty }) {
 }
 
 /**
- * 시나리오 객체의 형식을 검사한다.
+ * 펼친 시나리오(엔진 형식) 하나의 형식을 검사한다. 변형 풀(variants)은 compileScenario가 따로 검사한다.
  * @param {unknown} s
  * @returns {string[]} 오류 목록. 비어 있으면 통과.
  */
@@ -298,9 +314,61 @@ export function validateScenario(s) {
   checkCloseups(s.closeups, errors);
   checkDifficulties(s, errors);
   checkFinal(s.final, errors);
+  checkFinalQuestions(s.finalQuestions, errors);
   checkNamedList(s.clues, 'clues', errors, { allowEmpty: false });
   checkNamedList(s.decoys, 'decoys', errors, { allowEmpty: true });
   return errors;
+}
+
+const DEFAULT_OPTIONS = { hintPenalty: { enabled: false, points: 0 }, timeLimit: { enabled: false, seconds: 0 } };
+const DEFAULT_CHARACTER = { name: '진행자 하린', image: 'assets/characters/host-harin.png' };
+
+/**
+ * 사건 파일 → 엔진 형식. variants에 펼친 변형을 모두 담고, 위쪽 값은 첫 변형과 같다.
+ * - 위쪽에 answerRules가 있으면 그것이 첫 변형 'base' (WU-15까지의 파일 형식)
+ * - variants에는 간단 양식으로 적는다 (docs/guide-add-case.md)
+ * @returns {{ scenario: object|null, errors: string[] }}
+ */
+export function compileScenario(data) {
+  if (!isObject(data)) return { scenario: null, errors: ['시나리오는 JSON 객체여야 합니다'] };
+  const errors = [];
+  for (const key of Object.keys(data)) if (!TOP_KEYS.includes(key)) errors.push(`${key}: 알 수 없는 항목입니다`);
+  if (!isText(data.summary)) errors.push('summary: 사건 카드에 쓸 한 줄 요약이 있어야 합니다');
+  if (data.variants !== undefined && !Array.isArray(data.variants)) errors.push('variants: 배열이어야 합니다');
+  const shared = { options: DEFAULT_OPTIONS, character: DEFAULT_CHARACTER, maxTurns: 20, ...data };
+  if (!Array.isArray(shared.closeups)) errors.push('closeups: 배열이어야 합니다 (없으면 [])');
+  if (errors.length) return { scenario: null, errors };
+
+  const variants = [];
+  if (data.answerRules !== undefined) {
+    const { variants: _v, people: _p, ...base } = shared;
+    errors.push(...validateScenario(base));
+    variants.push({ ...base, variantId: BASE_VARIANT });
+  } else {
+    for (const key of CONTENT_KEYS) if (data[key] !== undefined) errors.push(`${key}: answerRules 없이 위쪽에 둘 수 없습니다 (variants 안에 적으세요)`);
+  }
+
+  const compact = [];
+  const seen = new Set(variants.map((v) => v.variantId));
+  (data.variants ?? []).forEach((raw, i) => {
+    const p = `variants[${i}]${raw?.id ? `(${raw.id})` : ''}`;
+    const shape = isObject(raw) ? checkCompactShape(shared, raw) : ['객체여야 합니다'];
+    if (shape.length === 0 && seen.has(raw.id)) shape.push(`id "${raw.id}"가 중복됩니다`);
+    if (shape.length > 0) {
+      errors.push(...shape.map((x) => `${p}.${x}`));
+      return;
+    }
+    seen.add(raw.id);
+    const compiled = compileVariant(shared, raw);
+    const { variantId: _id, ...flat } = compiled;
+    errors.push(...validateScenario(flat).map((x) => `${p}.${x}`));
+    variants.push(compiled);
+    compact.push({ raw, compiled });
+  });
+  if (variants.length === 0) errors.push('variants: 변형이 1개 이상 있어야 합니다');
+  if (errors.length === 0) errors.push(...checkVariantLogic(shared, compact));
+  if (errors.length) return { scenario: null, errors };
+  return { scenario: { ...variants[0], summary: data.summary, variants }, errors };
 }
 
 function deepFreeze(obj) {
@@ -324,13 +392,13 @@ export function loadScenarioFile(filePath) {
   } catch (err) {
     throw new ScenarioError(source, [`JSON을 읽을 수 없습니다: ${err.message}`]);
   }
-  const errors = validateScenario(data);
+  const { scenario, errors } = compileScenario(data);
   const expectedId = source.replace(/\.json$/i, '');
   if (errors.length === 0 && data.id !== expectedId) {
     errors.push(`id: 파일 이름과 같아야 합니다 (기대 "${expectedId}", 실제 "${data.id}")`);
   }
   if (errors.length > 0) throw new ScenarioError(source, errors);
-  return deepFreeze(data);
+  return deepFreeze(scenario);
 }
 
 /**

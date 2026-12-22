@@ -334,8 +334,8 @@ async function apiChecks(A, B) {
 
   section('최종 추리·판정 3종 (N-12, N-13, X-27)');
   const ACC = {
-    perfect: { culprit: '동업자 서지안', method: '탬퍼로 내리쳤고 물을 뿌려 사고처럼 위장했다', contradiction: '23:40 영수증 두 잔' },
-    partial: { culprit: '서지안', method: '독을 탔다', contradiction: '립스틱 묻은 컵' },
+    perfect: { culprit: '동업자 서지안', motive: '장부로 횡령이 들켜서', method: '탬퍼로 내리쳤다', cover: '바닥에 물을 뿌려 사고처럼 꾸몄다', contradiction: '23:40 영수증 두 잔' },
+    partial: { culprit: '서지안', motive: '장부로 횡령이 들켜서', method: '독을 탔다', contradiction: '립스틱 묻은 컵' },
     unsolved: { culprit: '이준호', method: '', contradiction: '' },
   };
   for (const [k, v] of Object.entries(ACC)) check('N-12', `로컬 엔진도 ${k} 판정`, judgeFinal(scenario, v).verdict === k);
@@ -345,7 +345,7 @@ async function apiChecks(A, B) {
     accRaces.map((r) => r.status).join());
   const fin = accRaces.find((r) => r.status === 200);
   check('N-12', '정답 3항목 → perfect (끼워 넣은 verdict 무시)', fin?.json.verdict === 'perfect');
-  check('N-13', '결과에 항목별 충족·진실·단서·미끼 해설', fin && Object.keys(fin.json.itemResults).length === 3 &&
+  check('N-13', '결과에 항목별 충족·진실·단서·미끼 해설', fin && Object.keys(fin.json.itemResults).length === 5 &&
     typeof fin.json.truth === 'string' && fin.json.clueExplanations.length === scenario.clues.length && fin.json.decoyExplanations.length === scenario.decoys.length);
   check('N-13', '결과에도 판정 키워드·답 규칙 없음', !['answerRules', 'final', 'keywords', 'groups', 'combos'].some((k) => allKeys(fin?.json).has(k)));
   const done = await call('GET', `/api/games/${gid}`, { token: A.token });
@@ -359,7 +359,7 @@ async function apiChecks(A, B) {
     const f = await call('POST', `/api/games/${g.id}/finalize`, { token: B.token, body: { phase: 'done' } });
     check('N-11', `5턴에 최종 추리하기 → accusing (${verdict} 판)`, f.status === 200 && f.json.phase === 'accusing' && f.json.turn === 5);
     const r = await call('POST', `/api/games/${g.id}/accusation`, { token: B.token, body: acc });
-    check('N-12', `${verdict === 'partial' ? '2항목' : '0~1항목'} → ${verdict}`, r.json?.verdict === verdict, r.json?.verdict);
+    check('N-12', `${verdict === 'partial' ? '3항목' : '0~2항목'} → ${verdict}`, r.json?.verdict === verdict, r.json?.verdict);
   }
   const g3 = (await call('POST', '/api/games', { token: B.token, body: { scenarioId: SCENARIO_ID } })).json;
   check('N-15', '끝난 뒤 다시 시작 → 1턴부터 새 판', g3.turn === 0 && g3.remaining === 20);

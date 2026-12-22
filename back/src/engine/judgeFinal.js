@@ -1,11 +1,14 @@
 // 최종 추리 판정 (PRD 4.4, R8~R9, TECH_SPEC 8).
-// 항목: culprit(범인), method(범행 방식), contradiction(결정적 모순)
+// 항목: culprit(범인), motive(동기), method(범행 방법), cover(은폐), contradiction(결정적 단서) — WU-17에서 5개로 늘림
 // 조건: any = 키워드 1개 이상 포함 / allGroups = 그룹마다 1개 이상 포함
-// 충족 3 = perfect, 2 = partial, 1 이하 = unsolved. 빈 칸은 미충족.
+// 모두 충족 = perfect, 60% 이상(5개 중 3개) = partial, 나머지 = unsolved. 빈 칸은 미충족.
 
 import { normalize, findKeywords } from './normalize.js';
 
-export const FINAL_ITEMS = Object.freeze(['culprit', 'method', 'contradiction']);
+export const FINAL_ITEMS = Object.freeze(['culprit', 'motive', 'method', 'cover', 'contradiction']);
+
+/** 이 시나리오가 묻는 항목 */
+export const finalKeys = (scenario) => FINAL_ITEMS.filter((k) => scenario?.final?.[k]);
 
 function checkCondition(cond, text) {
   if (!cond) throw new Error('final 조건이 없습니다');
@@ -23,10 +26,10 @@ function checkCondition(cond, text) {
 }
 
 /**
- * @param {object} scenario  final: { culprit, method, contradiction }
- * @param {{ culprit?: string, method?: string, contradiction?: string }} input
+ * @param {object} scenario  final: { culprit, motive, method, cover, contradiction }
+ * @param {Record<string, string>} input
  * @returns {{
- *   items: Record<'culprit'|'method'|'contradiction', { met: boolean, matched: string[] }>,
+ *   items: Record<string, { met: boolean, matched: string[] }>,
  *   metCount: number,
  *   verdict: 'perfect'|'partial'|'unsolved'
  * }}
@@ -34,7 +37,8 @@ function checkCondition(cond, text) {
 export function judgeFinal(scenario, input = {}) {
   const items = {};
   let metCount = 0;
-  for (const key of FINAL_ITEMS) {
+  const keys = finalKeys(scenario);
+  for (const key of keys) {
     const text = normalize(input?.[key]);
     const result = text
       ? checkCondition(scenario?.final?.[key], text)
@@ -42,6 +46,6 @@ export function judgeFinal(scenario, input = {}) {
     items[key] = result;
     if (result.met) metCount += 1;
   }
-  const verdict = metCount === 3 ? 'perfect' : metCount === 2 ? 'partial' : 'unsolved';
+  const verdict = keys.length > 0 && metCount === keys.length ? 'perfect' : metCount >= Math.ceil(keys.length * 0.6) && metCount > 0 ? 'partial' : 'unsolved';
   return { items, metCount, verdict };
 }

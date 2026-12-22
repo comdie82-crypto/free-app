@@ -122,17 +122,23 @@ describe('최종 판정 예시', () => {
   const answerExamples = [
     {
       culprit: '동업자 서지안',
-      method: '탬퍼로 뒤통수를 내리친 뒤 바닥에 물을 뿌려 사고처럼 꾸몄다',
+      motive: '장부로 횡령이 들켜서',
+      method: '탬퍼로 뒤통수를 내리쳤다',
+      cover: '바닥에 물을 뿌려 사고처럼 꾸몄다',
       contradiction: '마감 후 23:40 아메리카노 2잔 영수증과 립스틱 묻은 컵',
     },
     {
       culprit: '서지안',
-      method: '둔기로 때려 죽이고 미끄러진 사고로 위장',
+      motive: '카페 돈을 빼돌린 걸 신고당할까 봐',
+      method: '둔기로 때려 죽였다',
+      cover: '미끄러진 사고로 위장',
       contradiction: '대걸레가 바싹 말라 있다',
     },
     {
       culprit: '공동대표',
-      method: '탬퍼로 쳤고 물을 뿌려 연출했다',
+      motive: '공금 횡령',
+      method: '탬퍼로 쳤다',
+      cover: '녹화기 플러그를 뽑고 도구를 씻었다',
       contradiction: 'CCTV 녹화기 플러그가 뽑혀 있음',
     },
   ];
@@ -141,13 +147,14 @@ describe('최종 판정 예시', () => {
     test(`정답 입력 → perfect: ${input.culprit}`, () => {
       const r = judgeFinal(cafe, input);
       assert.equal(r.verdict, 'perfect', JSON.stringify(r.items));
-      assert.equal(r.metCount, 3);
+      assert.equal(r.metCount, 5);
     });
   }
 
-  test('범인·모순만 맞힘 → partial', () => {
+  test('범인·동기·단서만 맞힘 (3/5) → partial', () => {
     const r = judgeFinal(cafe, {
       culprit: '서지안',
+      motive: '장부로 횡령이 들켜서',
       method: '독을 탔다',
       contradiction: '우산꽂이의 젖은 우산',
     });
@@ -155,20 +162,25 @@ describe('최종 판정 예시', () => {
     assert.equal(r.items.method.met, false);
   });
 
-  test('범행 방식은 도구만 있고 위장이 없으면 미충족 → partial', () => {
+  test('은폐를 못 쓰면 은폐만 미충족 (4/5) → partial', () => {
     const r = judgeFinal(cafe, {
       culprit: '동업자',
+      motive: '장부로 횡령이 들켜서',
       method: '탬퍼로 때렸다',
+      cover: '모르겠다',
       contradiction: '의자 두 개가 내려져 있음',
     });
     assert.equal(r.verdict, 'partial');
-    assert.equal(r.items.method.met, false);
+    assert.equal(r.metCount, 4);
+    assert.equal(r.items.cover.met, false);
   });
 
   test('범인을 틀림 → partial', () => {
     const r = judgeFinal(cafe, {
       culprit: '직원 이준호',
-      method: '탬퍼로 때리고 사고처럼 위장',
+      motive: '장부로 횡령이 들켜서',
+      method: '탬퍼로 때렸다',
+      cover: '바닥에 물을 뿌려 사고처럼 꾸몄다',
       contradiction: '영수증',
     });
     assert.equal(r.verdict, 'partial');

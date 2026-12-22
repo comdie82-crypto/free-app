@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="쓰러진 선반: 볼트는 단단히 조여 있다, 뒤쪽에 손으로 민 흙 자국">
+  <defs><radialGradient id="light" cx="0.5" cy="0.4" r="0.8"><stop offset="0" stop-color="#ffe2b8" stop-opacity="0.1"/><stop offset="1" stop-color="#000" stop-opacity="0.5"/></radialGradient></defs>
+  <rect width="800" height="600" fill="#26313a"/>
+  <path d="M0 90 H800 M0 230 H800 M0 390 H800 M0 520 H800" stroke="#1b242b" stroke-width="4"/>
+  <ellipse cx="400" cy="340" rx="290" ry="26" fill="#000" opacity="0.35"/>
+    <g><g transform="rotate(14 400 215)"><path d="M230 70 h22 v270 h-22z M548 70 h22 v270 h-22z" fill="#7b583a" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M230 110 h340 v18 h-340z" fill="#94693f" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M230 200 h340 v18 h-340z" fill="#94693f" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M230 290 h340 v18 h-340z" fill="#94693f" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M290 66 h64 l-10 44 h-44z" fill="#b4643c" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M430 156 h64 l-10 44 h-44z" fill="#b4643c" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M170 330 l30 -34 l26 22 l24 -14 l12 30z" fill="#b4643c" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></g>
+    <g font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif"><rect x="40" y="408" width="720" height="168" rx="12" fill="#121a20" opacity="0.9" stroke="#51626d" stroke-width="3"/>
+    <text x="400" y="446" font-size="24" text-anchor="middle" fill="#e8b95c" font-weight="700">쓰러진 선반</text>
+    <text x="400" y="488" font-size="27" text-anchor="middle" fill="#d5dde2" xml:space="preserve">볼트는 단단히 조여 있다</text>
+    <text x="400" y="534" font-size="30" text-anchor="middle" fill="#ffffff" font-weight="700" xml:space="preserve">뒤쪽에 손으로 민 흙 자국</text></g>
+  <rect width="800" height="600" fill="url(#light)" pointer-events="none"/>
+</svg>

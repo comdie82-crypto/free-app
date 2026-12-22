@@ -15,7 +15,11 @@ import {
 import { hintsToReveal } from '../src/engine/hints.js';
 
 const CAFE_PATH = join(SCENARIO_DIR, 'cafe-after-hours.json');
-const base = () => JSON.parse(readFileSync(CAFE_PATH, 'utf8'));
+/** 첫 변형(엔진 형식)만. 변형 풀(variants) 검사는 variants.test.js */
+const base = () => {
+  const { variants: _v, people: _p, ...s } = JSON.parse(readFileSync(CAFE_PATH, 'utf8'));
+  return s;
+};
 
 let tmp;
 before(() => { tmp = mkdtempSync(join(tmpdir(), 'scenario-test-')); });
@@ -146,7 +150,10 @@ describe('형식이 틀린 시나리오는 거부한다', () => {
     ['final.method 없음', (s) => { delete s.final.method; }],
     ['final 조건 type 잘못됨', (s) => { s.final.culprit.type = 'some'; }],
     ['final any 키워드 비어 있음', (s) => { s.final.contradiction.keywords = []; }],
-    ['final allGroups 그룹 비어 있음', (s) => { s.final.method.groups = [['탬퍼'], []]; }],
+    ['final allGroups 그룹 비어 있음', (s) => { s.final.method = { type: 'allGroups', groups: [['탬퍼'], []] }; }],
+    ['final.motive 없음', (s) => { delete s.final.motive; }],
+    ['finalQuestions 없음', (s) => { delete s.finalQuestions; }],
+    ['finalQuestions 한 개 비어 있음', (s) => { s.finalQuestions.cover = ' '; }],
     ['clues 비어 있음', (s) => { s.clues = []; }],
     ['decoy에 explanation 없음', (s) => { delete s.decoys[0].explanation; }],
     ['알 수 없는 최상위 항목', (s) => { s.answer = '서지안'; }],

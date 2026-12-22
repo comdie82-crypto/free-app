@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="3호실 출입: 23:12  안에서 열어 줌, 23:40  열림, 카드 사용 기록 없음">
+  <defs><radialGradient id="light" cx="0.5" cy="0.4" r="0.8"><stop offset="0" stop-color="#ffe2b8" stop-opacity="0.1"/><stop offset="1" stop-color="#000" stop-opacity="0.5"/></radialGradient></defs>
+  <rect width="800" height="600" fill="#26313a"/>
+  <path d="M0 90 H800 M0 230 H800 M0 390 H800 M0 520 H800" stroke="#1b242b" stroke-width="4"/>
+  <g font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif"><rect x="84" y="64" width="632" height="452" rx="26" fill="#39454c" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="118" y="98" width="564" height="384" rx="10" fill="#0d1f1c" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="146" y="152" font-size="30" fill="#8fe0b4" font-weight="700">3호실 출입</text>
+    <path d="M146 176 H654" stroke="#2f5a4a" stroke-width="3"/>
+    <text x="146" y="236" font-size="33" text-anchor="start" fill="#e8fff2" font-weight="700" xml:space="preserve">23:12  안에서 열어 줌</text>
+    <text x="146" y="310" font-size="33" text-anchor="start" fill="#e8fff2" font-weight="700" xml:space="preserve">23:40  열림</text>
+    <text x="146" y="384" font-size="30" text-anchor="start" fill="#a7cdb9" xml:space="preserve">카드 사용 기록 없음</text>
+    <circle cx="672" cy="500" r="6" fill="#e0a13a"/></g>
+  <rect width="800" height="600" fill="url(#light)" pointer-events="none"/>
+</svg>

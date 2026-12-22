@@ -4,7 +4,7 @@
 import { createClient } from '@supabase/supabase-js';
 
 const GAME_COLUMNS =
-  'id, user_id, scenario_id, phase, turn, revealed_hints, strong_hints, difficulty, final_input, item_results, verdict, created_at, finished_at';
+  'id, user_id, scenario_id, phase, turn, revealed_hints, strong_hints, difficulty, variant_id, mode, stage, final_input, item_results, verdict, created_at, finished_at';
 
 /** DB 오류. code는 Postgres 오류 코드(예: 23505). 메시지는 응답에 넣지 않는다. */
 export class DbError extends Error {
@@ -43,11 +43,14 @@ export function createDb({ supabaseUrl, supabaseSecretKey }) {
       return data?.user?.id ? { id: data.user.id } : null;
     },
 
-    /** 내 판 목록 (시나리오 목록 화면용) */
+    /** 내 판 목록 (시나리오 목록 화면과 진행도 계산용) */
     async listGames(userId) {
       return check(
         'listGames',
-        await sb.from('games').select('id, scenario_id, phase, verdict, difficulty, updated_at').eq('user_id', userId),
+        await sb
+          .from('games')
+          .select('id, scenario_id, phase, verdict, difficulty, variant_id, mode, stage, turn, revealed_hints, strong_hints, finished_at, updated_at')
+          .eq('user_id', userId),
       );
     },
 
@@ -73,13 +76,16 @@ export function createDb({ supabaseUrl, supabaseSecretKey }) {
       );
     },
 
-    /** 새 판 (난이도는 easy/normal/hard). 진행 중 판이 이미 있으면 DbError(code 23505) */
-    async createGame(userId, scenarioId, difficulty) {
+    /**
+     * 새 판. 진행 중 판이 이미 있으면 DbError(code 23505)
+     * @param {{ difficulty: string, variantId: string, mode: 'normal'|'cold', stage: number }} opts
+     */
+    async createGame(userId, scenarioId, { difficulty, variantId, mode, stage }) {
       return check(
         'createGame',
         await sb
           .from('games')
-          .insert({ user_id: userId, scenario_id: scenarioId, difficulty })
+          .insert({ user_id: userId, scenario_id: scenarioId, difficulty, variant_id: variantId, mode, stage })
           .select(GAME_COLUMNS)
           .single(),
       );
