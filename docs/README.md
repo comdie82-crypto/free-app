@@ -51,7 +51,7 @@
 | WU-16 | 추가 시나리오 그림 (Gemini) | WORK_UNITS WU-16, WU-14 · PRD 4.6, 4.8, 4.11 | WU-15 (WU-14도 참고) |
 | WU-17 | 변형 풀·새 사건 4개·연속 줌·진행도·재수사 | WORK_UNITS WU-17 · PRD 4.12~4.14 · TECH_SPEC 6.1, 7, 8, 9.1 · guide-add-case.md | WU-16 |
 | WU-18 | 사건 현장이 아닌 장소 사건 3개(빨래방·우체국·호텔 로비) | WORK_UNITS WU-18 · guide-add-case.md · art-prompts.md | WU-17 |
-| WU-19 | 완료 | [handoff/WU-19.md](handoff/WU-19.md) | `git log --grep "WU-19"` | 사진 그대로 확대를 10개 사건·23개 변형에 적용. 단위 543·스모크 144+52 통과, 1440×900·375px 확인. 아직 push 안 함 |
+| WU-19 | 완료 | [handoff/WU-19.md](handoff/WU-19.md) | `git log --grep "WU-19"` | 사진 그대로 확대를 10개 사건·23개 변형에 적용. 단위 543·스모크 144+52 통과, 1440×900·375px 확인. `62581e8` 배포 live |
 
 - 표에 없는 절은 **필요할 때만** 찾아 읽는다. 문서 전체를 처음부터 끝까지 읽지 않는다.
 
