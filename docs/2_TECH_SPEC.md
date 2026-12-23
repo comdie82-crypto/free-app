@@ -1,6 +1,6 @@
 # 2. 기술명세서 (TECH SPEC)
 
-> 문서 상태: v0.9 (2026-12-22) — 사건 10개·변형 23개(WU-18, 형식·API 변경 없음), 근접 사진 물건 그림 11종 추가 (이전 v0.8: 변형 풀(9.1)·games 컬럼 3개·최종 추리 5항목·진행도 API (이전 v0.7: 목록 API에 `inProgressUpdatedAt`(첫 화면 [이어하기]가 마지막에 한 판으로) (v0.6: 난이도: `games.difficulty`, API `difficulty`, 시나리오 `difficulties`, D6 (v0.5: 질문 받는 캐릭터를 진행자 하린(`host-harin.png`)으로 변경 (v0.4: 질문 20번, 강한 힌트 API·`strong_hints` 컬럼, 캐릭터·근접 사진 필드, D5))
+> 문서 상태: v1.0 (2026-12-23) — 사진 그대로 확대(9.2): `imageHd`·`detail` 추가 (이전 v0.9: 사건 10개·변형 23개(WU-18, 형식·API 변경 없음), 근접 사진 물건 그림 11종 추가 (이전 v0.8: 변형 풀(9.1)·games 컬럼 3개·최종 추리 5항목·진행도 API (이전 v0.7: 목록 API에 `inProgressUpdatedAt`(첫 화면 [이어하기]가 마지막에 한 판으로) (v0.6: 난이도: `games.difficulty`, API `difficulty`, 시나리오 `difficulties`, D6 (v0.5: 질문 받는 캐릭터를 진행자 하린(`host-harin.png`)으로 변경 (v0.4: 질문 20번, 강한 힌트 API·`strong_hints` 컬럼, 캐릭터·근접 사진 필드, D5)))
 > 이전 문서: [1_PRD.md](1_PRD.md) · 다음 문서: [3_WORK_UNITS.md](3_WORK_UNITS.md)
 
 ## 1. 전체 구성
@@ -186,7 +186,8 @@ Supabase CLI 3.7부터 `supabase init`은 `config.toml` 대신 `config.jsonc`(JS
 ```json
 {
   "id": "…", "phase": "asking", "difficulty": "normal", "turn": 3, "maxTurns": 20, "remaining": 17, "hintsTotal": 4, "hintTurns": [5, 10, 14, 17],
-  "scenario": { "title": "…", "intro": "…", "image": "assets/scenarios/cafe-after-hours.png", "sceneText": "…",
+  "scenario": { "title": "…", "intro": "…", "image": "assets/scenarios/cafe-after-hours.png",
+                "imageHd": "assets/scenarios/hd/cafe-after-hours.webp", "detail": "assets/scenarios/details/cafe-after-hours-base.svg", "sceneText": "…",
                 "character": { "name": "진행자 하린", "image": "assets/characters/host-harin.png" },
                 "closeupSpots": false,
                 "closeups": [{ "id": "receipt", "label": "영수증", "rect": { "x": 61.5, "y": 46, "w": 4, "h": 13 }, "image": "assets/scenarios/closeups/receipt.svg" }] },
@@ -274,6 +275,13 @@ DB와 상관없는 **순수 함수**로 만들어 단위 테스트한다.
 - 위쪽에 `answerRules`가 있는 파일(카페·미술관·열차)은 그 내용이 첫 변형 `base`다. 위 9장 예시가 이 형식이며 `final`에 `motive`, `cover`가 더해졌다.
 - 근접 사진 카드는 `npm run art`가 `cards`로 `front/assets/scenarios/closeups/<사건>-<변형>-<자리>.svg`를 만든다. JSON과 그림이 다르면 테스트가 실패한다.
 - 새 장면 4개도 Gemini 그림이다(1344×756 WebP). 그릴 때 쓴 글은 [art-prompts.md](art-prompts.md).
+
+### 9.2 사진 그대로 확대 (2026-12-23)
+
+- 시나리오 JSON의 `"detail": true`면 서버(`sceneDetail()`, `back/src/routes/publicState.js`)가 `scenario.imageHd`(선명한 사진)와 `scenario.detail`(글자 그림) 경로를 준다. 없으면 둘 다 `null`이고 화면은 근접 사진 방식으로 보인다.
+- `imageHd`: 1344×756 사진을 3배로 키워 다듬은 webp. `python back/scripts/scene-hd.py [사건 id…]`(Pillow 필요)로 만든다. 원래 사진의 읽을 수 없는 낙서 글자는 이때 지운다. AI 생성 표시는 지우지 않는다.
+- `detail`: 사진 좌표(1344×756)의 투명 SVG. `npm run detail`이 `back/scripts/detail-cases.mjs`(카페는 `detail-cafe.mjs`)로 `details/<사건>-<변형>.svg`와 하드용 `-hard.svg`를 만든다. `-hard`에는 배경 글자와 하드 `closeups` 자리의 글자만 들어 있다. CSP 때문에 `style` 속성은 쓰지 않는다.
+- 화면(`front/js/scene.js`)은 사진 크기를 실제로 키워 그리고, 글자 SVG의 `viewBox`를 보이는 부분에 맞춰 바꾸므로 확대해도 글자가 또렷하다. SVG를 못 받으면 근접 사진 방식으로 돌아간다.
 
 ## 10. 보안 구현
 

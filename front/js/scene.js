@@ -14,10 +14,13 @@
 // - 난이도 이지(WU-13): setSpots(closeups, { show: true })면 1.5배 이상 확대했을 때 근접 사진 위치가 은은히 빛난다.
 //   빛나는 표시는 누를 수 없고(pointer-events 없음), 여는 방법은 똑같이 살펴보기다.
 // - 키보드: 사진에 포커스가 있을 때 + / - / 0 확대·축소·원래대로, 방향키 이동, Enter는 화면 가운데를 살펴보기
+// - 사진 그대로 확대(setDetail): 글자·흔적이 처음부터 사진의 일부로 그려진 사건. 확대해도 떠오르거나 바뀌는 것이 없고
+//   누르기로 살펴보기도 없다. 글자(SVG)는 보이는 부분만 화면 해상도로 그려서 얼마나 확대해도 또렷하다.
 import { el } from './ui.js';
 
 const MIN_SCALE = 1;
 const MAX_SCALE = 4;
+const DETAIL_ZOOM = 5.5; // 사진 그대로 확대: 사진 1픽셀이 화면 5.5px이 될 때까지 (작은 글자도 읽히게)
 const REVEAL_SCALE = 2.2; // 이 배율부터 근접 사진이 떠오르기 시작
 const REVEAL_FULL = 3.2; // 이 배율이면 완전히 보인다
 const DOUBLE_TAP_SCALE = 2.5;
@@ -40,6 +43,9 @@ export function createScene({ viewport, canvas, image, markLayer, onExamine, onS
   let spots = []; // [{ id, rect: {x,y,w,h} (%) }]
   let focus = null; // 지금 들여다보는 곳 (사진 기준 %). 확대·축소의 중심점
   let peekKey = '';
+  let detail = null; // 사진 위에 얹은 글자 SVG (있으면 '사진 그대로 확대')
+  let detailSrc = '';
+  const maxScale = () => (detailSrc ? Math.max(6, (DETAIL_ZOOM * 1344) / (base.w || 1344)) : MAX_SCALE);
 
   // ---- 배치 계산 ----
 
@@ -58,18 +64,29 @@ export function createScene({ viewport, canvas, image, markLayer, onExamine, onS
   function clamp(s, x, y) {
     const W = viewport.clientWidth;
     const H = viewport.clientHeight;
-    s = Math.min(MAX_SCALE, Math.max(MIN_SCALE, s));
+    s = Math.min(maxScale(), Math.max(MIN_SCALE, s));
     const w = base.w * s;
     const h = base.h * s;
-    x = w <= W ? (W - w) / 2 : Math.min(0, Math.max(W - w, x));
-    y = h <= H ? (H - h) / 2 : Math.min(0, Math.max(H - h, y));
+    // 사진 그대로 확대에서는 가장자리 물건도 위·아래 버튼에 가리지 않는 곳까지 끌어올 수 있게 여유를 둔다
+    const room = (size, extra) => (detailSrc ? Math.min(size, Math.max(0, extra)) : 0);
+    x = w <= W ? (W - w) / 2 : Math.min(room(24, w - W), Math.max(W - w - room(64, w - W), x));
+    y = h <= H ? (H - h) / 2 : Math.min(room(90, h - H), Math.max(H - h - room(150, h - H), y));
     return { s, x, y };
   }
 
   function apply() {
-    canvas.style.transform = `translate3d(${cur.x}px, ${cur.y}px, 0) scale(${cur.s})`;
-    // 확대가 커져도 살펴보기 표시 크기가 그대로이게
-    canvas.style.setProperty('--inv-scale', String(1 / cur.s));
+    if (detailSrc) {
+      // 크기를 실제로 키워 그려야 확대해도 사진이 뭉개지지 않는다
+      canvas.style.width = `${base.w * cur.s}px`;
+      canvas.style.height = `${base.h * cur.s}px`;
+      canvas.style.transform = `translate3d(${cur.x}px, ${cur.y}px, 0)`;
+      if (detail && base.w) {
+        const k = detail.unit / (base.w * cur.s); // 화면 1px이 사진 좌표로 얼마인지
+        detail.svg.setAttribute('viewBox', `${-cur.x * k} ${-cur.y * k} ${viewport.clientWidth * k} ${viewport.clientHeight * k}`);
+      }
+    } else canvas.style.transform = `translate3d(${cur.x}px, ${cur.y}px, 0) scale(${cur.s})`;
+    // 확대가 커져도 살펴보기 표시 크기가 그대로이게 (사진 그대로 확대는 canvas에 scale이 없다)
+    canvas.style.setProperty('--inv-scale', String(detailSrc ? 1 : 1 / cur.s));
     markLayer.classList.toggle('spots-visible', cur.s >= EXAMINE_SCALE);
     if (onScaleChange) onScaleChange(cur.s);
     updatePeek();
@@ -83,7 +100,7 @@ export function createScene({ viewport, canvas, image, markLayer, onExamine, onS
   }
 
   function updatePeek() {
-    if (!onPeek) return;
+    if (!onPeek || detailSrc) return;
     const hit = focus && cur.s > REVEAL_SCALE ? spotAt(focus.x, focus.y) : null;
     const amount = hit ? Math.min(1, (cur.s - REVEAL_SCALE) / (REVEAL_FULL - REVEAL_SCALE)) : 0;
     const key = hit ? `${hit.id}:${amount.toFixed(3)}` : '';
@@ -126,7 +143,7 @@ export function createScene({ viewport, canvas, image, markLayer, onExamine, onS
   function zoomAround(px, py, newS, from = target) {
     const cx = (px - from.x) / from.s;
     const cy = (py - from.y) / from.s;
-    const s = Math.min(MAX_SCALE, Math.max(MIN_SCALE, newS));
+    const s = Math.min(maxScale(), Math.max(MIN_SCALE, newS));
     return { s, x: px - s * cx, y: py - s * cy };
   }
 
@@ -236,7 +253,7 @@ export function createScene({ viewport, canvas, image, markLayer, onExamine, onS
     }
     lastTap = { t: now, x: p.x, y: p.y };
     clearTimeout(tapTimer);
-    if (cur.s >= EXAMINE_SCALE) tapTimer = setTimeout(() => examine(p), DOUBLE_TAP_MS);
+    if (!detailSrc && cur.s >= EXAMINE_SCALE) tapTimer = setTimeout(() => examine(p), DOUBLE_TAP_MS);
   }
 
   /** 화면 좌표 p를 사진 기준 %로 바꿔 그 자리를 살펴본다. */
@@ -283,7 +300,7 @@ export function createScene({ viewport, canvas, image, markLayer, onExamine, onS
     else if (e.key === 'ArrowUp') animateTo(target.s, target.x, target.y + step);
     else if (e.key === 'ArrowDown') animateTo(target.s, target.x, target.y - step);
     else if (e.key === 'Enter' || e.key === ' ') {
-      if (cur.s >= EXAMINE_SCALE) examine({ x: W / 2, y: H / 2 });
+      if (!detailSrc && cur.s >= EXAMINE_SCALE) examine({ x: W / 2, y: H / 2 });
     } else return;
     e.preventDefault();
   });
@@ -334,7 +351,31 @@ export function createScene({ viewport, canvas, image, markLayer, onExamine, onS
     }
   }
 
+  /** 사진에 그려 넣은 글자·흔적 (사진 좌표의 SVG). 없으면 원래 방식(근접 사진)으로 돌아간다 */
+  async function setDetail(src = '') {
+    if (src === detailSrc) return;
+    detailSrc = src;
+    detail?.svg.remove();
+    detail = null;
+    canvas.classList.toggle('true-zoom', Boolean(src));
+    layout();
+    if (!src) return;
+    let doc = null;
+    try {
+      const res = await fetch(src);
+      if (res.ok) doc = new DOMParser().parseFromString(await res.text(), 'image/svg+xml');
+    } catch { /* 아래에서 근접 사진 방식으로 */ }
+    if (src !== detailSrc) return;
+    if (doc?.documentElement.nodeName !== 'svg') { setDetail(''); return; } // 못 받으면 근접 사진 방식으로 단서를 볼 수 있게 (다음 화면 갱신 때 다시 받는다)
+    const svg = document.importNode(doc.documentElement, true);
+    svg.setAttribute('class', 'scene-detail');
+    svg.setAttribute('aria-hidden', 'true');
+    detail = { svg, unit: svg.viewBox.baseVal.width };
+    viewport.append(svg);
+    apply();
+  }
+
   new ResizeObserver(() => layout()).observe(viewport);
 
-  return { setImage, setSpots, reset, zoomBy, getScale: () => cur.s };
+  return { setImage, setDetail, setSpots, reset, zoomBy, getScale: () => cur.s };
 }

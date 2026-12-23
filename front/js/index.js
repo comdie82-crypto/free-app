@@ -77,9 +77,9 @@ function coldCase(scenarios) {
 function difficultyDetail(d) {
   if (!Number.isInteger(d.hintCount)) return '';
   const strong = d.strongHintCount > 0 ? `강한 힌트 ${d.strongHintCount}개(하나에 질문 ${d.strongHintCost}번)` : '강한 힌트 없음';
-  // 사건마다 근접 사진 개수가 달라서 개수 대신 방식만 적는다 (사건은 시작 뒤에 정해짐)
-  const closeups = d.closeupCount > 0 ? ` · 근접 사진${d.closeupSpots ? ', 위치 표시' : ''}` : '';
-  return `질문 20번 · 자동 힌트 ${d.hintCount}개 · ${strong}${closeups}`;
+  // 사진에서 달라지는 점만 적는다: 이지는 살펴볼 곳 표시, 하드는 글자가 보이는 곳이 적음
+  const picture = d.closeupSpots ? ' · 살펴볼 곳 표시' : d.id === 'hard' ? ' · 사진 속 글자 적음' : '';
+  return `질문 20번 · 자동 힌트 ${d.hintCount}개 · ${strong}${picture}`;
 }
 
 function lock(on) {

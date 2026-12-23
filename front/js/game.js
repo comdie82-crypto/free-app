@@ -290,7 +290,8 @@ function render(next) {
   if (prevPhase && prevPhase !== state.phase) sheetHidden = false;
 
   $('#caseTitle').textContent = state.scenario.title;
-  scene.setImage(state.scenario.image, state.scenario.sceneText || '사건 현장 사진');
+  scene.setDetail(state.scenario.detail || ''); // 글자가 그려진 사건이면 사진 그대로 확대
+  scene.setImage(state.scenario.imageHd || state.scenario.image, state.scenario.sceneText || '사건 현장 사진');
   scene.setSpots(state.scenario.closeups, { show: state.scenario.closeupSpots === true }); // 이지만 위치 표시
   $('#difficultyBadge').textContent = levelText();
   $('#viewport').setAttribute('aria-label', `사건 현장 사진. ${state.scenario.sceneText || ''}`);

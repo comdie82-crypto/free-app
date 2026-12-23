@@ -17,7 +17,7 @@ import {
 export const SCENARIO_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'scenarios');
 
 const TOP_KEYS = [
-  'id', 'title', 'intro', 'image', 'sceneText', 'maxTurns', 'options',
+  'id', 'title', 'intro', 'image', 'detail', 'sceneText', 'maxTurns', 'options',
   'answerRules', 'hints', 'strongHints', 'strongHintCost', 'character', 'closeups', 'difficulties',
   'final', 'finalQuestions', 'truth', 'clues', 'decoys',
   'summary', 'people', 'variants', // WU-17: 변형 풀 (engine/variants.js)
@@ -303,6 +303,7 @@ export function validateScenario(s) {
   if (typeof s.image !== 'string' || !IMAGE_PATTERN.test(s.image)) {
     errors.push('image: assets/scenarios/<이름>.svg 형식의 경로여야 합니다');
   }
+  if (s.detail !== undefined && typeof s.detail !== 'boolean') errors.push('detail: true/false여야 합니다 (글자를 그린 그림이 있으면 true)');
   // DB games.turn 상한(50)과 맞춘다
   if (!isInt(s.maxTurns, 1, MAX_TURNS_LIMIT)) errors.push(`maxTurns: 1~${MAX_TURNS_LIMIT} 사이의 정수여야 합니다`);
 

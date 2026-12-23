@@ -7,7 +7,7 @@
 | 새 변형 | `back/scenarios/<사건 id>.json`의 `variants` 배열에 하나 추가 |
 | 새 사건 | `back/scenarios/<새 id>.json` 새 파일 + `front/assets/scenarios/<새 id>.webp`(또는 png) 장면 그림 |
 
-순서: JSON 쓰기 → `cd back` → `npm run art`(근접 사진 카드 그림 생성) → `npm test`(검사). 서버도 켜질 때 같은 검사를 하고, 틀리면 이유를 적고 시작하지 않는다.
+순서: JSON 쓰기 → `cd back` → `npm run art`(근접 사진 카드 그림 생성) → 글자 그림(2.1) → `npm test`(검사). 서버도 켜질 때 같은 검사를 하고, 틀리면 이유를 적고 시작하지 않는다.
 
 ## 1. 새 변형: `variants`에 넣을 필드
 
@@ -77,6 +77,16 @@
 
 - 장면 그림에는 `closeups`의 물건이 **모든 변형에서 말이 되게** 평범한 모습으로 보여야 한다. 자세한 차이는 카드가 보여 준다.
 - 카페·미술관·열차는 예전 형식(위쪽에 `answerRules`가 있음)이라 그 내용이 첫 변형 `base`가 된다. 이 세 사건도 새 변형은 똑같이 `variants`에 넣는다.
+
+### 2.1 사진에 글자·흔적 그려 넣기
+
+게임은 사진을 그대로 확대해 글자를 읽는 방식이다(PRD 4.15). 새 사건이나 새 변형은 카드와 함께 이 그림도 만든다.
+
+1. JSON의 `image` 아래에 `"detail": true`를 넣는다.
+2. 새 장면이면 `python back/scripts/scene-hd.py <사건 id>`로 선명한 사진을 만든다. 사진에 읽을 수 없는 낙서 글자가 있으면 그 자리를 스크립트의 `ERASE`에 적는다.
+3. `back/scripts/detail-cases.mjs`에 변형마다 `closeups` 자리별로 글자와 흔적을 그린다. 배경 물건의 글자는 `everywhere`에 넣는다. 단서에만 글자가 있으면 티가 나므로 미끼·배경에도 넣는다.
+4. `cd back && npm run detail` → `npm test`.
+5. 화면 확인: 목업 화면 주소에 `&case=<사건>&v=<변형>`을 붙이면 그 그림이 보인다.
 
 ## 3. 자동 검사가 보는 것
 

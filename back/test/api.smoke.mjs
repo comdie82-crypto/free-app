@@ -224,8 +224,8 @@ async function run() {
     Object.keys(start.json).sort().join() ===
       'difficulty,finalQuestions,hintTurns,hints,hintsTotal,history,id,maxTurns,mode,phase,remaining,scenario,stage,strongHintCost,strongHints,strongHintsLeft,turn',
     Object.keys(start.json).join());
-  check('scenario 키는 title·intro·image·sceneText·character·closeupSpots·closeups만',
-    Object.keys(start.json.scenario).sort().join() === 'character,closeupSpots,closeups,image,intro,sceneText,title');
+  check('scenario 키는 title·intro·image·imageHd·detail·sceneText·character·closeupSpots·closeups만',
+    Object.keys(start.json.scenario).sort().join() === 'character,closeupSpots,closeups,detail,image,imageHd,intro,sceneText,title');
   check('WU-13: 난이도 없이 시작하면 노멀 (옛 화면 호환), 힌트 4칸·위치 표시 없음',
     start.json.difficulty === 'normal' && start.json.hintsTotal === 4 && start.json.scenario.closeupSpots === false);
   check('character = 진행자 하린 + 이미지 경로',

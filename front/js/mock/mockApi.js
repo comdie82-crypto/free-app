@@ -105,6 +105,8 @@ function publicState(game, games = []) {
       title: s.title,
       intro: s.intro,
       image: s.image,
+      imageHd: s.imageHd,
+      detail: s.detail,
       sceneText: s.sceneText,
       character: { ...s.character },
       closeupSpots: s.closeupSpots === true,

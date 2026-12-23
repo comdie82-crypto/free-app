@@ -32,6 +32,19 @@ export function openStrongHints(scenario, opened) {
 }
 
 /**
+ * '사진 그대로 확대'에 쓰는 파일: 선명한 사진과 그 위에 그려 넣은 글자·흔적 (WU-19).
+ * 하드는 글자가 보이는 자리가 적은 그림(-hard)을 쓴다. detail이 없는 사건은 근접 사진 방식으로 보인다.
+ */
+export function sceneDetail(scenario) {
+  if (scenario.detail !== true) return { imageHd: null, detail: null };
+  const level = scenario.difficulty === 'hard' ? '-hard' : '';
+  return {
+    imageHd: `assets/scenarios/hd/${scenario.id}.webp`,
+    detail: `assets/scenarios/details/${scenario.id}-${scenario.variantId}${level}.svg`,
+  };
+}
+
+/**
  * @param {object} scenario  loadAllScenarios()가 돌려준 시나리오
  * @param {object} game      games 행
  * @param {{ turn: number, question: string, answer: string }[]} questions
@@ -53,6 +66,7 @@ export function publicState(scenario, game, questions, progress = null) {
       title: scenario.title,
       intro: scenario.intro,
       image: scenario.image,
+      ...sceneDetail(scenario),
       sceneText: scenario.sceneText,
       character: { name: scenario.character.name, image: scenario.character.image },
       closeupSpots: scenario.closeupSpots === true,

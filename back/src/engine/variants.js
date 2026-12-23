@@ -113,13 +113,14 @@ export function buildCloseups(shared, v) {
 export const cardImage = (scenarioId, variantId, closeupId) =>
   `assets/scenarios/closeups/${scenarioId}-${variantId}-${closeupId}.svg`;
 
-const SHARED_KEYS = ['id', 'title', 'summary', 'intro', 'image', 'sceneText', 'maxTurns', 'options', 'character', 'finalQuestions'];
+const SHARED_KEYS = ['id', 'title', 'summary', 'intro', 'image', 'detail', 'sceneText', 'maxTurns', 'options', 'character', 'finalQuestions'];
 
 /** 간단 양식 변형 하나를 엔진이 쓰는 시나리오로 펼친다 */
 export function compileVariant(shared, v) {
   const people = peopleOf(shared, v);
   const culprit = people.find((p) => p.id === v.culprit);
   const base = Object.fromEntries(SHARED_KEYS.map((k) => [k, v[k] ?? shared[k]]));
+  if (base.detail === undefined) delete base.detail;
   return {
     ...base,
     id: shared.id,

@@ -2,6 +2,7 @@
 // 답·힌트·정답·해설은 모두 화면 확인용으로 지어낸 것이다.
 // 캐릭터·근접 사진 위치는 그림에 보이는 것만 담은 공개 정보라 실제 화면과 같게 둔다 (WU-11 메모 표).
 const CHARACTER = { name: '진행자 하린', image: 'assets/characters/host-harin.png' };
+const VIEW = new URLSearchParams(location.search);
 const CAFE_CLOSEUPS = [
   ['receipt', '영수증', 60.5, 49.5, 5.4, 28.5],
   ['memo', '계산대 메모', 69.3, 56, 3.2, 5.4],
@@ -63,6 +64,8 @@ export const MOCK_SCENARIOS = [
     title: '그림 확인용 사건 (목업 — 답은 가짜)',
     intro: '목업 화면 확인용 사건입니다. 그림만 실제 그림이고,\n도입부·답·힌트·정답·해설은 모두 가짜입니다.',
     image: 'assets/scenarios/cafe-after-hours.png',
+    imageHd: `assets/scenarios/hd/${VIEW.get('case') || 'cafe-after-hours'}.webp`,
+    detail: `assets/scenarios/details/${VIEW.get('case') || 'cafe-after-hours'}-${VIEW.get('v') || 'base'}.svg`, // 확인용: ?case=사건&v=변형
     sceneText: '목업 장면 설명',
     maxTurns: 20,
     strongHintCost: 2,
