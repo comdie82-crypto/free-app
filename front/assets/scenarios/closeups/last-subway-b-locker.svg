@@ -1,16 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="보관함 속 봉투: 맡긴 시각 23:25, 내용: 새 제품 기획안 원본, 받는 곳: 경쟁사 '다온전자', 내일 아침 찾아갈 것">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="열린 보관함: 서류 가방과 접은 외투, 이름표: '배성우'">
   <defs><radialGradient id="light" cx="0.5" cy="0.4" r="0.8"><stop offset="0" stop-color="#ffe2b8" stop-opacity="0.1"/><stop offset="1" stop-color="#000" stop-opacity="0.5"/></radialGradient></defs>
   <rect width="800" height="600" fill="#26313a"/>
   <path d="M0 90 H800 M0 230 H800 M0 390 H800 M0 520 H800" stroke="#1b242b" stroke-width="4"/>
-  <g transform="rotate(-2 400 300)" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif">
-    <rect x="124" y="54" width="572" height="506" fill="#000" opacity="0.35"/>
-    <rect x="114" y="44" width="572" height="506" fill="#f5f0e2" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
-    <text x="400" y="112" font-size="34" text-anchor="middle" font-weight="700" fill="#2b2b2b">보관함 속 봉투</text>
-    <path d="M150 140 H650" stroke="#9a927e" stroke-width="3" stroke-dasharray="8 7"/>
-    <text x="154" y="200" font-size="30" text-anchor="start" fill="#3a3833" xml:space="preserve">맡긴 시각 23:25</text>
-    <text x="154" y="266" font-size="33" text-anchor="start" fill="#141210" font-weight="700" xml:space="preserve">내용: 새 제품 기획안 원본</text>
-    <text x="154" y="332" font-size="33" text-anchor="start" fill="#141210" font-weight="700" xml:space="preserve">받는 곳: 경쟁사 '다온전자'</text>
-    <text x="154" y="398" font-size="30" text-anchor="start" fill="#3a3833" xml:space="preserve">내일 아침 찾아갈 것</text>
-    </g>
+  <ellipse cx="400" cy="340" rx="290" ry="26" fill="#000" opacity="0.35"/>
+    <g><path d="M340 122 v-34 q0 -18 18 -18 h84 q18 0 18 18 v34" fill="none" stroke="#10161b" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><path d="M220 122 h360 q14 0 14 14 v186 q0 14 -14 14 h-360 q-14 0 -14 -14 v-186 q0 -14 14 -14z" fill="#8a5a34" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M276 122 h32 v214 h-32z M492 122 h32 v214 h-32z" fill="#5f3b20" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><rect x="372" y="146" width="56" height="34" rx="5" fill="#d9ab45" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M226 196 h44 M314 196 h172 M530 196 h44" fill="none" stroke="#5f3b20" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif"><rect x="40" y="408" width="720" height="168" rx="12" fill="#121a20" opacity="0.9" stroke="#51626d" stroke-width="3"/>
+    <text x="400" y="446" font-size="24" text-anchor="middle" fill="#e8b95c" font-weight="700">열린 보관함</text>
+    <text x="400" y="488" font-size="30" text-anchor="middle" fill="#ffffff" font-weight="700" xml:space="preserve">서류 가방과 접은 외투</text>
+    <text x="400" y="534" font-size="27" text-anchor="middle" fill="#d5dde2" xml:space="preserve">이름표: '배성우'</text></g>
   <rect width="800" height="600" fill="url(#light)" pointer-events="none"/>
 </svg>

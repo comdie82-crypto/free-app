@@ -1,14 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="꽃바구니 카드: 독주회를 축하합니다, - 조율사 노태식, 배달 시각: 오후 4시">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="꽃바구니의 편지: '손목은 좀 어떻소?', '1년째 빠른 곡은 못 치니 걱정이오. 조율사'">
   <defs><radialGradient id="light" cx="0.5" cy="0.4" r="0.8"><stop offset="0" stop-color="#ffe2b8" stop-opacity="0.1"/><stop offset="1" stop-color="#000" stop-opacity="0.5"/></radialGradient></defs>
   <rect width="800" height="600" fill="#26313a"/>
   <path d="M0 90 H800 M0 230 H800 M0 390 H800 M0 520 H800" stroke="#1b242b" stroke-width="4"/>
-  <g transform="rotate(3 400 300)" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif">
-    <rect x="146" y="86" width="524" height="440" fill="#000" opacity="0.35"/>
-    <path d="M136 76 H660 V470 L614 516 H136 Z" fill="#ecd683" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M660 470 H614 V516 Z" fill="#c9b060" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
-    <text x="172" y="140" font-size="26" fill="#7a6521" font-weight="700">꽃바구니 카드</text>
-    <text x="172" y="212" font-size="34" text-anchor="start" fill="#40361a" xml:space="preserve">독주회를 축하합니다</text>
-    <text x="172" y="288" font-size="34" text-anchor="start" fill="#40361a" xml:space="preserve">- 조율사 노태식</text>
-    <text x="172" y="364" font-size="34" text-anchor="start" fill="#40361a" xml:space="preserve">배달 시각: 오후 4시</text>
-    </g>
+  <ellipse cx="400" cy="340" rx="290" ry="26" fill="#000" opacity="0.35"/>
+    <g><path d="M400 330 Q392 250 404 180" fill="none" stroke="#4d7a48" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M400 300 Q330 280 318 226 Q376 236 400 300z" fill="#5c8f55" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><g stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="404" cy="104" rx="34" ry="52" fill="#4a7fd0" transform="rotate(0 404 158)"/><ellipse cx="404" cy="104" rx="34" ry="52" fill="#4a7fd0" transform="rotate(72 404 158)"/><ellipse cx="404" cy="104" rx="34" ry="52" fill="#4a7fd0" transform="rotate(144 404 158)"/><ellipse cx="404" cy="104" rx="34" ry="52" fill="#4a7fd0" transform="rotate(216 404 158)"/><ellipse cx="404" cy="104" rx="34" ry="52" fill="#4a7fd0" transform="rotate(288 404 158)"/><circle cx="404" cy="158" r="21" fill="#e7d58a"/></g><rect x="470" y="252" width="150" height="58" fill="#f5efdf" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M486 272 h118 M486 290 h90" fill="none" stroke="#8a8375" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif"><rect x="40" y="408" width="720" height="168" rx="12" fill="#121a20" opacity="0.9" stroke="#51626d" stroke-width="3"/>
+    <text x="400" y="446" font-size="24" text-anchor="middle" fill="#e8b95c" font-weight="700">꽃바구니의 편지</text>
+    <text x="400" y="488" font-size="27" text-anchor="middle" fill="#d5dde2" xml:space="preserve">'손목은 좀 어떻소?'</text>
+    <text x="400" y="534" font-size="30" text-anchor="middle" fill="#ffffff" font-weight="700" xml:space="preserve">'1년째 빠른 곡은 못 치니 걱정이오. 조율사'</text></g>
   <rect width="800" height="600" fill="url(#light)" pointer-events="none"/>
 </svg>

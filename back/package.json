@@ -12,6 +12,7 @@
     "test": "node --test test/*.test.js",
     "art": "node scripts/build-case-art.mjs",
     "detail": "node scripts/scene-detail.mjs",
+    "preview": "node scripts/preview-server.mjs",
     "test:api": "node test/api.smoke.mjs"
   },
   "dependencies": {

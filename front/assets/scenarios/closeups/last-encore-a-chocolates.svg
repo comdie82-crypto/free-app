@@ -1,12 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="초콜릿 상자: 안쪽에 고운 땅콩 가루가 묻어 있다, 카드: '선생님, 오늘 곡 잘 들었어요'">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="초콜릿 상자: 뚜껑: '윗줄 땅콩, 아랫줄 우유. 유정', 땅콩이 박힌 것은 아랫줄에 있다, 아랫줄 두 칸이 비었다">
   <defs><radialGradient id="light" cx="0.5" cy="0.4" r="0.8"><stop offset="0" stop-color="#ffe2b8" stop-opacity="0.1"/><stop offset="1" stop-color="#000" stop-opacity="0.5"/></radialGradient></defs>
   <rect width="800" height="600" fill="#26313a"/>
   <path d="M0 90 H800 M0 230 H800 M0 390 H800 M0 520 H800" stroke="#1b242b" stroke-width="4"/>
   <ellipse cx="400" cy="340" rx="290" ry="26" fill="#000" opacity="0.35"/>
     <g><path d="M220 130 h360 v190 h-360z" fill="#5a2230" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M242 150 h316 v150 h-316z" fill="#e9dcc0" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><rect x="258" y="162" width="56" height="54" rx="8" fill="#7a4a2b" stroke="#10161b" stroke-width="4"/><rect x="258" y="232" width="56" height="54" rx="8" fill="#5b3520" stroke="#10161b" stroke-width="4"/><rect x="334" y="162" width="56" height="54" rx="27" fill="#5b3520" stroke="#10161b" stroke-width="4"/><rect x="334" y="232" width="56" height="54" rx="27" fill="#7a4a2b" stroke="#10161b" stroke-width="4"/><rect x="410" y="162" width="56" height="54" rx="8" fill="#7a4a2b" stroke="#10161b" stroke-width="4"/><rect x="486" y="162" width="56" height="54" rx="27" fill="#5b3520" stroke="#10161b" stroke-width="4"/><rect x="486" y="232" width="56" height="54" rx="27" fill="#7a4a2b" stroke="#10161b" stroke-width="4"/></g>
-    <g font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif"><rect x="40" y="408" width="720" height="168" rx="12" fill="#121a20" opacity="0.9" stroke="#51626d" stroke-width="3"/>
-    <text x="400" y="446" font-size="24" text-anchor="middle" fill="#e8b95c" font-weight="700">초콜릿 상자</text>
-    <text x="400" y="488" font-size="30" text-anchor="middle" fill="#ffffff" font-weight="700" xml:space="preserve">안쪽에 고운 땅콩 가루가 묻어 있다</text>
-    <text x="400" y="534" font-size="27" text-anchor="middle" fill="#d5dde2" xml:space="preserve">카드: '선생님, 오늘 곡 잘 들었어요'</text></g>
+    <g font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif"><rect x="40" y="362" width="720" height="214" rx="12" fill="#121a20" opacity="0.9" stroke="#51626d" stroke-width="3"/>
+    <text x="400" y="400" font-size="24" text-anchor="middle" fill="#e8b95c" font-weight="700">초콜릿 상자</text>
+    <text x="400" y="442" font-size="27" text-anchor="middle" fill="#d5dde2" xml:space="preserve">뚜껑: '윗줄 땅콩, 아랫줄 우유. 유정'</text>
+    <text x="400" y="488" font-size="30" text-anchor="middle" fill="#ffffff" font-weight="700" xml:space="preserve">땅콩이 박힌 것은 아랫줄에 있다</text>
+    <text x="400" y="534" font-size="27" text-anchor="middle" fill="#d5dde2" xml:space="preserve">아랫줄 두 칸이 비었다</text></g>
   <rect width="800" height="600" fill="url(#light)" pointer-events="none"/>
 </svg>

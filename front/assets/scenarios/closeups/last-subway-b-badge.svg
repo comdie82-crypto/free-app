@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="떨어진 사원증: 이름: 오현석 (오후 3시 분실 신고), 22:41  이 카드로 회사 문 열림">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="떨어진 사원증: '이사 배성우', 쪽지: '새 사원증, 내일부터 쓰세요'">
   <defs><radialGradient id="light" cx="0.5" cy="0.4" r="0.8"><stop offset="0" stop-color="#ffe2b8" stop-opacity="0.1"/><stop offset="1" stop-color="#000" stop-opacity="0.5"/></radialGradient></defs>
   <rect width="800" height="600" fill="#26313a"/>
   <path d="M0 90 H800 M0 230 H800 M0 390 H800 M0 520 H800" stroke="#1b242b" stroke-width="4"/>
@@ -6,7 +6,7 @@
     <g><path d="M352 150 Q250 40 400 36 Q550 40 448 150" fill="none" stroke="#3f6fae" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><rect x="376" y="132" width="48" height="26" rx="6" fill="#9aa5ab" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M290 158 h220 q12 0 12 12 v158 q0 12 -12 12 h-220 q-12 0 -12 -12 v-158 q0 -12 12 -12z" fill="#f1ecdf" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><rect x="300" y="184" width="76" height="98" fill="#b9c6cc" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="338" cy="220" r="17" fill="#5d6a73"/><path d="M308 280 q30 -56 60 0z" fill="#5d6a73"/><path d="M398 200 h98 M398 228 h98 M398 256 h64 M300 312 h196" fill="none" stroke="#8a8375" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>
     <g font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif"><rect x="40" y="408" width="720" height="168" rx="12" fill="#121a20" opacity="0.9" stroke="#51626d" stroke-width="3"/>
     <text x="400" y="446" font-size="24" text-anchor="middle" fill="#e8b95c" font-weight="700">떨어진 사원증</text>
-    <text x="400" y="488" font-size="27" text-anchor="middle" fill="#d5dde2" xml:space="preserve">이름: 오현석 (오후 3시 분실 신고)</text>
-    <text x="400" y="534" font-size="30" text-anchor="middle" fill="#ffffff" font-weight="700" xml:space="preserve">22:41  이 카드로 회사 문 열림</text></g>
+    <text x="400" y="488" font-size="30" text-anchor="middle" fill="#ffffff" font-weight="700" xml:space="preserve">'이사 배성우'</text>
+    <text x="400" y="534" font-size="27" text-anchor="middle" fill="#d5dde2" xml:space="preserve">쪽지: '새 사원증, 내일부터 쓰세요'</text></g>
   <rect width="800" height="600" fill="url(#light)" pointer-events="none"/>
 </svg>

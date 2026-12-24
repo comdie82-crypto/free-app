@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="흩어진 책: 이름표가 모두 '아래 칸'이다, 사다리 없이 손이 닿는 책">
+  <defs><radialGradient id="light" cx="0.5" cy="0.4" r="0.8"><stop offset="0" stop-color="#ffe2b8" stop-opacity="0.1"/><stop offset="1" stop-color="#000" stop-opacity="0.5"/></radialGradient></defs>
+  <rect width="800" height="600" fill="#26313a"/>
+  <path d="M0 90 H800 M0 230 H800 M0 390 H800 M0 520 H800" stroke="#1b242b" stroke-width="4"/>
+  <ellipse cx="400" cy="340" rx="290" ry="26" fill="#000" opacity="0.35"/>
+    <g><path d="M210 110 Q310 78 400 116 Q490 78 590 110 V318 Q490 288 400 326 Q310 288 210 318 Z" fill="#efe4c6" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M400 116 V326" fill="none" stroke="#10161b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M244 150 q70 -18 124 4 M244 184 q70 -18 124 4 M244 218 q70 -18 124 4 M432 154 q60 -22 124 -4 M432 188 q60 -22 124 -4 M432 222 q60 -22 124 -4" fill="none" stroke="#8a7d62" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif"><rect x="40" y="408" width="720" height="168" rx="12" fill="#121a20" opacity="0.9" stroke="#51626d" stroke-width="3"/>
+    <text x="400" y="446" font-size="24" text-anchor="middle" fill="#e8b95c" font-weight="700">흩어진 책</text>
+    <text x="400" y="488" font-size="30" text-anchor="middle" fill="#ffffff" font-weight="700" xml:space="preserve">이름표가 모두 '아래 칸'이다</text>
+    <text x="400" y="534" font-size="27" text-anchor="middle" fill="#d5dde2" xml:space="preserve">사다리 없이 손이 닿는 책</text></g>
+  <rect width="800" height="600" fill="url(#light)" pointer-events="none"/>
+</svg>

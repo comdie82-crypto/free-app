@@ -85,9 +85,9 @@ describe('데이터 검증: 어긋난 변형은 거부한다', () => {
   const broken = [
     ['용의자에 없는 범인', (v) => { v.culprit = 'nobody'; }, /people에 없는/],
     ['모범 답안에 정답 낱말이 없음', (v) => { v.method.answer = '알 수 없다'; }, /모범 답안이 완벽 해결이 아닙니다/],
-    ['힌트가 범인 이름을 말함', (v) => { v.hints[0] = '문기준을 의심하세요.'; }, /힌트에 범인 이름/],
+    ['힌트가 범인 이름을 말함', (v, file) => { v.hints[0] = `${file.people.find((p) => p.id === v.culprit).name} 씨를 의심하세요.`; }, /힌트에 범인 이름/],
     ['힌트가 3개뿐', (v) => { v.hints.pop(); }, /문장 4개/],
-    ['진실인 말을 아니요로 답함', (v) => { v.answers.no.push('희귀본을'); v.answers.combos = [{ all: [['진열장의희귀본']], answer: 'no' }]; }, /진실\(motive\)/],
+    ['진실인 말을 아니요로 답함', (v) => { v.answers.combos.unshift({ all: [[v.motive.answer]], answer: 'no' }); }, /진실\(motive\)/],
     ['근접 사진이 없는 자리의 카드', (v) => { v.cards.nowhere = v.cards.cup; }, /closeups에 없는/],
     ['모르는 항목', (v) => { v.killer = '문기준'; }, /알 수 없는 항목/],
     ['그림이 없는 근접 사진 (카드를 빼먹음)', (v) => { delete v.cards.cup; }, /image/],
@@ -95,7 +95,7 @@ describe('데이터 검증: 어긋난 변형은 거부한다', () => {
   for (const [name, mutate, message] of broken) {
     test(name, () => {
       const s = raw('old-bookshop');
-      mutate(s.variants[0]);
+      mutate(s.variants[0], s);
       const { scenario, errors } = compileScenario(s);
       assert.equal(scenario, null);
       assert.match(errors.join('\n'), message);

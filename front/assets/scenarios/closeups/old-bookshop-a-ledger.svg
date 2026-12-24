@@ -1,16 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="오늘의 장부: 16:20  소설 3권  12,000, 18:45  지도책 1권  30,000, 20:00  영업 끝, 21:00  진열장 책 다시 감정, M.G.J">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="책상 위 장부: 3월, 복순 할머니, 헌책 한 상자 5,000원, 어제, 문기준, 시집 값 8천만 원으로 정함">
   <defs><radialGradient id="light" cx="0.5" cy="0.4" r="0.8"><stop offset="0" stop-color="#ffe2b8" stop-opacity="0.1"/><stop offset="1" stop-color="#000" stop-opacity="0.5"/></radialGradient></defs>
   <rect width="800" height="600" fill="#26313a"/>
   <path d="M0 90 H800 M0 230 H800 M0 390 H800 M0 520 H800" stroke="#1b242b" stroke-width="4"/>
   <g transform="rotate(-2 400 300)" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif">
     <rect x="124" y="54" width="572" height="506" fill="#000" opacity="0.35"/>
     <rect x="114" y="44" width="572" height="506" fill="#f5f0e2" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
-    <text x="400" y="112" font-size="34" text-anchor="middle" font-weight="700" fill="#2b2b2b">오늘의 장부</text>
+    <text x="400" y="112" font-size="34" text-anchor="middle" font-weight="700" fill="#2b2b2b">책상 위 장부</text>
     <path d="M150 140 H650" stroke="#9a927e" stroke-width="3" stroke-dasharray="8 7"/>
-    <text x="154" y="200" font-size="30" text-anchor="start" fill="#3a3833" xml:space="preserve">16:20  소설 3권  12,000</text>
-    <text x="154" y="266" font-size="30" text-anchor="start" fill="#3a3833" xml:space="preserve">18:45  지도책 1권  30,000</text>
-    <text x="154" y="332" font-size="30" text-anchor="start" fill="#3a3833" xml:space="preserve">20:00  영업 끝</text>
-    <text x="154" y="398" font-size="30" text-anchor="start" fill="#141210" font-weight="700" xml:space="preserve">21:00  진열장 책 다시 감정, M.G.J</text>
+    <text x="154" y="200" font-size="30" text-anchor="start" fill="#3a3833" xml:space="preserve">3월, 복순 할머니</text>
+    <text x="154" y="266" font-size="33" text-anchor="start" fill="#141210" font-weight="700" xml:space="preserve">헌책 한 상자 5,000원</text>
+    <text x="154" y="332" font-size="30" text-anchor="start" fill="#3a3833" xml:space="preserve">어제, 문기준</text>
+    <text x="154" y="398" font-size="33" text-anchor="start" fill="#141210" font-weight="700" xml:space="preserve">시집 값 8천만 원으로 정함</text>
     </g>
   <rect width="800" height="600" fill="url(#light)" pointer-events="none"/>
 </svg>
