@@ -92,6 +92,6 @@ export const finalizeGame = (id) => request('POST', gamePath(id) + '/finalize', 
 /** POST /api/games/:id/accusation → 공개 상태 (phase: done, 결과 포함). answers: { culprit, motive, method, cover, contradiction } */
 export const submitAccusation = (id, answers) => request('POST', gamePath(id) + '/accusation', answers);
 
-export const ANSWER_LABEL = { yes: '예', no: '아니요', partial: '일부 맞음', irrelevant: '무관함' };
+export const ANSWER_LABEL = { yes: '예', no: '아니요', partial: '일부 맞음', irrelevant: '답하기 어려움' };
 export const DIFFICULTY_LABEL = { easy: '이지', normal: '노멀', hard: '하드' };
 export const VERDICT_LABEL = { perfect: '완벽 해결', partial: '부분 해결', unsolved: '미제 사건' };
