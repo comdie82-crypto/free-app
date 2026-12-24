@@ -260,30 +260,77 @@ const bookshop = (() => {
 
 // ---------------------------------------------------------------- 옥상 온실
 const greenhouse = (() => {
+  // 물건의 상태(마름·젖음, 빈 자리, 뒤바뀐 자리)로 푸는 사건 (WU-20)
   const P = '#cfc7ad';
-  const lcd = (lines) => sheet([179, 255], [210, 259], [180, 290], lines, { fill: '#a9ecc6', shadow: false, ink: '#0d3a22', sw: 0.8 });
-  const plaque = sheet([376, 486], [440, 489], [376, 514], ['*푸른 새벽', '세계에 하나뿐인 난초'], { fill: '#a89a68', a: 'middle' });
-  const size = words([528, 640], [590, 643], [528, 660], ['무쇠 10L'], { ink: '#c7cfd2', a: 'middle', o: 0.7 });
-  const page = (lines) => sheet([1170, 426], [1252, 434], [1152, 466], ['*연구 노트', ...lines], { fill: P });
-  const bolts = many([[694, 243], [806, 252], [666, 300], [790, 325], [640, 365], [775, 392]], ([x, y]) => `<circle cx="${x}" cy="${y}" r="2.400" fill="#a9adad" stroke="${INK}" stroke-width=".8"/><path d="M${x - 1.4} ${y}h2.800" stroke="${INK}" stroke-width=".6"/>`);
+  const RED = '#a3322a';
+  const lcd = (lines) => sheet([180, 255.5], [208.5, 258.5], [181, 286.5], lines, { fill: '#a9ecc6', shadow: false, ink: '#0d3a22', sw: 0.8 });
+  const plaque = sheet([376, 486], [440, 489], [376, 514], ['*푸른 새벽', '새로 만든 난초'], { fill: '#a89a68', a: 'middle' });
+  const sale = (lines) => tag(441, 417, 446, 424, 36, 17, 7, lines, { fill: P });
+  // 물뿌리개 옆면의 유리 눈금. level은 0~1
+  const gauge = (level) => `<rect x="543" y="630" width="6" height="42" rx="2.500" fill="#26343b" stroke="${INK}" stroke-width="1.100"/>`
+    + (level ? `<rect x="544" y="${671 - 40 * level}" width="4" height="${40 * level}" rx="1.500" fill="#8ec3dc" fill-opacity=".9"/>` : '')
+    + many([[10, 634], [5, 652], [0, 670]], ([n, y]) => path(`M549 ${y}h3.500`, { stroke: '#d4dcdf', sw: 0.7 }) + t(554, y + 1.8, 5, String(n), { fill: '#d4dcdf', a: 'start' }));
+  // 바닥에 흥건한 물
+  const wet = (d) => path(d, { fill: '#7fa6bd', stroke: '#cfe4ee', sw: 0.9, o: 0.3 });
+  const glint = (d) => path(d, { stroke: '#eef8fc', sw: 1.6, o: 0.6 });
+  const page = (lines) => words([1168, 423], [1202, 431], [1112, 437], ['*연구', '*노트'], { a: 'middle', max: 7 }) + words([1206, 434], [1256, 444.5], [1156, 453], lines, { pad: 0.02 });
+  // 선반 판 앞에 달린 번호표
+  const label = (n, x, y) => `<g transform="translate(${x} ${y}) rotate(12)">${path('M0 -3V0', { sw: 0.7 })}<rect x="-5" y="0" width="10" height="8.500" rx="1" fill="#d9c79b" stroke="${INK}" stroke-width=".8"/>${t(0, 6.5, 6.4, String(n), { w: 700 })}</g>`;
+  const labels = many([[1, 742, 247], [2, 799, 259], [3, 712, 309], [4, 785, 324], [5, 686, 370], [6, 758, 386], [7, 664, 436], [8, 748, 456], [9, 637, 512], [10, 697, 527]], ([n, x, y]) => label(n, x, y));
+  // 흙에 꽂는 물 표시 막대
+  const probe = (x, y, wet, rot = 8) => `<g transform="translate(${x} ${y}) rotate(${rot})">${path('M0 0V13', { stroke: '#cfd3cf', sw: 1.4 })}<rect x="-7" y="-9" width="14" height="9" rx="1.500" fill="${wet ? '#5f9fc4' : '#c79a4e'}" stroke="${INK}" stroke-width=".8"/>${t(0, -2.5, 5.4, wet ? '젖음' : '마름', { w: 700 })}</g>`;
+  const dry = many([[741, 214, 6], [712, 281, 10], [690, 341, 10], [770, 356, 14], [667, 400, 10], [642, 464, 14]], ([x, y, r]) => probe(x, y, false, r));
+  const potName = (x, y, rot, text, size = 7) => t(x, y, size, text, { rot, w: 700, fill: '#f0dfc4', o: 0.92 });
+  const discard = (x, y, rot) => card(x, y, 17, 9.5, rot, ['버림'], { fill: '#c9b9a0', ink: RED, a: 'middle', w: 700, shadow: false, sw: 0.7, max: 7 });
+  const drops = (list) => many(list, ([x, y]) => `<path d="M${x} ${y - 2.6}Q${x + 2.1} ${y + 0.6} ${x} ${y + 1.7}Q${x - 2.1} ${y + 0.6} ${x} ${y - 2.6}Z" fill="#cfeaf6" stroke="#36586a" stroke-width=".4"/>`);
+  // 손잡이가 빨간 원예 가위
+  const shears = (dirt = '') => `<g transform="translate(1287 466) rotate(9)"><ellipse cx="-2" cy="4" rx="32" ry="5" fill="${INK}" fill-opacity=".28"/>`
+    + path('M2 -1L-27 -6.500Q-31 -7 -30 -4.500L1 3Z', { fill: '#a9b1b3', sw: 1.1 }) + path('M2 1L-25 3.500Q-29 5 -26 6.500L3 4Z', { fill: '#8f989b', sw: 1.1 })
+    + path('M1 0C12 -9 22 -9 32 -6', { sw: 6.4 }) + path('M1 0C12 -9 22 -9 32 -6', { stroke: '#96402f', sw: 4.4 }) + path('M1 2C12 8 22 9 31 7', { sw: 6.4 }) + path('M1 2C12 8 22 9 31 7', { stroke: '#96402f', sw: 4.4 })
+    + `<circle cx="2" cy="1.300" r="2.200" fill="#5d6668" stroke="${INK}" stroke-width=".8"/>${t(20, 9.6, 4.2, '다온', { fill: '#f3e6d2', w: 700, rot: 4 })}${dirt}</g>`;
+  const warn = tag(1006, 612, 1000, 588, 50, 25, 5, ['고장 난 등', '켜지 마세요', '- 관리실'], { fill: '#d6c477' });
+  const deskPot = (text) => potName(1123, 398, 0, text, 8);
+  const boxLabel = (lines) => card(1201, 619.5, 50, 16, 1.5, lines, { fill: '#a39470', a: 'middle', shadow: false, sw: 0.8 });
+  // 상자 속 모종판: 칸마다 끊긴 뿌리만 남음
+  const tray = path('M1201 611L1209 588L1259 588L1265 611Z', { fill: '#3b3029', sw: 1.2 })
+    + many([0, 1, 2], (r) => many([0, 1, 2, 3], (c) => {
+      const y = 592.5 + r * 7;
+      const x = 1215 - r * 2.2 + c * (12.6 + r * 1.3);
+      return `<ellipse cx="${x}" cy="${y}" rx="4.800" ry="2.500" fill="#17100b" stroke="#6b5642" stroke-width=".7"/>`
+        + path(['M-3 .4q1 -2 2.500 -1.200t2 -1.600M.5 1q1.500 -1.500 3 -.6', 'M-2.500 1q2 -3 4 -2.600M-.5 .8l1.500 -3.400M1 1q2 .4 2.800 -.8', 'M-3.200 -.4q3 1.600 5.500 -.2t1.500 -1.600M-1 .2l-.8 -2.800'][(c * 2 + r) % 3], { stroke: '#dccfae', sw: 0.75 }).replace('<path', `<path transform="translate(${x} ${y})"`);
+    }))
+    + path('M1207 607l5 -2.500 2 2.500ZM1252 604l6 1 -3 2ZM1235 599l4 -2 1.500 2.500Z', { fill: '#5d8a4a', sw: 0.4 });
+  const empties = many([[1218, 603, 7], [1236, 600, 8], [1254, 604, 6.5]], ([x, y, r]) => path(`M${x - r} ${y - 5}L${x - r * 0.7} ${y + 7}H${x + r * 0.7}L${x + r} ${y - 5}Z`, { fill: '#77503a', sw: 0.9 }) + `<ellipse cx="${x}" cy="${y - 5}" rx="${r}" ry="2.200" fill="#2a1c14" stroke="${INK}" stroke-width=".8"/>`)
+    + path('M1208 612q5 -5 9 -1M1243 612q4 -6 10 -3', { stroke: '#8b7a45', sw: 1.4 });
+  // 관리실 공구(집게)와 거미줄, 안내 쪽지는 두 변형에 똑같이 있다
+  const pliers = `<g transform="translate(218 408) rotate(4)">${path('M0 -9V0', { sw: 0.8 })}${path('M-2 14C-8 22 -7 32 -5 38M2 14C8 22 7 32 5 38', { sw: 5 })}${path('M-2 14C-8 22 -7 32 -5 38M2 14C8 22 7 32 5 38', { stroke: '#4d6b86', sw: 3.2 })}${path('M-4 12L-2.500 0L0 5L2.500 0L4 12L0 17Z', { fill: '#99a2a5', sw: 1 })}</g>` + path('M201 400L217 428M201 412L216 410M201 428L217 404M201 440L214 416M205 407Q205 413 204 420T204 433M209 409Q208 413 208 418T207 427M213 408Q212 412 212 416T211 421', { stroke: '#e3eaec', sw: 0.45, o: 0.75 });
   return {
-    everywhere: t(212, 252, 5.2, '온실 제어', { rot: 6, w: 700 }) + t(188, 366, 4.2, '전등', { w: 600 }) + t(204, 367, 4.2, '환기', { w: 600 }) + tag(728, 235, 733, 240, 25, 11, 6, ['고사리'], { fill: '#b3a679' }) + tag(1125, 398, 1112, 402, 25, 11, 3, ['난초과'], { fill: '#b3a679' }),
+    everywhere: t(212, 252, 5.2, '온실 제어', { rot: 6, w: 700 }) + t(185, 364.5, 3.8, '전등', { w: 700, rot: 2 }) + t(203, 365, 3.8, '환기', { w: 700, rot: 2 }) + tag(1300, 402, 1303, 420, 27, 11, 3, ['올리브'], { fill: '#b3a679' }) + labels,
     variants: {
       a: {
-        panel: lcd(['*온도·문', '21:00 24도 잠김', '22:05 17도 열림', '22:40 23도 닫힘']),
-        orchid: plaque + many([[398, 292], [424, 284], [418, 303], [432, 262], [452, 252], [474, 268]], ([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="4" ry="5.500" fill="#eef1f4" fill-opacity=".85"/>`) + many([[404, 308, 9], [428, 306, 14], [446, 292, 11]], ([x, y, h]) => path(`M${x} ${y}v${h}`, { stroke: '#2f66c4', sw: 2 }) + `<circle cx="${x}" cy="${y + h + 1}" r="1.900" fill="#2f66c4"/>`) + stain(402, 424, 5, 3, 20, '#2f66c4', 0.85) + stain(436, 376, 6, 2.4, -24, '#2f66c4', 0.8),
-        can: size + stain(536, 688, 9, 5, 12) + path('M553 551C565 545 577 556 581 572', { stroke: '#eef4f6', sw: 2, o: 0.8 }),
-        shelf: bolts + `<g fill="#5a3a20" fill-opacity=".92" stroke="#1b0f07" stroke-width=".5" transform="translate(822 338) rotate(24)"><ellipse rx="5.500" ry="6.500"/><ellipse cx="-5" cy="-9" rx="1.600" ry="4.500"/><ellipse cx="-1.500" cy="-11.500" rx="1.600" ry="5"/><ellipse cx="2" cy="-11.500" rx="1.600" ry="5"/><ellipse cx="5.500" cy="-9" rx="1.500" ry="4.500"/><ellipse cx="8" cy="0" rx="3.500" ry="1.600"/></g>`,
-        cord: tag(973, 592, 984, 588, 44, 20, 5, ['교체 예정', '전원 끊음'], { fill: '#d6c477' }),
-        notebook: page(['밤 10시, 투자 건 마지막 면담', '특허는 넘기지 않는다', '꽃은 식물원에 기증']),
+        panel: lcd(['*마지막 알림', '전기가 새어', '모두 꺼졌음']) + card(150, 392, 52, 24, 1, ['불이 모두 꺼지면', '스위치를 손으로', '다시 올리세요'], { fill: P }) + pliers + tag(218, 446, 208, 450, 30, 11, 3, ['관리실 공구']),
+        orchid: plaque + sale(['팔지', '않습니다']),
+        can: wet('M452 700C470 684 520 694 560 696S640 676 690 664S800 640 832 660S790 690 742 696S690 728 612 736S440 730 452 700Z') + glint('M480 712q30 8 70 6M640 706q34 -4 62 -14M716 672q36 -10 70 -6') + gauge(0),
+        shelf: dry + potName(806, 575, 10, '2', 10),
+        cord: wet('M826 664C846 646 868 640 862 614S884 580 912 586S930 612 958 640S1034 660 1026 688S950 722 896 718S806 694 826 664Z') + glint('M846 676q24 -12 52 -12M968 700q28 -4 42 -16M880 600q14 -7 28 -4') + warn
+          + path('M888 698C905 694 922 690 940 681', { sw: 6.4 }) + path('M888 698C905 694 922 690 940 681', { stroke: '#8f5c34', sw: 4.4 }) + path('M890 696.500C906 692.500 922 688.500 938 680M890 699.500C907 696 924 691.500 941 683', { stroke: '#d9a878', sw: 0.7 })
+          + path('M891 692l-6 -4 1 6 -7 0 6 5ZM937 677l8 -5 -2 6 6 2 -7 4Z', { fill: '#1d1a19', sw: 0.8 }) + path('M908 689l3 -6M918 686l5 -5M926 689l6 4', { stroke: '#b87a48', sw: 0.9 }),
+        pot: deskPot('작업대') + probe(1138, 368, false),
+        notebook: page(['푸른 새벽', '12포기로 늘었다', '내일 아침', '손님 12명'])
+          + shears(path('M-24 -5l-4 -4M-17 -3l-2 -5M-11 -2l3 -5M-20 3l-3 4M-8 2l-1 5', { stroke: '#c98a50', sw: 0.8 }) + path('M-15 1l5 -2 1 3 -5 1ZM-27 8l5 -1 0 3 -5 0Z', { fill: '#191616', sw: 0.5 })),
+        box: tray + boxLabel(['*푸른 새벽 모종 12', '내일 드릴 것']),
       },
       b: {
-        panel: lcd(['*전기 기록', '21:42 마스터 열쇠', '21:50 누전, 차단', '21:58 손으로 올림']),
-        orchid: plaque,
-        can: size + puddle(566, 723, 125, 20, '#a9c6d8') + puddle(702, 684, 62, 12, '#a9c6d8'),
-        shelf: bolts + puddle(716, 584, 38, 8, '#a9c6d8') + many([[596, 528, 14], [737, 558, 12], [612, 533, 9]], ([x, y, h]) => path(`M${x} ${y}l${h} -${h / 3}M${x} ${y}l-${h} -${h / 4}M${x} ${y}l${h / 2} -${h * 0.8}`, { stroke: '#dcecf5', sw: 1.2 })),
-        cord: puddle(910, 700, 80, 14, '#a9c6d8') + path('M893 696.500C908 694 922 690 934 684', { stroke: INK, sw: 6 }) + path('M893 696.500C908 694 922 690 934 684', { stroke: '#e09046', sw: 4.4 }) + path('M896 694.500C909 692 921 688 931 683', { stroke: '#ffd9a0', sw: 1 }) + path('M891 691l3 11M932 679l5 9', { stroke: '#d8d8d2', sw: 1.2 }),
-        notebook: page(['옥상 안테나 계약서 봄', '관리실이 뒷돈을 받았다', '내일 건물주에게 알릴 것']),
+        panel: lcd(['*온실 상태', '모두 정상', '습도 80%']) + card(150, 392, 52, 24, 1, ['불이 모두 꺼지면', '스위치를 손으로', '다시 올리세요'], { fill: P }) + pliers + tag(218, 446, 208, 450, 30, 11, 3, ['관리실 공구']),
+        orchid: plaque + sale(['*예약', '구본석']),
+        can: gauge(0.9),
+        shelf: dry + many([[733, 228, 8], [702, 293, 12], [781, 300, 8], [679, 346, 6], [752, 366, 10], [655, 415, 12], [631, 484, 10], [663, 494, -14]], ([x, y, r]) => discard(x, y, r)) + potName(804, 573, 10, '작업대', 7.5) + stain(812, 553, 7, 3.6, 12, '#651512', 0.85) + stain(823, 562, 2.6, 5, 8, '#651512', 0.85),
+        cord: warn + many(['M889 637C889 624 925 611 963 611S1036 627 1036 642S1005 663 962 662S893 652 889 637Z', 'M891 625C893 612 925 608 955 609S1012 622 1012 635S985 650 955 651S905 646 893 632', 'M757 752C785 722 830 705 880 697S942 684 949 664', 'M985 540C982 575 970 600 945 619'], (d) => `<path d="${d}" fill="none" stroke="#cfc9b8" stroke-opacity=".42" stroke-width="2.600" stroke-linecap="round"/>`) + path('M890 640L926 640M892 626L918 650M903 616L906 660M892 634Q900 633 904 626M893 645Q901 643 905 636T918 640M905 650Q909 646 915 646', { stroke: '#e3eaec', sw: 0.5, o: 0.7 }),
+        pot: potName(1124, 399, 0, '2', 11) + probe(1138, 368, true) + drops([[1093, 352], [1080, 366], [1110, 340], [1158, 344], [1146, 390], [1172, 356], [1104, 392]])
+          + path('M1122 356C1120 338 1124 322 1131 312', { stroke: '#4f7a3a', sw: 2.4 }) + path('M1131 313C1125 306 1128 297 1135 294C1141 299 1140 309 1131 313Z', { fill: '#b9788a', sw: 1 }) + path('M1131 313C1130 306 1132 300 1135 294', { stroke: '#8f4658', sw: 0.8 })
+          + `<g transform="translate(1116 405) rotate(3)">${path('M0 0H10L8 3L11 5L7 8H0Z', { fill: '#c9b9a0', sw: 0.7 })}${t(4, 6.2, 5.6, '버', { fill: RED, w: 700 })}</g>` + path('M1127 406h7M1128 412h6', { stroke: '#e6d6bd', sw: 0.8, o: 0.7 }),
+        notebook: page(['푸른 새벽만 키운다', '선반 1-10번은', '내일 치운다', '물도 끊었다']) + shears(),
+        box: empties + boxLabel(['*관리실에서 빌림', '내일까지 비워 주세요']),
       },
     },
   };

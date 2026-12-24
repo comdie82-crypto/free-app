@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="무쇠 물뿌리개: 바닥 모서리에 붉은 얼룩, 손잡이만 젖은 수건으로 닦여 있다">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="무쇠 물뿌리개: 물 눈금이 0, 텅 비어 있다, 둘레 바닥에 물이 흥건하다">
   <defs><radialGradient id="light" cx="0.5" cy="0.4" r="0.8"><stop offset="0" stop-color="#ffe2b8" stop-opacity="0.1"/><stop offset="1" stop-color="#000" stop-opacity="0.5"/></radialGradient></defs>
   <rect width="800" height="600" fill="#26313a"/>
   <path d="M0 90 H800 M0 230 H800 M0 390 H800 M0 520 H800" stroke="#1b242b" stroke-width="4"/>
@@ -6,7 +6,7 @@
     <g><path d="M290 160 h190 l14 170 h-218z" fill="#54656b" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M310 160 q74 -110 150 0" fill="none" stroke="#10161b" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M488 250 L604 130 L622 146 L494 300z" fill="#54656b" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M590 112 l48 46 l-10 12 l-50 -46z" fill="#6c7f86" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M286 200 h202" fill="none" stroke="#8ba0a8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
     <g font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif"><rect x="40" y="408" width="720" height="168" rx="12" fill="#121a20" opacity="0.9" stroke="#51626d" stroke-width="3"/>
     <text x="400" y="446" font-size="24" text-anchor="middle" fill="#e8b95c" font-weight="700">무쇠 물뿌리개</text>
-    <text x="400" y="488" font-size="30" text-anchor="middle" fill="#ffffff" font-weight="700" xml:space="preserve">바닥 모서리에 붉은 얼룩</text>
-    <text x="400" y="534" font-size="27" text-anchor="middle" fill="#d5dde2" xml:space="preserve">손잡이만 젖은 수건으로 닦여 있다</text></g>
+    <text x="400" y="488" font-size="30" text-anchor="middle" fill="#ffffff" font-weight="700" xml:space="preserve">물 눈금이 0, 텅 비어 있다</text>
+    <text x="400" y="534" font-size="27" text-anchor="middle" fill="#d5dde2" xml:space="preserve">둘레 바닥에 물이 흥건하다</text></g>
   <rect width="800" height="600" fill="url(#light)" pointer-events="none"/>
 </svg>
