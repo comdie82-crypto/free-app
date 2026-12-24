@@ -22,8 +22,8 @@ for (const line of readFileSync(new URL('./fixtures/hint-questions.txt', import.
 for (const id of IDS) {
   const scenario = loadScenarioFile(fileURLToPath(new URL(`../scenarios/${id}.json`, import.meta.url)));
   // 용의자 이름은 서버가 펼친 시나리오에 없어서 원본 파일에서 읽는다
-  const { people } = JSON.parse(readFileSync(new URL(`../scenarios/${id}.json`, import.meta.url), 'utf8'));
-  const names = people.map((p) => p.name);
+  const file = JSON.parse(readFileSync(new URL(`../scenarios/${id}.json`, import.meta.url), 'utf8'));
+  const names = file.people.map((p) => p.name);
   for (const v of scenario.variants) {
     describe(`힌트를 보고 하는 질문: ${id} ${v.variantId}`, () => {
       // 이름만 보고 답하면 "외투가 빨간색인가요?"에도 '예'가 나오고, 범인 이름에만 '예'가 나와 범인이 드러난다
@@ -54,6 +54,22 @@ for (const id of IDS) {
           const a = judgeQuestion(v, plain).answer;
           assert.notEqual(a, 'irrelevant', plain);
           assert.equal(judgeQuestion(v, negative).answer, opposite[a], `${plain} ${a} / ${negative}`);
+        }
+      });
+      test('범인이 한 일은 범인에게만 예, 다른 용의자에게는 아니요', () => {
+        const raw = file.variants.find((x) => x.id === v.variantId);
+        for (const key of ['method', 'cover']) {
+          const deed = raw[key].answer.replace(/다$/, '');
+          for (const person of file.people) {
+            if (deed.includes(person.name)) continue;
+            const last = (person.name.charCodeAt(person.name.length - 1) - 0xac00) % 28;
+            const want = person.id === raw.culprit ? 'yes' : 'no';
+            for (const q of [
+              `${person.name}${last ? '이' : '가'} ${deed}나요?`,
+              `${person.name}${last ? '은' : '는'} ${deed}습니까?`,
+              `${deed}던 사람은 ${person.name}인가요?`,
+            ]) assert.equal(judgeQuestion(v, q).answer, want, q);
+          }
         }
       });
       test('두 사람을 묶어 물은 답과 따로 물은 답이 맞는다', () => {

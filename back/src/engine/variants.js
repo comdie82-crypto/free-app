@@ -35,6 +35,12 @@ const INVOLVED = ['무관', '연루', '연관', '상관'];
 const RELATED = ['관련', '관계', '연관', '상관', '연루', '무관'];
 const MET = ['만났', '만난', '찾아갔', '찾아간', '싸웠', '싸운', '다퉜', '다툰', '말다툼'];
 
+/** 무엇을 '했는지' 묻는 말끝 (입었나요, 때렸나요, 옮겼나요) */
+const DID = '었았했렸쳤썼졌겼꿨뒀놨냈췄껐섰됐뺐봤줬갔왔샀탔켰폈혔웠맸뗐깼댔셨랐웠몄'.split('').concat('사람', '게한', '범인');
+/** 이름이 '한 사람' 자리에 있는 말: 채윤경이, 채윤경은, 채윤경인가요. '채윤경의 가방'은 아니다 */
+const doer = (p) => p.aliases.flatMap((a) => ['이', '가', '은', '는', '인', '도', '맞', '씨가', '씨는'].map((x) => a + x));
+const withs = (p) => p.aliases.flatMap((a) => ['과', '와', '랑', '이랑', '하고'].map((x) => a + x));
+
 const uniq = (list) => [...new Set(list)];
 const wordsOf = (cond) => (cond.all ? cond.all.flat() : cond.any);
 const toFinal = (cond) => (cond.all ? { type: 'allGroups', groups: cond.all } : { type: 'any', keywords: cond.any });
@@ -70,8 +76,19 @@ export function buildAnswerRules(people, v) {
   // 사실 낱말 안에 '아니요' 낱말이 들어 있으면(예: '경비일지' 속 '경비') 사실 낱말이 이기게 한다
   const guarded = yesFacts.filter((y) => no.some((n) => normalize(y).includes(normalize(n))));
 
+  const deeds = uniq([...wordsOf(v.method), ...wordsOf(v.cover)]);
+  const allNames = people.flatMap((p) => p.aliases);
+  // 사람 이름까지 보고 정한 규칙은 사건 파일에 적은 것이 우선이다
+  const named = (c) => c.all.some((group) => group.some((w) => allNames.some((n) => w === n || (n.length > 2 && w.includes(n)))));
+
   const combos = [
-    ...(extra.combos ?? []),
+    ...(extra.combos ?? []).filter(named),
+    // 물건만 보고 답하기 전에 '누가 했는지'를 먼저 본다. 범인이 한 일을 다른 용의자가 했느냐고 물으면 '아니요'
+    ...others.map((p) => ({ all: [doer(culprit), withs(p), deeds, DID], answer: 'partial' })),
+    ...others.map((p) => ({ all: [doer(p), withs(culprit), deeds, DID], answer: 'partial' })),
+    { all: [doer(culprit), wordsOf(v.cover), DID], answer: 'yes' },
+    ...others.map((p) => ({ all: [doer(p), deeds, DID], answer: 'no' })),
+    ...(extra.combos ?? []).filter((c) => !named(c)),
     { all: [['둘이', '두사람', '두명', '공범', '같이', '함께'], ['죽였', '죽인', '살해', '범행', '범인']], answer: 'no' },
     ...others.map((p) => ({ all: [culprit.aliases, p.aliases], answer: 'partial' })),
     ...others.map((p) => ({ all: [p.aliases, CRIME], answer: 'no' })),
