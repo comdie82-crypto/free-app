@@ -1,9 +1,9 @@
 // 강한 힌트 규칙 단위 테스트 (PRD R13, TECH_SPEC 8) — 가짜 시나리오와 실제 시나리오.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-import { SCENARIO_DIR, loadScenarioFile } from '../src/scenarios.js';
+import { loadScenarioFile } from '../src/scenarios.js';
 import { canUseStrongHint, nextStrongHint, strongHintsLeft } from '../src/engine/strongHints.js';
 import { hintsToReveal } from '../src/engine/hints.js';
 
@@ -63,8 +63,8 @@ describe('canUseStrongHint', () => {
   });
 });
 
-describe('실제 시나리오 cafe-after-hours', () => {
-  const s = loadScenarioFile(join(SCENARIO_DIR, 'cafe-after-hours.json'));
+describe('엔진 형식 견본 cafe-after-hours', () => {
+  const s = loadScenarioFile(fileURLToPath(new URL('./fixtures/cafe-after-hours.json', import.meta.url)));
   test('강한 힌트로 4→6턴 넘기면 5턴 힌트가 열린다', () => {
     assert.deepEqual(hintsToReveal(s, 4), []);
     assert.deepEqual(hintsToReveal(s, 4 + s.strongHintCost), [1]);

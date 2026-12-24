@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="바닥의 단추: 'C.M.G' 피해자 자신의 단추, 실이 낡아 끊어졌다">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="바닥의 단추: '최명수'라고 새겨져 있다, 저녁을 먹다 떨어뜨렸다">
   <defs><radialGradient id="light" cx="0.5" cy="0.4" r="0.8"><stop offset="0" stop-color="#ffe2b8" stop-opacity="0.1"/><stop offset="1" stop-color="#000" stop-opacity="0.5"/></radialGradient></defs>
   <rect width="800" height="600" fill="#26313a"/>
   <path d="M0 90 H800 M0 230 H800 M0 390 H800 M0 520 H800" stroke="#1b242b" stroke-width="4"/>
   <ellipse cx="400" cy="340" rx="290" ry="26" fill="#000" opacity="0.35"/>
-    <g><circle cx="400" cy="210" r="112" fill="#c9962e" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="400" cy="210" r="84" fill="#dcae4a" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="372" cy="184" r="11" fill="#10161b"/><circle cx="428" cy="184" r="11" fill="#10161b"/><circle cx="372" cy="238" r="11" fill="#10161b"/><circle cx="428" cy="238" r="11" fill="#10161b"/><path d="M428 238 q70 40 92 92 M372 238 q-30 60 -84 84" fill="none" stroke="#8f9aa6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g><path d="M352 150 Q250 40 400 36 Q550 40 448 150" fill="none" stroke="#3f6fae" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><rect x="376" y="132" width="48" height="26" rx="6" fill="#9aa5ab" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M290 158 h220 q12 0 12 12 v158 q0 12 -12 12 h-220 q-12 0 -12 -12 v-158 q0 -12 12 -12z" fill="#f1ecdf" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><rect x="300" y="184" width="76" height="98" fill="#b9c6cc" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="338" cy="220" r="17" fill="#5d6a73"/><path d="M308 280 q30 -56 60 0z" fill="#5d6a73"/><path d="M398 200 h98 M398 228 h98 M398 256 h64 M300 312 h196" fill="none" stroke="#8a8375" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>
     <g font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif"><rect x="40" y="408" width="720" height="168" rx="12" fill="#121a20" opacity="0.9" stroke="#51626d" stroke-width="3"/>
     <text x="400" y="446" font-size="24" text-anchor="middle" fill="#e8b95c" font-weight="700">바닥의 단추</text>
-    <text x="400" y="488" font-size="27" text-anchor="middle" fill="#d5dde2" xml:space="preserve">'C.M.G' 피해자 자신의 단추</text>
-    <text x="400" y="534" font-size="27" text-anchor="middle" fill="#d5dde2" xml:space="preserve">실이 낡아 끊어졌다</text></g>
+    <text x="400" y="488" font-size="27" text-anchor="middle" fill="#d5dde2" xml:space="preserve">'최명수'라고 새겨져 있다</text>
+    <text x="400" y="534" font-size="27" text-anchor="middle" fill="#d5dde2" xml:space="preserve">저녁을 먹다 떨어뜨렸다</text></g>
   <rect width="800" height="600" fill="url(#light)" pointer-events="none"/>
 </svg>

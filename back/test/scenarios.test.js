@@ -4,9 +4,9 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, rmSync, readFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import {
-  SCENARIO_DIR,
   ScenarioError,
   validateScenario,
   loadScenarioFile,
@@ -14,7 +14,8 @@ import {
 } from '../src/scenarios.js';
 import { hintsToReveal } from '../src/engine/hints.js';
 
-const CAFE_PATH = join(SCENARIO_DIR, 'cafe-after-hours.json');
+// 엔진 형식 견본: WU-21 전의 카페 사건 파일. 게임에는 쓰지 않는다
+const CAFE_PATH = fileURLToPath(new URL('./fixtures/cafe-after-hours.json', import.meta.url));
 /** 첫 변형(엔진 형식)만. 변형 풀(variants) 검사는 variants.test.js */
 const base = () => {
   const { variants: _v, people: _p, ...s } = JSON.parse(readFileSync(CAFE_PATH, 'utf8'));
@@ -33,7 +34,7 @@ function writeScenario(dirName, fileName, content) {
   return dir;
 }
 
-describe('실제 시나리오 cafe-after-hours', () => {
+describe('엔진 형식 견본 cafe-after-hours', () => {
   test('형식 검사 통과', () => assert.deepEqual(validateScenario(base()), []));
 
   test('loadAllScenarios가 id로 찾아 준다', () => {

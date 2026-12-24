@@ -2,15 +2,16 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-import { SCENARIO_DIR, validateScenario, loadScenarioFile } from '../src/scenarios.js';
+import { validateScenario, loadScenarioFile } from '../src/scenarios.js';
 import { levelScenario, difficultySummary, isDifficulty, DIFFICULTIES } from '../src/engine/difficulty.js';
 import { hintsToReveal } from '../src/engine/hints.js';
 import { canUseStrongHint, nextStrongHint, strongHintsLeft } from '../src/engine/strongHints.js';
 import { publicState } from '../src/routes/publicState.js';
 
-const CAFE_PATH = join(SCENARIO_DIR, 'cafe-after-hours.json');
+// 엔진 형식 견본: WU-21 전의 카페 사건 파일. 게임에는 쓰지 않는다
+const CAFE_PATH = fileURLToPath(new URL('./fixtures/cafe-after-hours.json', import.meta.url));
 const cafe = loadScenarioFile(CAFE_PATH);
 const raw = () => JSON.parse(readFileSync(CAFE_PATH, 'utf8'));
 const game = (over = {}) => ({

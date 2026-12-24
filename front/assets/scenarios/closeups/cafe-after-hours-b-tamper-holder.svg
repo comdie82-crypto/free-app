@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="머신 옆 탬퍼 자리: 탬퍼는 마감 때마다 씻어 건조대에 둔다, '매일 마감 세척' 스티커가 붙어 있다">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="커피 기계 옆: '탬퍼는 씻어서 말리기', 늘 하던 대로다">
   <defs><radialGradient id="light" cx="0.5" cy="0.4" r="0.8"><stop offset="0" stop-color="#ffe2b8" stop-opacity="0.1"/><stop offset="1" stop-color="#000" stop-opacity="0.5"/></radialGradient></defs>
   <rect width="800" height="600" fill="#26313a"/>
   <path d="M0 90 H800 M0 230 H800 M0 390 H800 M0 520 H800" stroke="#1b242b" stroke-width="4"/>
@@ -6,8 +6,8 @@
     <g><rect x="190" y="230" width="420" height="96" rx="10" fill="#3b444b" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="330" cy="278" r="34" fill="#161c20" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="480" cy="278" r="34" fill="#161c20" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
     <path d="M382 92 h36 q12 0 12 14 l-8 70 h-44 l-8 -70 q0 -14 12 -14z" fill="#6b4a30" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M346 176 h108 v26 h-108z" fill="#b9c0c4" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></g>
     <g font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif"><rect x="40" y="408" width="720" height="168" rx="12" fill="#121a20" opacity="0.9" stroke="#51626d" stroke-width="3"/>
-    <text x="400" y="446" font-size="24" text-anchor="middle" fill="#e8b95c" font-weight="700">머신 옆 탬퍼 자리</text>
-    <text x="400" y="488" font-size="27" text-anchor="middle" fill="#d5dde2" xml:space="preserve">탬퍼는 마감 때마다 씻어 건조대에 둔다</text>
-    <text x="400" y="534" font-size="27" text-anchor="middle" fill="#d5dde2" xml:space="preserve">'매일 마감 세척' 스티커가 붙어 있다</text></g>
+    <text x="400" y="446" font-size="24" text-anchor="middle" fill="#e8b95c" font-weight="700">커피 기계 옆</text>
+    <text x="400" y="488" font-size="27" text-anchor="middle" fill="#d5dde2" xml:space="preserve">'탬퍼는 씻어서 말리기'</text>
+    <text x="400" y="534" font-size="27" text-anchor="middle" fill="#d5dde2" xml:space="preserve">늘 하던 대로다</text></g>
   <rect width="800" height="600" fill="url(#light)" pointer-events="none"/>
 </svg>

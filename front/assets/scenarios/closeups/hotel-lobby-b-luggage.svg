@@ -1,12 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="가방 속 편지칼: 22:40에 맡김, 새벽 첫차로 보낼 짐, 홍기표의 이름이 새겨진 편지칼, 끝에 얼룩">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="짐수레의 가방: '305호', 포도나무 가지가 꽂혀 있다, 작은 빗자루와 흩어진 모래">
   <defs><radialGradient id="light" cx="0.5" cy="0.4" r="0.8"><stop offset="0" stop-color="#ffe2b8" stop-opacity="0.1"/><stop offset="1" stop-color="#000" stop-opacity="0.5"/></radialGradient></defs>
   <rect width="800" height="600" fill="#26313a"/>
   <path d="M0 90 H800 M0 230 H800 M0 390 H800 M0 520 H800" stroke="#1b242b" stroke-width="4"/>
   <ellipse cx="400" cy="340" rx="290" ry="26" fill="#000" opacity="0.35"/>
-    <g><path d="M290 200 h270 v130 h-270z" fill="#e9e1cc" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M290 200 L425 282 L560 200" fill="none" stroke="#8a7d62" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><g transform="rotate(-20 400 190)"><path d="M330 170 H560 L624 186 L560 202 H330z" fill="#c3ccd1" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M344 186 H580" fill="none" stroke="#7f8b92" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M210 166 h110 v40 h-110 q-22 -20 0 -40z" fill="#6b2f36" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M316 150 h16 v72 h-16z" fill="#d9ab45" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M584 176 L624 186 L584 197z" fill="#8c2b2b"/></g></g>
-    <g font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif"><rect x="40" y="408" width="720" height="168" rx="12" fill="#121a20" opacity="0.9" stroke="#51626d" stroke-width="3"/>
-    <text x="400" y="446" font-size="24" text-anchor="middle" fill="#e8b95c" font-weight="700">가방 속 편지칼</text>
-    <text x="400" y="488" font-size="27" text-anchor="middle" fill="#d5dde2" xml:space="preserve">22:40에 맡김, 새벽 첫차로 보낼 짐</text>
-    <text x="400" y="534" font-size="30" text-anchor="middle" fill="#ffffff" font-weight="700" xml:space="preserve">홍기표의 이름이 새겨진 편지칼, 끝에 얼룩</text></g>
+    <g><path d="M340 122 v-34 q0 -18 18 -18 h84 q18 0 18 18 v34" fill="none" stroke="#10161b" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><path d="M220 122 h360 q14 0 14 14 v186 q0 14 -14 14 h-360 q-14 0 -14 -14 v-186 q0 -14 14 -14z" fill="#8a5a34" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M276 122 h32 v214 h-32z M492 122 h32 v214 h-32z" fill="#5f3b20" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><rect x="372" y="146" width="56" height="34" rx="5" fill="#d9ab45" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M226 196 h44 M314 196 h172 M530 196 h44" fill="none" stroke="#5f3b20" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif"><rect x="40" y="362" width="720" height="214" rx="12" fill="#121a20" opacity="0.9" stroke="#51626d" stroke-width="3"/>
+    <text x="400" y="400" font-size="24" text-anchor="middle" fill="#e8b95c" font-weight="700">짐수레의 가방</text>
+    <text x="400" y="442" font-size="27" text-anchor="middle" fill="#d5dde2" xml:space="preserve">'305호'</text>
+    <text x="400" y="488" font-size="30" text-anchor="middle" fill="#ffffff" font-weight="700" xml:space="preserve">포도나무 가지가 꽂혀 있다</text>
+    <text x="400" y="534" font-size="30" text-anchor="middle" fill="#ffffff" font-weight="700" xml:space="preserve">작은 빗자루와 흩어진 모래</text></g>
   <rect width="800" height="600" fill="url(#light)" pointer-events="none"/>
 </svg>

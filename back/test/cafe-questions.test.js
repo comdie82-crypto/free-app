@@ -1,14 +1,13 @@
-// '마감 후 카페' 예상 질문 표와 최종 판정 예시 — 실제 시나리오 + 엔진으로 확인한다.
-// 질문이 기대와 다르게 나오면 엔진이 아니라 시나리오 키워드·조합 규칙을 보강한다.
+// 엔진 형식 견본(WU-21 전의 카페 사건)으로 보는 질문 판정과 최종 판정. 게임에 쓰는 이야기는 case-questions.test.js
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-import { SCENARIO_DIR, loadScenarioFile } from '../src/scenarios.js';
+import { loadScenarioFile } from '../src/scenarios.js';
 import { judgeQuestion } from '../src/engine/judgeQuestion.js';
 import { judgeFinal } from '../src/engine/judgeFinal.js';
 
-const cafe = loadScenarioFile(join(SCENARIO_DIR, 'cafe-after-hours.json'));
+const cafe = loadScenarioFile(fileURLToPath(new URL('./fixtures/cafe-after-hours.json', import.meta.url)));
 
 // [질문, 기대 답]
 const QUESTIONS = [

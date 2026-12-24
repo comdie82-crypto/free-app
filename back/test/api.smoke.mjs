@@ -25,6 +25,7 @@ const SCENARIO_ID = 'cafe-after-hours';
 loadEnvFile();
 const config = readConfig({ ...process.env, ALLOWED_ORIGINS: GOOD_ORIGIN, PORT: String(PORT) });
 const scenario = loadAllScenarios().get(SCENARIO_ID);
+const HARD_IDS = levelScenario(scenario, 'hard').closeups.map((c) => c.id);
 
 // ---------------------------------------------------------------- 결과 기록
 let passed = 0;
@@ -230,8 +231,8 @@ async function run() {
     start.json.difficulty === 'normal' && start.json.hintsTotal === 4 && start.json.scenario.closeupSpots === false);
   check('character = 진행자 하린 + 이미지 경로',
     start.json.scenario.character.name === '진행자 하린' && start.json.scenario.character.image === 'assets/characters/host-harin.png');
-  check('closeups 7곳, 키는 id·label·rect·image만 (단서/미끼 구분 없음)',
-    start.json.scenario.closeups.length === 7 &&
+  check('closeups 모든 자리, 키는 id·label·rect·image만 (단서/미끼 구분 없음)',
+    start.json.scenario.closeups.length === scenario.closeups.length &&
       start.json.scenario.closeups.every((c) => Object.keys(c).sort().join() === 'id,image,label,rect' &&
         Object.keys(c.rect).sort().join() === 'h,w,x,y'));
   check('⑤ 새 판 응답에 정답·키워드·잠긴 힌트·잠긴 강한 힌트 없음', leaksDuringGame(start.json, start.json).length === 0,
@@ -549,9 +550,9 @@ async function difficultyTests(B) {
   const e0 = await start(E.token, 'easy');
   expectStatus('이지 새 판 → 201', e0, 201);
   const eid = e0.json.id;
-  check('이지: 강한 힌트 3개·1번 차감, 힌트 4칸, 근접 사진 7곳 + 위치 표시',
+  check('이지: 강한 힌트 3개·1번 차감, 힌트 4칸, 근접 사진 모두 + 위치 표시',
     e0.json.difficulty === 'easy' && e0.json.strongHintsLeft === 3 && e0.json.strongHintCost === 1 &&
-      e0.json.hintsTotal === 4 && e0.json.hintTurns.join() === '3,6,9,12' && e0.json.scenario.closeups.length === 7 && e0.json.scenario.closeupSpots === true &&
+      e0.json.hintsTotal === 4 && e0.json.hintTurns.join() === '3,6,9,12' && e0.json.scenario.closeups.length === scenario.closeups.length && e0.json.scenario.closeupSpots === true &&
       e0.json.maxTurns === 20);
   noLeak('이지 새 판', e0.json, e0.json);
   const eAgain = await start(E.token, 'hard');
@@ -560,7 +561,7 @@ async function difficultyTests(B) {
   check('목록: 진행 중 난이도 easy, 난이도 요약 3개(문장 없음)',
     l1.inProgressGameId === eid && l1.inProgressDifficulty === 'easy' &&
       l1.difficulties.map((d) => `${d.id}:${d.hintCount}/${d.strongHintCount}x${d.strongHintCost}/${d.closeupCount}${d.closeupSpots ? '*' : ''}`).join() ===
-        'easy:4/3x1/7*,normal:4/2x2/7,hard:2/1x3/2');
+        `easy:4/3x1/${scenario.closeups.length}*,normal:4/2x2/${scenario.closeups.length},hard:2/1x3/2`);
   noLeak('목록', l1, {}, { isList: true });
 
   let r;
@@ -573,23 +574,23 @@ async function difficultyTests(B) {
   check('이지: 6턴에 힌트 2', r.json.newHint?.no === 2 && r.json.state.hints.length === 2);
   await sh(eid);
   r = await sh(eid);
-  check('이지: 세 번째 강한 힌트 (새 문장, 23:40), 8턴', r.status === 200 && r.json.strongHint.no === 3 && r.json.strongHint.text.includes('23:40') && r.json.state.turn === 8);
+  check('이지: 세 번째 강한 힌트 (새 문장), 8턴', r.status === 200 && r.json.strongHint.no === 3 && !scenario.strongHints.some((h) => h.text === r.json.strongHint.text) && r.json.state.turn === 8);
   noLeak('이지 강한 힌트 3', r.json, r.json.state);
   expectStatus('이지: 강한 힌트 4번째 → 409', await sh(eid), 409);
   r = await ask(eid);
   check('이지: 9턴에 힌트 3', r.json.newHint?.no === 3);
-  const eDone = await finish(eid, { culprit: '서지안', motive: '장부로 횡령이 들켜서', method: '탬퍼로 때렸다', cover: '바닥에 물을 뿌려 사고처럼 꾸몄다', contradiction: '영수증' });
+  const eDone = await finish(eid, { culprit: '서지안', motive: '함께 만든 카페를 몰래 팔아서', method: '탬퍼로 때렸다', cover: '바닥에 물을 뿌려 사고처럼 꾸몄다', contradiction: '계피 커피 컵' });
   check('이지 판 결과: 완벽 해결, 결과에 난이도 easy', eDone.status === 200 && eDone.json.verdict === 'perfect' && eDone.json.difficulty === 'easy');
 
   // 하드
   const h0 = await start(E.token, 'hard');
   expectStatus('하드 새 판 → 201', h0, 201);
   const hid = h0.json.id;
-  check('하드: 강한 힌트 1개·3번 차감, 힌트 2칸, 근접 사진 영수증·메모만, 위치 표시 없음',
+  check('하드: 강한 힌트 1개·3번 차감, 힌트 2칸, 근접 사진 정해진 2곳만, 위치 표시 없음',
     h0.json.difficulty === 'hard' && h0.json.strongHintsLeft === 1 && h0.json.strongHintCost === 3 && h0.json.hintsTotal === 2 && h0.json.hintTurns.join() === '10,15' &&
-      h0.json.scenario.closeups.map((c) => c.id).join() === 'receipt,memo' && h0.json.scenario.closeupSpots === false);
+      h0.json.scenario.closeups.map((c) => c.id).join() === HARD_IDS.join() && h0.json.scenario.closeupSpots === false);
   check('하드: 빠진 근접 사진 경로가 응답에 없음',
-    ['cups', 'cctv', 'tamper-holder', 'beans', 'menu'].every((id) => !h0.text.includes(`closeups/${id}.svg`)));
+    scenario.closeups.filter((c) => !HARD_IDS.includes(c.id)).every((c) => !h0.text.includes(c.image)));
   noLeak('하드 새 판', h0.json, h0.json);
   let st = h0.json;
   let firstHintAt = null;

@@ -334,8 +334,8 @@ async function apiChecks(A, B) {
 
   section('최종 추리·판정 3종 (N-12, N-13, X-27)');
   const ACC = {
-    perfect: { culprit: '동업자 서지안', motive: '장부로 횡령이 들켜서', method: '탬퍼로 내리쳤다', cover: '바닥에 물을 뿌려 사고처럼 꾸몄다', contradiction: '23:40 영수증 두 잔' },
-    partial: { culprit: '서지안', motive: '장부로 횡령이 들켜서', method: '독을 탔다', contradiction: '립스틱 묻은 컵' },
+    perfect: { culprit: '동업자 서지안', motive: '함께 만든 카페를 몰래 팔아서', method: '탬퍼로 내리쳤다', cover: '바닥에 물을 뿌려 사고처럼 꾸몄다', contradiction: '계피 커피 컵' },
+    partial: { culprit: '서지안', motive: '함께 만든 카페를 몰래 팔아서', method: '독을 탔다', contradiction: '립스틱 묻은 컵' },
     unsolved: { culprit: '이준호', method: '', contradiction: '' },
   };
   for (const [k, v] of Object.entries(ACC)) check('N-12', `로컬 엔진도 ${k} 판정`, judgeFinal(scenario, v).verdict === k);

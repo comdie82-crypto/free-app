@@ -1,0 +1,55 @@
+// WU-21: 사람이 자기 말로 짧게 쓴 최종 추리가 완벽 해결로 판정되는지 본다 (모범 답안은 variants.test.js가 본다).
+import { test, describe } from 'node:test';
+import assert from 'node:assert/strict';
+
+import { loadAllScenarios } from '../src/scenarios.js';
+import { judgeFinal } from '../src/engine/judgeFinal.js';
+
+// [범인, 동기, 방법, 은폐, 단서]
+const ANSWERS = {
+  'cafe-after-hours': {
+    base: ['서지안', '같이 차린 가게를 몰래 팔아서', '탬퍼로 때림', '바닥에 물을 뿌림', '계피 커피 잔'],
+    b: ['직원 이준호', '자기 이름으로 몰래 빚을 져서', '밀어서 머리를 부딪힘', '표지판을 옮겨 놓음', '젖은 우산'],
+    c: ['배성찬', '밀린 원두값을 안 갚아서', '원두 자루로 내리침', '준호가 쏟은 것처럼 쪽지를 씀', '가짜 쪽지'],
+  },
+  'museum-after-close': {
+    base: ['강도현', '그림을 가짜로 바꾼 걸 들켜서', '계단에서 밀었다', '불을 껐다', '물감 묻은 장갑'],
+    b: ['관장', '그림을 원래 주인에게 돌려주려 해서', '조각상 팔로 때렸다', '계단 아래로 옮겼다', '장갑에 묻은 돌가루'],
+    c: ['경비원', '지하 창고에 몰래 살던 걸 들켜서', '손전등으로 때렸다', '손전등을 옆에 놓아 떨어진 것처럼 했다', '손전등 번호가 다르다'],
+  },
+  'night-train': {
+    base: ['동생', '형 대신 감옥에 갔는데 약속을 안 지켜서', '쿠션으로 얼굴을 눌렀다', '약통을 엎었다', '최명수 이름이 있는 단추'],
+    b: ['비서 유다인', '위험한 난로를 못 팔게 하려고', '커튼 끈으로 목을 졸랐다', '깨우지 말라는 표를 걸었다', '봉투를 묶은 끈'],
+    c: ['승무원', '공장에서 죽은 형의 복수', '비상 망치로 때렸다', '모자를 씌웠다', '은하 23호 단추'],
+  },
+  'night-laundry': {
+    a: ['문태겸', '분점 낼 돈을 다 써 버려서', '계단에서 밀었다', '손전등 건전지를 뺐다', '단추가 뜯긴 옷'],
+    b: ['하동욱', '빌려준 돈을 안 갚고 떠나려 해서', '낚시 추로 머리를 때렸다', '여행 가방을 숨겼다', '무거운 낚시 조끼'],
+  },
+  'small-post-office': {
+    a: ['권도윤', '퇴직금을 안 줘서', '카메라로 때렸다', '선반에서 상자가 떨어진 것처럼 쏟아 놓았다', '깨진 카메라 소포'],
+    b: ['마진철', '유명해진 사진 필름을 없애려 해서', '밀어서 선반에 부딪혔다', '상자를 쏟아 놓았다', '책이라고 속인 소포'],
+  },
+  'hotel-lobby': {
+    a: ['비서 방시우', '자기를 버린 아버지라서', '지팡이로 때렸다', '외투를 입고 나가서 혼자 나간 것처럼 했다', '홍기표 이름이 있는 외투'],
+    b: ['엄태섭', '포도밭을 주차장으로 만들려고 해서', '계단에서 밀었다', '모래를 쓸어 버렸다', '붉은 장갑'],
+  },
+};
+
+const all = loadAllScenarios();
+for (const [id, table] of Object.entries(ANSWERS)) {
+  describe(id, () => {
+    for (const [variantId, [culprit, motive, method, cover, contradiction]] of Object.entries(table)) {
+      const s = all.get(id).variants.find((v) => v.variantId === variantId);
+      const answer = { culprit, motive, method, cover, contradiction };
+      test(`${variantId}: 자기 말로 쓴 정답 → 완벽 해결`, () => {
+        const r = judgeFinal(s, answer);
+        assert.equal(r.verdict, 'perfect', JSON.stringify(r.items));
+      });
+      test(`${variantId}: 범인을 틀리면 완벽 해결이 아님, 빈 답은 미제`, () => {
+        assert.notEqual(judgeFinal(s, { ...answer, culprit: '모르겠다' }).verdict, 'perfect');
+        assert.equal(judgeFinal(s, {}).verdict, 'unsolved');
+      });
+    }
+  });
+}

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="계단의 장갑: 손목에 '복원실', 파란 물감이 묻어 있다">
+  <defs><radialGradient id="light" cx="0.5" cy="0.4" r="0.8"><stop offset="0" stop-color="#ffe2b8" stop-opacity="0.1"/><stop offset="1" stop-color="#000" stop-opacity="0.5"/></radialGradient></defs>
+  <rect width="800" height="600" fill="#26313a"/>
+  <path d="M0 90 H800 M0 230 H800 M0 390 H800 M0 520 H800" stroke="#1b242b" stroke-width="4"/>
+  <ellipse cx="400" cy="340" rx="290" ry="26" fill="#000" opacity="0.35"/>
+    <g><g transform="rotate(-14 400 215)"><path d="M330 330 L322 210 Q286 176 300 160 Q316 150 344 188 L342 96 Q344 78 360 80 Q374 82 374 98 L378 164 L384 74 Q388 58 402 60 Q416 62 416 78 L414 164 L426 84 Q432 68 446 72 Q458 76 456 92 L446 172 L464 118 Q472 104 484 110 Q494 116 490 130 L468 226 L464 330 Z" fill="#e6e2d6" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M326 296 h140" stroke="#10161b" stroke-width="4"/><path d="M345 200 q50 -30 96 4 q-8 44 -50 40 q-40 0 -46 -44z" fill="#2f63a8" opacity="0.75"/></g></g>
+    <g font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif"><rect x="40" y="408" width="720" height="168" rx="12" fill="#121a20" opacity="0.9" stroke="#51626d" stroke-width="3"/>
+    <text x="400" y="446" font-size="24" text-anchor="middle" fill="#e8b95c" font-weight="700">계단의 장갑</text>
+    <text x="400" y="488" font-size="30" text-anchor="middle" fill="#ffffff" font-weight="700" xml:space="preserve">손목에 '복원실'</text>
+    <text x="400" y="534" font-size="30" text-anchor="middle" fill="#ffffff" font-weight="700" xml:space="preserve">파란 물감이 묻어 있다</text></g>
+  <rect width="800" height="600" fill="url(#light)" pointer-events="none"/>
+</svg>

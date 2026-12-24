@@ -1,14 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="작품 옆 관리표: '푸른 저수지' 진품, 보험 가액 30억, 지난주 증액, 신청: 관장실">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="큰 그림: '푸른 저수지', '원래 주인: 한씨 가족', 벽 칠 덜 마름">
   <defs><radialGradient id="light" cx="0.5" cy="0.4" r="0.8"><stop offset="0" stop-color="#ffe2b8" stop-opacity="0.1"/><stop offset="1" stop-color="#000" stop-opacity="0.5"/></radialGradient></defs>
   <rect width="800" height="600" fill="#26313a"/>
   <path d="M0 90 H800 M0 230 H800 M0 390 H800 M0 520 H800" stroke="#1b242b" stroke-width="4"/>
-  <g transform="rotate(3 400 300)" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif">
-    <rect x="146" y="86" width="524" height="440" fill="#000" opacity="0.35"/>
-    <path d="M136 76 H660 V470 L614 516 H136 Z" fill="#ecd683" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M660 470 H614 V516 Z" fill="#c9b060" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
-    <text x="172" y="140" font-size="26" fill="#7a6521" font-weight="700">작품 옆 관리표</text>
-    <text x="172" y="212" font-size="34" text-anchor="start" fill="#40361a" xml:space="preserve">'푸른 저수지' 진품</text>
-    <text x="172" y="288" font-size="34" text-anchor="start" fill="#1d1606" font-weight="700" xml:space="preserve">보험 가액 30억, 지난주 증액</text>
-    <text x="172" y="364" font-size="34" text-anchor="start" fill="#40361a" xml:space="preserve">신청: 관장실</text>
+  <g transform="rotate(-2 400 300)" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif">
+    <rect x="124" y="54" width="572" height="506" fill="#000" opacity="0.35"/>
+    <rect x="114" y="44" width="572" height="506" fill="#f5f0e2" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="400" y="112" font-size="34" text-anchor="middle" font-weight="700" fill="#2b2b2b">큰 그림</text>
+    <path d="M150 140 H650" stroke="#9a927e" stroke-width="3" stroke-dasharray="8 7"/>
+    <text x="154" y="200" font-size="30" text-anchor="start" fill="#3a3833" xml:space="preserve">'푸른 저수지'</text>
+    <text x="154" y="266" font-size="33" text-anchor="start" fill="#141210" font-weight="700" xml:space="preserve">'원래 주인: 한씨 가족'</text>
+    <text x="154" y="332" font-size="30" text-anchor="start" fill="#3a3833" xml:space="preserve">벽 칠 덜 마름</text>
     </g>
   <rect width="800" height="600" fill="url(#light)" pointer-events="none"/>
 </svg>

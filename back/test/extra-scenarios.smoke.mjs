@@ -113,14 +113,14 @@ const PLAYS = {
     questions: [['살인인가요?', 'yes']],
   },
   'museum-after-close': {
-    questions: [['계단에서 헛디뎌 떨어졌나요?', 'no'], ['걸린 그림이 위작인가요?', 'yes'], ['계단에서 떨어졌나요?', 'partial'], ['미술관 입장료는 얼마인가요?', 'irrelevant']],
-    perfect: { culprit: '복원가 강도현', motive: '위작을 들켜서', method: '위작으로 바꿔치기하다 들키자 계단에서 밀었다', cover: '센서를 끄고 사고처럼 꾸몄다', contradiction: '액자의 덜 마른 물감, 21:05 복원실 출입 기록' },
-    partial: { culprit: '강도현', motive: '위작을 들켜서', method: '계단에서 넘어졌다', contradiction: '계단참 면장갑' },
+    questions: [['혼자 헛디뎠나요?', 'no'], ['그림이 가짜인가요?', 'yes'], ['계단에서 떨어졌나요?', 'partial'], ['입장료는 얼마인가요?', 'irrelevant']],
+    perfect: { culprit: '복원가 강도현', motive: '가짜 그림을 들켜서', method: '계단에서 밀었다', cover: '불을 꺼서 사고처럼 꾸몄다', contradiction: '물감 묻은 복원실 장갑' },
+    partial: { culprit: '강도현', motive: '가짜 그림을 들켜서', method: '모르겠다', contradiction: '장갑' },
   },
   'night-train': {
-    questions: [['지병 발작으로 죽었나요?', 'no'], ['찻잔에 약을 탔나요?', 'yes'], ['독약을 탔나요?', 'partial'], ['열차 이름이 은하 23호인가요?', 'irrelevant']],
-    perfect: { culprit: '동생 최명수', motive: '회사에서 쫓겨날 처지라', method: '심장약을 빻아 찻잔에 탔다', cover: '빈 약통을 두고 발작처럼 꾸몄다', contradiction: '찻잔 두 개와 빈 약통' },
-    partial: { culprit: '최명수', motive: '회사에서 쫓겨날 처지라', method: '목을 졸랐다', contradiction: 'C.M.S 커프스단추' },
+    questions: [['심장병으로 죽었나요?', 'no'], ['단추가 단서인가요?', 'yes'], ['회사와 관계가 있나요?', 'partial'], ['창밖에 산이 보이나요?', 'irrelevant']],
+    perfect: { culprit: '동생 최명수', motive: '형 대신 감옥에 갔는데 약속을 안 지켜서', method: '쿠션으로 숨을 막았다', cover: '약통을 엎어 놓았다', contradiction: '이름이 새겨진 단추' },
+    partial: { culprit: '최명수', motive: '형 대신 감옥에 갔는데 약속을 안 지켜서', method: '모르겠다', contradiction: '단추' },
   },
 };
 
@@ -141,7 +141,7 @@ async function run() {
     const start = await call('POST', '/api/games', { token, body: { scenarioId: id, difficulty: 'normal' } });
     check('새 판 → 201', start.status === 201, start.text.slice(0, 120));
     const gameId = start.json?.id;
-    check('그림 경로·장면 설명·근접 사진 6~7곳', start.json?.scenario?.image === s.image && start.json.scenario.sceneText === s.sceneText && start.json.scenario.closeups.length === s.closeups.length);
+    check('그림 경로·장면 설명·근접 사진', start.json?.scenario?.image === s.image && start.json.scenario.sceneText === s.sceneText && start.json.scenario.closeups.length === s.closeups.length);
     check('새 판 응답에 정답·해설 없음', leaks(start.json, s).length === 0, leaks(start.json, s).join(', '));
 
     for (const [q, expected] of play.questions) {

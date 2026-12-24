@@ -104,3 +104,7 @@
 줄거리가 자연스러운지, 그림과 맞는지는 검사할 수 없으니 한 판 직접 해 본다.
 
 테스트의 사건·변형 개수(`back/test/variants.test.js`의 10개·23개)는 추가한 만큼 고친다.
+
+## 로컬에서 바로 해 보기
+
+`cd back && npm run preview`를 실행하고 `http://localhost:5180/play?case=<사건>&v=<변형>&d=<easy|normal|hard>`를 연다. 로그인과 Supabase 없이 진짜 개요·답·힌트가 나온다. 사건 JSON을 고치면 서버를 다시 켠다.
