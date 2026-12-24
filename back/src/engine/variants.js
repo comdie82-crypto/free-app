@@ -12,7 +12,7 @@ export const BASE_VARIANT = 'base';
 /** 자동 힌트가 열리는 턴 (PRD 4.10) */
 export const HINT_TURNS = Object.freeze({ easy: [3, 6, 9, 12], normal: [5, 10, 14, 17], hard: [10, 15] });
 
-const CRIME = ['범인', '죽였', '죽인', '살해', '숨지게', '범행', '해쳤', '해친', '저질렀', '가해자'];
+const CRIME = ['범인', '죽였', '죽인', '죽이', '살해', '숨지게', '범행', '해쳤', '해친', '저질렀', '가해자'];
 const MURDER = ['살인', '타살', '살해', '죽였', '죽인', '범행', '범인이있', '누군가', '다른사람', '관계자', '아는사람', '지인', '면식', '내부인', '찾아왔', '찾아온', '함께있', '같이있'];
 const STAGED = ['꾸민', '꾸며', '꾸몄', '꾸밈', '위장', '조작', '연출', '처럼보이', '것처럼'];
 const ACCIDENT = ['사고', '실수', '넘어져', '넘어졌', '넘어진', '미끄러', '헛디', '실족'];
@@ -30,6 +30,9 @@ const METHODS = [
 
 /** 사건이 난 밤에 피해자를 만났는지 묻는 말 */
 const NIGHT = ['그날', '밤에', '어젯밤', '사건날', '죽기전', '사건당일'];
+const CASE = ['죽음', '사건', '살인', '사망', '범행'];
+const INVOLVED = ['무관', '연루', '연관', '상관'];
+const RELATED = ['관련', '관계', '연관', '상관', '연루', '무관'];
 const MET = ['만났', '만난', '찾아갔', '찾아간', '싸웠', '싸운', '다퉜', '다툰', '말다툼'];
 
 const uniq = (list) => [...new Set(list)];
@@ -75,6 +78,10 @@ export function buildAnswerRules(people, v) {
     { all: [culprit.aliases, CRIME], answer: 'yes' },
     ...others.map((p) => ({ all: [p.aliases, NIGHT, MET], answer: 'no' })),
     { all: [culprit.aliases, MET], answer: 'yes' },
+    ...others.map((p) => ({ all: [p.aliases, CASE, RELATED], answer: 'no' })),
+    { all: [culprit.aliases, CASE, RELATED], answer: 'yes' },
+    ...others.map((p) => ({ all: [p.aliases, INVOLVED], answer: 'no' })),
+    { all: [culprit.aliases, INVOLVED], answer: 'yes' },
     { all: [[...ACCIDENT, '자살', '지병', '자연사'], STAGED], answer: 'yes' },
     { all: [[...ACCIDENT, '자살', '지병', '자연사'], ['아니라', '아니고'], [...MURDER, ...CRIME]], answer: 'yes' },
     ...(guarded.length ? [{ all: [guarded], answer: 'yes' }] : []),

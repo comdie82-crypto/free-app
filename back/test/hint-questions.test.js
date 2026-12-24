@@ -21,6 +21,9 @@ for (const line of readFileSync(new URL('./fixtures/hint-questions.txt', import.
 
 for (const id of IDS) {
   const scenario = loadScenarioFile(fileURLToPath(new URL(`../scenarios/${id}.json`, import.meta.url)));
+  // 용의자 이름은 서버가 펼친 시나리오에 없어서 원본 파일에서 읽는다
+  const { people } = JSON.parse(readFileSync(new URL(`../scenarios/${id}.json`, import.meta.url), 'utf8'));
+  const names = people.map((p) => p.name);
   for (const v of scenario.variants) {
     describe(`힌트를 보고 하는 질문: ${id} ${v.variantId}`, () => {
       // 이름만 보고 답하면 "외투가 빨간색인가요?"에도 '예'가 나오고, 범인 이름에만 '예'가 나와 범인이 드러난다
@@ -30,6 +33,37 @@ for (const id of IDS) {
             const got = judgeQuestion(v, `${name}은 ${rest}`);
             assert.equal(got.answer, 'irrelevant', `${name}은 ${rest} (${got.matched.join(', ')})`);
           }
+        }
+      });
+      test('긍정으로 물은 답과 부정으로 물은 답이 서로 반대다', () => {
+        const opposite = { yes: 'no', no: 'yes', partial: 'partial' };
+        const pairs = names.flatMap((name) => [
+          [`${name}은 이 사건과 관련이 있나요?`, `${name}은 이 사건과 관련이 없나요?`],
+          [`${name}은 이 사건과 관련이 있나요?`, `${name}은 이 사건과 관련 없는 사람인가요?`],
+          [`${name}이 죽음에 관련이 있냐?`, `${name}이 죽음에 관련이 없냐?`],
+          [`${name}은 관련이 있나요?`, `${name}은 관련이 없나요?`],
+          [`${name}은 이 사건과 관계가 있습니까?`, `${name}은 이 사건과 무관한가요?`],
+          [`${name}은 범인인가요?`, `${name}은 범인이 아니죠?`],
+          [`${name}은 범인인가요?`, `${name}은 범인이 아닌가요?`],
+          [`${name}이 죽였나요?`, `${name}이 죽이지 않았나요?`],
+        ]).concat([
+          ['사고인가요?', '사고가 아니죠?'],
+          ['범인이 두 명인가요?', '범인이 두 명은 아니죠?'],
+        ]);
+        for (const [plain, negative] of pairs) {
+          const a = judgeQuestion(v, plain).answer;
+          assert.notEqual(a, 'irrelevant', plain);
+          assert.equal(judgeQuestion(v, negative).answer, opposite[a], `${plain} ${a} / ${negative}`);
+        }
+      });
+      test('두 사람을 묶어 물은 답과 따로 물은 답이 맞는다', () => {
+        const [x, y, z] = names;
+        for (const [p, q] of [[x, y], [y, z], [x, z]]) {
+          const each = [p, q].map((n) => judgeQuestion(v, `${n}이 죽음에 관련이 있냐?`).answer);
+          const both = judgeQuestion(v, `${p}과 ${q}이 죽음에 관련이 있냐?`).answer;
+          const none = judgeQuestion(v, `${p}과 ${q}이 죽음에 관련이 없냐?`).answer;
+          if (each.every((n) => n === 'no')) assert.deepEqual([both, none], ['no', 'yes'], `${p}, ${q}`);
+          else assert.deepEqual([both, none], ['partial', 'partial'], `${p}, ${q}`);
         }
       });
       const list = table.get(`${id} ${v.variantId}`);

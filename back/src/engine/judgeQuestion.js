@@ -15,6 +15,25 @@ const PLAIN = [
   '으로', '이랑', '하고', '에게', '에서', '까지', '부터', '로', '와', '과', '랑', '이', '가', '은', '는', '을', '를', '의', '에', '도', '만', '씨', '님', '죠', '요', '그', '저',
 ].map(normalize).sort((a, b) => b.length - a.length);
 
+const FLIP = { yes: 'no', no: 'yes' };
+const NEGATIVE_WORD = /없|않|못|아니|안(왔|묵|나|했|하|줬|주|갚|지|밝|알|돌|써|썼|뜯|읽|되|맞)/;
+const ASK = '(?:나요?|냐|니|습니까|[는은]가요?|[는은]지요?|[는은]거죠|[는은]거지요?|[는은]건가요?|[는은]거예요|을까요?|죠|지요?|어요?|아요?|다)';
+const NEGATIVE_END = new RegExp(`(?:없(?:었|겠)?${ASK}|무관(?:한가요?|합니까|하나요?|하냐|하죠|하지요?)|지(?:는|도)?(?:않|못하|못했)(?:았|겠)?${ASK}|아닌(?:거죠|거지요?|건가요?)|아니(?:죠|지요?|겠죠|었죠|다))$`);
+const NOT_A = /아(닌가|닌가요|닌지|닌지요|니냐|닙니까|니에요|니야|니오)$/;
+
+/**
+ * 부정으로 묻는 질문인가. "묵은 것이 아니냐?", "비서가 범인 아닌가요?"는 '그렇지 않냐'고 되묻는 말이라 부정이 아니다.
+ * "비서는 범인이 아닌가요?"처럼 은/는으로 말하면 부정으로 본다.
+ */
+export function isNegative(question) {
+  const text = normalize(question);
+  if ((NOT_A.test(text) && /(것|거|건|게)(이|은|는)?아(니|닌|닙)[가-힣]*$/.test(text)) || /지않을까요?$/.test(text)) return false;
+  if (/없지않|않지않/.test(text)) return false;
+  if (/(관련|관계|상관|연관)(이|도)?없는(사람|인물|쪽)(인가요?|이냐|인지요?|이죠|이지요?|이에요|입니까|이야)$/.test(text)) return true;
+  if (NOT_A.test(text)) return /[가-힣0-9](은|는)\s/.test(String(question).normalize('NFC'));
+  return NEGATIVE_END.test(text) || /(^|\s)(안|못)\s*[가-힣]+(나요|냐|니까|죠|어요|아요|지|니)[\s?.!]*$/.test(String(question).normalize('NFC'));
+}
+
 /** 문장에서 아는 이름을 지웠을 때 뜻이 있는 말이 남지 않는가 */
 function isPlain(text, names) {
   let rest = text;
@@ -30,6 +49,13 @@ function isPlain(text, names) {
  *   matched: 답을 결정한 키워드 (조합 규칙이면 그룹마다 걸린 키워드, 무관함이면 빈 배열)
  */
 export function judgeQuestion(scenario, question) {
+  const result = judgePlain(scenario, question);
+  // "관련이 없나요?"는 "관련이 있나요?"와 답이 반대다. 규칙이 이미 '없다'까지 보고 정한 답은 뒤집지 않는다
+  if (!isNegative(question) || result.matched.some((w) => NEGATIVE_WORD.test(normalize(w)))) return result;
+  return { ...result, answer: FLIP[result.answer] ?? result.answer };
+}
+
+function judgePlain(scenario, question) {
   const rules = scenario?.answerRules ?? {};
   const text = normalize(question);
   if (!text) return { answer: 'irrelevant', matched: [] };
