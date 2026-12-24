@@ -23,6 +23,15 @@ for (const id of IDS) {
   const scenario = loadScenarioFile(fileURLToPath(new URL(`../scenarios/${id}.json`, import.meta.url)));
   for (const v of scenario.variants) {
     describe(`힌트를 보고 하는 질문: ${id} ${v.variantId}`, () => {
+      // 이름만 보고 답하면 "외투가 빨간색인가요?"에도 '예'가 나오고, 범인 이름에만 '예'가 나와 범인이 드러난다
+      test('사람·물건 이름 뒤에 모르는 말이 오면 예·아니요로 답하지 않는다', () => {
+        for (const name of v.answerRules.weak.filter((w) => !w.includes('없'))) {
+          for (const rest of ['노래를 불렀나요?', '어제 태어났나요?', '아주 커다란가요?']) {
+            const got = judgeQuestion(v, `${name}은 ${rest}`);
+            assert.equal(got.answer, 'irrelevant', `${name}은 ${rest} (${got.matched.join(', ')})`);
+          }
+        }
+      });
       const list = table.get(`${id} ${v.variantId}`);
       test('질문 표가 있다', () => assert.ok(list?.length >= 8));
       for (const [question, want] of list ?? []) {

@@ -28,6 +28,10 @@ const METHODS = [
   '밀쳤', '밀었', '떠밀', '감전', '가스', '일산화탄소', '불을', '익사', '얼려', '동사',
 ];
 
+/** 사건이 난 밤에 피해자를 만났는지 묻는 말 */
+const NIGHT = ['그날', '밤에', '어젯밤', '사건날', '죽기전', '사건당일'];
+const MET = ['만났', '만난', '찾아갔', '찾아간', '싸웠', '싸운', '다퉜', '다툰', '말다툼'];
+
 const uniq = (list) => [...new Set(list)];
 const wordsOf = (cond) => (cond.all ? cond.all.flat() : cond.any);
 const toFinal = (cond) => (cond.all ? { type: 'allGroups', groups: cond.all } : { type: 'any', keywords: cond.any });
@@ -69,11 +73,16 @@ export function buildAnswerRules(people, v) {
     ...others.map((p) => ({ all: [culprit.aliases, p.aliases], answer: 'partial' })),
     ...others.map((p) => ({ all: [p.aliases, CRIME], answer: 'no' })),
     { all: [culprit.aliases, CRIME], answer: 'yes' },
+    ...others.map((p) => ({ all: [p.aliases, NIGHT, MET], answer: 'no' })),
+    { all: [culprit.aliases, MET], answer: 'yes' },
     { all: [[...ACCIDENT, '자살', '지병', '자연사'], STAGED], answer: 'yes' },
     { all: [[...ACCIDENT, '자살', '지병', '자연사'], ['아니라', '아니고'], [...MURDER, ...CRIME]], answer: 'yes' },
     ...(guarded.length ? [{ all: [guarded], answer: 'yes' }] : []),
   ];
-  return { combos, no, partial, yes };
+  // 사람 이름과 단서 물건 이름. 이것만 걸리고 모르는 말이 남은 질문에는 '예'·'아니요'로 답하지 않는다
+  const objects = (extra.combos ?? []).filter((c) => c.all[1]?.includes('단서')).flatMap((c) => c.all[0]);
+  const weak = uniq([...culprit.aliases, ...otherNames, ...v.proof.any, ...objects]);
+  return { combos, no, partial, yes, weak };
 }
 
 /** 간단 양식의 힌트 문장 → hints·strongHints·difficulties */
@@ -234,7 +243,8 @@ export function checkVariantLogic(shared, list) {
     }
     for (const [key, cond] of [['motive', v.motive], ['method', v.method], ['cover', v.cover], ['proof', v.proof]]) {
       const got = judgeQuestion(s, cond.answer).answer;
-      if (got === 'no' || got === 'irrelevant') e.push(`${p}: 진실(${key})을 그대로 물었는데 '${got}'가 나옵니다: ${cond.answer}`);
+      // 결정적 단서는 물건 이름뿐이라 예·아니요로 답하지 않을 수 있다
+      if (got === 'no' || (got === 'irrelevant' && key !== 'proof')) e.push(`${p}: 진실(${key})을 그대로 물었는데 '${got}'가 나옵니다: ${cond.answer}`);
     }
     const culprit = people.find((x) => x.id === v.culprit);
     [...v.hints, ...v.hardHints, ...v.strongHints, v.hardStrongHint].forEach((text) => {

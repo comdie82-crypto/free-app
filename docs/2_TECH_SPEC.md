@@ -218,7 +218,7 @@ DB와 상관없는 **순수 함수**로 만들어 단위 테스트한다.
 | 함수 | 입력 → 출력 | 규칙 |
 |------|-------------|------|
 | `normalize(text)` | 문자열 → 문자열 | 공백·문장부호 제거, 영문 소문자 |
-| `judgeQuestion(scenario, question)` | → `{ answer, matched }` | ① 조합 규칙 → ② `no` → `partial` → `yes` 순서 키워드 → ③ 없으면 `irrelevant` |
+| `judgeQuestion(scenario, question)` | → `{ answer, matched }` | ① 조합 규칙 → ② `no` → `partial` → `yes` 순서 키워드(사람·물건 이름 `weak`만 걸리고 모르는 말이 남으면 `irrelevant`) → ③ 없으면 `irrelevant` |
 | `hintsToReveal(scenario, turn)` | → 힌트 번호 목록 | 시나리오의 `hints[].afterTurn`이 `turn` 이하인 것 (강한 힌트로 턴을 넘겨도 같은 규칙) |
 | `canUseStrongHint(scenario, game)` | → `boolean` | `phase = asking`, 남은 강한 힌트 ≥ 1, `maxTurns - turn` ≥ `strongHintCost` |
 | `levelScenario(scenario, difficulty)` | → 난이도를 적용한 시나리오 | `difficulties[difficulty]`에 있는 값(`hints`, `strongHints`, `strongHintCost`, `closeups` id 목록, `closeupSpots`)으로 바꾼 사본. 없는 값은 위쪽(노멀) 값. 위 함수들은 이 사본을 받으므로 난이도를 몰라도 된다. 로더가 시작할 때 세 난이도를 미리 만들어 검사한다 |
