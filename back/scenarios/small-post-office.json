@@ -99,7 +99,7 @@
         "결정적 단서는 숨진 사람의 이름으로 부친 깨진 카메라입니다. 사서함의 답장이 누구에게 온 것인지 보세요."
       ],
       "hardStrongHint": "10년의 값을 셈해 달라고 한 사람이 있습니다.",
-      "hardCloseups": ["parcel", "desk"],
+      "hardCloseups": ["parcel", "desk", "boxes", "report"],
       "cards": {
         "parcel": {"kind": "object", "icon": "parcel", "title": "저울 위 소포", "lines": ["'깨진 카메라, 고쳐 주세요. 보낸 사람 임정호'", "!쇠 모서리가 찌그러지고 얼룩이 있다"]},
         "stamp": {"kind": "paper", "title": "접수 장부", "lines": ["!오늘 첫 소포", "보낸 사람: 임정호"]},
@@ -198,7 +198,7 @@
       "hardHints": ["적힌 것과 들어 있는 것이 다릅니다.", "한 사람은 없애려 했고, 한 사람은 지키려 했습니다."],
       "strongHints": ["임정호는 상자에 맞지 않았습니다. 물건 하나를 서로 잡아당기다가 밀려서 뒤로 넘어졌습니다.", "임정호가 필름을 태우면 다음 주의 사진전을 열 수 없습니다. 그 사진전이 꼭 필요한 사람이 있습니다.", "결정적 단서는 책이라고 속여 부친 필름입니다. 받는 곳에서 일하는 사람을 떠올려 보세요."],
       "hardStrongHint": "한 장의 사진이 누군가에게는 영광이고, 누군가에게는 아픔이었습니다.",
-      "hardCloseups": ["parcel", "desk"],
+      "hardCloseups": ["parcel", "board", "desk", "report"],
       "cards": {
         "parcel": {"kind": "object", "icon": "parcel", "title": "저울 위 소포", "lines": ["'책 한 권. 받는 곳: 신문사 사진부'", "!안에 보이는 상자: '새벽 항구 원본 필름'", "!상자의 끈이 끊어져 있다"]},
         "stamp": {"kind": "paper", "title": "접수 장부", "lines": ["오늘 첫 소포, 아침 9시", "!내용: 책 한 권"]},

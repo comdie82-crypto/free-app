@@ -65,6 +65,10 @@ describe('실제 사건 파일', () => {
       }
     });
 
+    test(`${s.id}: 하드에서 글자가 보이는 곳은 서로 다른 4곳`, () => {
+      for (const v of raw(s.id).variants) assert.equal(new Set(v.hardCloseups).size, 4, v.id);
+    });
+
     test(`${s.id}: 첫 변형(base)의 정답과 간단 양식 변형의 정답이 서로 통하지 않는다`, () => {
       const file = raw(s.id);
       for (const v of file.variants) {

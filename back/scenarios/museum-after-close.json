@@ -70,7 +70,7 @@
       "hardHints": ["100년 된 물감은 흘러내리지 않습니다.", "설명과 그림이 서로 맞지 않습니다."],
       "strongHints": ["벽에 걸린 그림은 진짜가 아닙니다. 문세라는 그 사실을 알아차렸습니다.", "범인은 계단의 불을 꺼서 문세라가 스스로 헛디딘 것처럼 꾸몄습니다.", "결정적 단서는 물감 묻은 장갑입니다. 그림을 혼자 오래 가지고 있던 사람을 떠올려 보세요."],
       "hardStrongHint": "저수지에 떠 있던 것이 사라졌습니다.",
-      "hardCloseups": ["painting-corner", "glove"],
+      "hardCloseups": ["painting-corner", "glove", "clipboard", "report"],
       "cards": {
         "logbook": { "kind": "paper", "title": "책상 위 종이", "lines": ["오늘 온 손님 412명. 손전등 2번: 문세라가 빌림", "!강도현: 큰 그림 상자를 들고 나감"] },
         "statue-note": { "kind": "note", "title": "조각상 받침대", "lines": ["손님이 부딪혀 팔이 떨어짐", "내일 붙일 예정"] },
@@ -139,7 +139,7 @@
       "hardHints": ["계단 아래에서 처음 쓰러진 것이 아닙니다.", "돌은 스스로 움직이지 않습니다."],
       "strongHints": ["문세라는 조각상 앞에서 쓰러졌고, 그 뒤에 계단 아래로 옮겨졌습니다.", "흉기는 원래 조각상의 한 부분이었습니다.", "결정적 단서는 하얀 돌가루가 묻은 장갑입니다. 손목의 글자를 보세요."],
       "hardStrongHint": "한 사람은 옳은 일을 하려 했고, 한 사람은 텅 빈 전시실을 두려워했습니다.",
-      "hardCloseups": ["statue-note", "glove"],
+      "hardCloseups": ["statue-note", "glove", "clipboard", "report"],
       "cards": {
         "logbook": { "kind": "paper", "title": "책상 위 종이", "lines": ["오늘 온 손님 412명", "손전등 2번: 문세라가 빌림"] },
         "statue-note": { "kind": "note", "title": "조각상 받침대", "lines": ["떨어진 돌 팔은 여기에 둠", "!돌 팔에 붉은 얼룩", "!바닥에 하얀 돌가루"] },
@@ -208,7 +208,7 @@
       "hardHints": ["숫자 하나가 맞지 않습니다.", "밤에도 집에 가지 않는 사람이 있습니다."],
       "strongHints": ["문세라 곁에 있던 손전등은 문세라의 것이 아닙니다.", "흉기는 불을 비추는 물건이었고, 범인은 그것을 일부러 곁에 두었습니다.", "결정적 단서는 1번 손전등입니다. 책상 종이에서 1번을 누가 쓰는지 보세요."],
       "hardStrongHint": "누군가에게 이 미술관은 일터가 아니라 집이었습니다.",
-      "hardCloseups": ["logbook", "flashlight"],
+      "hardCloseups": ["logbook", "flashlight", "clipboard", "report"],
       "cards": {
         "logbook": { "kind": "paper", "title": "책상 위 종이", "lines": ["손전등 적는 종이", "!1번 경비 오만석", "!2번 문세라, 돌려줌"] },
         "statue-note": { "kind": "note", "title": "조각상 받침대", "lines": ["손님이 부딪혀 팔이 떨어짐", "내일 붙일 예정"] },

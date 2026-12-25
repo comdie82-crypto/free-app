@@ -561,7 +561,7 @@ async function difficultyTests(B) {
   check('목록: 진행 중 난이도 easy, 난이도 요약 3개(문장 없음)',
     l1.inProgressGameId === eid && l1.inProgressDifficulty === 'easy' &&
       l1.difficulties.map((d) => `${d.id}:${d.hintCount}/${d.strongHintCount}x${d.strongHintCost}/${d.closeupCount}${d.closeupSpots ? '*' : ''}`).join() ===
-        `easy:4/3x1/${scenario.closeups.length}*,normal:4/2x2/${scenario.closeups.length},hard:2/1x3/2`);
+        `easy:4/3x1/${scenario.closeups.length}*,normal:4/2x2/${scenario.closeups.length},hard:2/1x3/${HARD_IDS.length}`);
   noLeak('목록', l1, {}, { isList: true });
 
   let r;
@@ -586,7 +586,7 @@ async function difficultyTests(B) {
   const h0 = await start(E.token, 'hard');
   expectStatus('하드 새 판 → 201', h0, 201);
   const hid = h0.json.id;
-  check('하드: 강한 힌트 1개·3번 차감, 힌트 2칸, 근접 사진 정해진 2곳만, 위치 표시 없음',
+  check('하드: 강한 힌트 1개·3번 차감, 힌트 2칸, 근접 사진 정해진 4곳만, 위치 표시 없음',
     h0.json.difficulty === 'hard' && h0.json.strongHintsLeft === 1 && h0.json.strongHintCost === 3 && h0.json.hintsTotal === 2 && h0.json.hintTurns.join() === '10,15' &&
       h0.json.scenario.closeups.map((c) => c.id).join() === HARD_IDS.join() && h0.json.scenario.closeupSpots === false);
   check('하드: 빠진 근접 사진 경로가 응답에 없음',

@@ -122,7 +122,7 @@
       "hardHints": ["옷의 주인과 옷을 맡긴 사람이 다릅니다.", "사람은 급할 때 진짜 이름을 쓰고 맙니다."],
       "strongHints": ["눈 위를 걸어간 사람은 홍기표가 아니라 그의 옷을 입은 다른 사람이었습니다.", "흉기는 홍기표가 늘 짚고 다니던 물건입니다. 지금 짐수레에 있습니다.", "결정적 단서는 홍기표의 외투와 부러진 지팡이입니다. 숙박부에서 성을 잘못 썼던 손님을 찾으세요."],
       "hardStrongHint": "5년 동안 곁에 있었지만 한 번도 불리지 못한 호칭이 있습니다.",
-      "hardCloseups": ["coat", "register"],
+      "hardCloseups": ["coat", "register", "phone", "luggage"],
       "cards": {
         "keys": { "kind": "object", "icon": "key", "title": "열쇠 보관함", "lines": ["'나갈 때는 열쇠를 맡겨 주세요'", "빈칸이 여러 개다"] },
         "register": { "kind": "paper", "title": "펼쳐진 숙박부", "lines": ["!204호, 홍시우를 지우고 방시우", "301호 채윤경", "305호 엄태섭"] },
@@ -225,7 +225,7 @@
         "결정적 단서는 가방의 모래와 외투 주머니의 붉은 장갑입니다. 가방 주인이 무엇을 소중히 여기는지 보세요."
       ],
       "hardStrongHint": "오랜 친구가 땅을 샀지만, 땅에서 자라는 것은 보지 않았습니다.",
-      "hardCloseups": ["luggage", "phone"],
+      "hardCloseups": ["luggage", "phone", "coat", "newspaper"],
       "cards": {
         "keys": { "kind": "object", "icon": "key", "title": "열쇠 보관함", "lines": ["안내: '주운 물건'", "!'붉은 장갑 한 짝, 저택 앞에서'"] },
         "register": { "kind": "paper", "title": "펼쳐진 숙박부", "lines": ["204호 방시우", "301호 채윤경", "305호 엄태섭"] },

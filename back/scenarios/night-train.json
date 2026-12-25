@@ -75,7 +75,7 @@
       "hardHints": ["몸에 좋은 약은 심장병 약이 아닙니다.", "얼굴에 무언가가 닿았습니다."],
       "strongHints": ["약통은 심장약이 아닙니다. 심장병으로 보이게 하려고 누군가 엎어 놓았습니다.", "안경에 걸린 파란 실은 의자에서 나온 것입니다. 부드러운 물건이 흉기였습니다.", "결정적 단서는 바닥의 금색 단추입니다. 새겨진 이름을 보세요."],
       "hardStrongHint": "대신 치른 10년의 값은 끝내 돌아오지 않았습니다.",
-      "hardCloseups": ["cufflink", "pills"],
+      "hardCloseups": ["cufflink", "pills", "note", "report"],
       "cards": {
         "door-log": { "kind": "screen", "title": "문 옆 화면", "lines": ["3호, 잠기지 않음", "다음 역 대전"] },
         "doortag": { "kind": "paper", "title": "문손잡이", "lines": ["특실 3호"] },
@@ -142,7 +142,7 @@
       "hardHints": ["짝이 있어야 할 것이 하나뿐입니다.", "글씨에도 색이 있습니다."],
       "strongHints": ["흉기는 이 방의 창가에 있던 물건입니다. 지금은 다른 곳에 쓰이고 있습니다.", "'깨우지 마세요' 표는 최명근이 쓴 것이 아닙니다. 보라색 펜을 쓰는 사람이 썼습니다.", "결정적 단서는 봉투를 묶은 금색 끈입니다. 그 서류를 챙긴 사람을 찾으세요."],
       "hardStrongHint": "더 많은 사람이 다치기 전에 멈추려 한 사람이 있습니다.",
-      "hardCloseups": ["curtain", "note"],
+      "hardCloseups": ["curtain", "note", "doortag", "report"],
       "cards": {
         "door-log": { "kind": "screen", "title": "문 옆 화면", "lines": ["3호, 잠기지 않음", "다음 역 대전"] },
         "doortag": { "kind": "paper", "title": "문손잡이", "lines": ["!'아침까지 깨우지 마세요, 최명근'", "!보라색 글씨다"] },
@@ -216,7 +216,7 @@
       "hardHints": ["모자 아래에 무언가가 있습니다.", "벽의 빈자리를 채우던 것을 떠올려 보세요."],
       "strongHints": ["최명근은 스스로 모자를 쓰지 않았습니다. 누군가 상처를 가리려고 씌웠습니다.", "흉기는 창문을 깰 때 쓰는 물건으로, 원래 이 방의 벽에 있었습니다.", "결정적 단서는 은하 23호라고 새겨진 단추입니다. 그 옷을 입는 사람은 한 명입니다."],
       "hardStrongHint": "끝내 뜯지 않은 편지를 보낸 사람이 같은 열차에 타고 있었습니다.",
-      "hardCloseups": ["cufflink", "hammer"],
+      "hardCloseups": ["cufflink", "hammer", "note", "report"],
       "cards": {
         "door-log": { "kind": "screen", "title": "문 옆 화면", "lines": ["3호, 잠기지 않음", "다음 역 대전"] },
         "doortag": { "kind": "paper", "title": "문손잡이", "lines": ["특실 3호"] },

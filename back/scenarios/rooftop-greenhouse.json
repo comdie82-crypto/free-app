@@ -74,7 +74,7 @@
         "결정적 단서는 구리 부스러기가 묻은 가위와 뿌리만 남은 모종 상자입니다. 푸른 난초가 한 포기만 남으면 누가 기뻐할지 생각해 보세요."
       ],
       "hardStrongHint": "귀한 것이 흔해지면 손해를 보는 사람을 떠올려 보세요.",
-      "hardCloseups": ["cord", "box"],
+      "hardCloseups": ["cord", "box", "orchid", "notebook"],
       "cards": {
         "panel": { "kind": "screen", "title": "온실 제어판", "lines": ["!마지막 알림: 전기가 새어 모두 꺼짐", "옆에 걸린 관리실 공구에는 거미줄"] },
         "orchid": { "kind": "object", "icon": "flower", "title": "받침대의 난초", "lines": ["이름표: '푸른 새벽'", "!꼬리표: '세상에 하나뿐이면", "!10억에 사겠소. 구본석'"] },
@@ -139,7 +139,7 @@
         "결정적 단서는 작업대로 옮겨진 2번 화분입니다. 버림 스티커를 떼고 물까지 준 사람이 누구일지 생각해 보세요."
       ],
       "hardStrongHint": "비싼 꽃은 그대로 두고 값없는 화분을 챙긴 사람을 떠올려 보세요.",
-      "hardCloseups": ["shelf", "pot"],
+      "hardCloseups": ["shelf", "pot", "notebook", "orchid"],
       "cards": {
         "panel": { "kind": "screen", "title": "온실 제어판", "lines": ["모두 정상, 습도 80%", "옆에 걸린 관리실 공구에는 거미줄"] },
         "orchid": { "kind": "object", "icon": "flower", "title": "받침대의 난초", "lines": ["이름표: '푸른 새벽'", "꼬리표: '예약, 구본석'"] },

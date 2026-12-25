@@ -85,7 +85,7 @@
         "결정적 단서는 피해자의 사원증과 서버실 마스크입니다. 그 방의 장치를 15년 동안 다룬 사람을 떠올려 보세요."
       ],
       "hardStrongHint": "불이 나지 않았는데 불을 끄는 장치가 움직였습니다.",
-      "hardCloseups": ["badge", "locker"],
+      "hardCloseups": ["badge", "locker", "bin", "umbrella"],
       "cards": {
         "locker": { "kind": "object", "icon": "vest", "title": "열린 보관함", "lines": ["!서버실 마스크: '소화 가스가 나오면 숨을 못 쉽니다'", "!손수레 끈: '무거운 장비용'"] },
         "kiosk": { "kind": "screen", "title": "교통카드 조회기", "lines": ["서유리 님", "잃어버린 카드", "어제 신고함"] },
@@ -160,7 +160,7 @@
       "hardHints": ["비가 오기 전에 나간 사람에게는 필요 없는 물건입니다.", "하나뿐인 자리에 이름이 두 개 있습니다."],
       "strongHints": ["범인은 축하받을 준비를 너무 일찍 했습니다.", "흉기는 의자에 기대어 있습니다. 손잡이를 크게 보세요.", "결정적 단서는 회사 우산과 버린 명함입니다. 명함에 적힌 이름을 읽어 보세요."],
       "hardStrongHint": "아꼈다는 말과 버려진 종이가 서로 다른 이야기를 합니다.",
-      "hardCloseups": ["umbrella", "bin"],
+      "hardCloseups": ["umbrella", "bin", "badge", "board"],
       "cards": {
         "locker": { "kind": "object", "icon": "suitcase", "title": "열린 보관함", "lines": ["!서류 가방과 접은 외투", "이름표: '배성우'"] },
         "kiosk": { "kind": "screen", "title": "교통카드 조회기", "lines": ["서유리 님", "정기권 사용 중", "이상 없음"] },

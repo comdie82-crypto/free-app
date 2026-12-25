@@ -75,7 +75,7 @@
         "결정적 단서는 아래 칸 책의 이름표와 시집에 적힌 글입니다. 복순 할머니의 첫 손주가 누구인지 생각해 보세요."
       ],
       "hardStrongHint": "책을 판 사람과 책을 닦던 사람은 한 가족입니다.",
-      "hardCloseups": ["books", "case"],
+      "hardCloseups": ["books", "case", "ledger", "phone"],
       "cards": {
         "ledger": { "kind": "paper", "title": "책상 위 장부", "lines": ["3월, 복순 할머니", "!헌책 한 상자 5,000원", "어제, 문기준", "!시집 값 8천만 원으로 정함"] },
         "phone": { "kind": "note", "title": "전화와 메모", "lines": ["'소리 할머니 수술비 이야기'", "'책은 못 돌려준다'", "!수화기에 금이 가고 붉은 얼룩"] },
@@ -150,7 +150,7 @@
         "결정적 단서는 주문 연락처의 끝번호 2417입니다. 번호표에서 같은 번호를 찾아보세요."
       ],
       "hardStrongHint": "얼굴을 보인 적 없는 손님은 사실 아주 가까운 사람이었습니다.",
-      "hardCloseups": ["ledger", "phone"],
+      "hardCloseups": ["ledger", "phone", "ladder", "books"],
       "cards": {
         "ledger": { "kind": "paper", "title": "책상 위 장부와 편지", "lines": ["내일 아침, 맨 위 칸 지도책", "!처음 온 손님, 연락처 끝번호 2417", "!편지: '건물은 내가 죽으면 네 것이다. 지금은 안 판다. 빚은 네가 갚아라'"] },
         "phone": { "kind": "note", "title": "전화 옆 번호표", "lines": ["!가람 2417", "기준 5520", "소리 8036"] },

@@ -3,7 +3,7 @@
 //
 // 하는 일: 테스트 사용자 1명을 만들고 서버를 별도 포트로 띄워 → 사건 목록에 3개가 보이는지,
 // 사건마다 새 판 시작·질문·이어하기(GET·다시 POST)·정답 비노출, 미술관·열차는 노멀 한 판을 해결(perfect)까지,
-// 하드 판은 근접 사진 2곳·부분 해결(partial)을 확인한 뒤 → 사용자와 서버를 정리한다. 비밀 키·토큰 값은 출력하지 않는다.
+// 하드 판은 근접 사진 4곳·부분 해결(partial)을 확인한 뒤 → 사용자와 서버를 정리한다. 비밀 키·토큰 값은 출력하지 않는다.
 
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
@@ -167,7 +167,7 @@ async function run() {
 
     console.log(`[${id}] 하드 판`);
     const hard = await call('POST', '/api/games', { token, body: { scenarioId: id, difficulty: 'hard' } });
-    check('하드 새 판 → 201, 근접 사진 2곳·강한 힌트 비용 3', hard.status === 201 && hard.json.difficulty === 'hard' && hard.json.scenario.closeups.length === 2 && hard.json.strongHintCost === 3,
+    check('하드 새 판 → 201, 근접 사진 4곳·강한 힌트 비용 3', hard.status === 201 && hard.json.difficulty === 'hard' && hard.json.scenario.closeups.length === 4 && hard.json.strongHintCost === 3,
       `${hard.status} ${hard.json?.scenario?.closeups?.length}`);
     const sh = await call('POST', `/api/games/${hard.json.id}/strong-hints`, { token, body: {} });
     check('하드 강한 힌트 1개 → 질문 3번 차감', sh.status === 200 && sh.json.state?.turn === 3 && sh.json.state?.strongHints.length === 1, `${sh.status} ${sh.text.slice(0, 120)}`);

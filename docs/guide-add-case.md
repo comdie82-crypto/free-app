@@ -20,7 +20,7 @@
 | `motive` `method` `cover` `proof` | 동기·범행 방법·은폐·결정적 단서. `answer`(모범 답안)와 `any`(하나라도 있으면 정답인 낱말). 묶음마다 하나씩 필요하면 `any` 대신 `all: [[…],[…]]`(proof 제외) |
 | `answers` | 질문 답 낱말 `yes` / `partial` / `no`, 필요하면 `combos`. 범인·용의자 이름, 살인·사고는 자동으로 처리된다 |
 | `hints` 4개, `hardHints` 2개, `strongHints` 3개, `hardStrongHint` 1개 | 난이도별 힌트. 범인 이름은 쓰지 않는다. 여는 턴은 자동 |
-| `hardCloseups` | 하드에서 보이는 근접 사진 id |
+| `hardCloseups` | 하드에서 보이는 근접 사진 id 4개 |
 | `cards` | 근접 사진 id별 카드. `kind`: `paper` 문서 · `note` 쪽지 · `screen` 화면 · `object` 물건(`icon` 필요). `lines` 앞의 `!`는 강조 |
 | `truth`, `clues`, `decoys` | 전체 진실, 단서·미끼 해설(`closeup`으로 근접 사진과 연결) |
 | (선택) `people` `intro` `sceneText` `image` `finalQuestions` | 이 변형만 다르게 할 때 |
@@ -45,7 +45,7 @@
   "hardHints": ["마신 것을 의심해 보세요.", "주지 않은 것이 있습니다."],
   "strongHints": ["범인은 매일 이 가게에 나오던 사람입니다.", "피해자는 떨어지기 전에 이미 잠들어 있었습니다.", "결정적 단서는 찻잔 바닥의 흰 가루입니다."],
   "hardStrongHint": "가게 문을 여닫던 손을 떠올려 보세요.",
-  "hardCloseups": ["ledger", "clock"],
+  "hardCloseups": ["ledger", "clock", "phone", "case"],
   "cards": {
     "ledger": { "kind": "paper", "title": "월급 장부", "lines": ["9월  지급", "!10월  미지급", "!11월  미지급"] },
     "phone": { "kind": "screen", "title": "통화 기록", "lines": ["18:10  도매상, 4분"] },
@@ -94,7 +94,7 @@
 2. 단서 하나씩만 읽어 본다. 하나로 범인이나 방법을 바로 알 수 있으면 둘로 나눈다.
 3. 용의자마다 "왜 의심스러운가"와 "무엇을 보면 아닌가"를 적어 본다. 둘 다 사진에 있어야 한다.
 4. 사진에 원래 보이는 모습(예: 기울었는데 멀쩡한 화분)과 어긋나지 않는지 본다.
-5. 하드에서 보이는 두 곳(`hardCloseups`)은 서로 맞춰 볼 수 있는 단서로 고른다.
+5. 하드에서 보이는 네 곳(`hardCloseups`)은 누가·왜·어떻게를 짐작할 수 있는 단서로 고른다. 단서가 네 곳이 안 되면 미끼로 채운다. 하드 힌트가 보이지 않는 곳을 가리키지 않게 한다.
 6. 낱말이 다른 말 속에 걸리지 않는지 본다(예: `물을`은 "식**물을**"에도 걸림). 예상 질문 표를 테스트로 둔다(`back/test/greenhouse-questions.test.js`).
 
 ## 3. 자동 검사가 보는 것
