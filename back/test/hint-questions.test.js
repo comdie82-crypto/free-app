@@ -9,7 +9,7 @@ import { loadScenarioFile } from '../src/scenarios.js';
 import { judgeQuestion } from '../src/engine/judgeQuestion.js';
 
 const IDS = [
-  'cafe-after-hours', 'hotel-lobby', 'last-encore', 'last-subway', 'museum-after-close',
+  'cafe-after-hours', 'corner-store', 'hotel-lobby', 'last-encore', 'last-subway', 'museum-after-close',
   'night-laundry', 'night-train', 'old-bookshop', 'rooftop-greenhouse', 'small-post-office',
 ];
 const table = new Map();

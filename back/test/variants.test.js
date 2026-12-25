@@ -18,15 +18,15 @@ import { allCards } from '../scripts/build-case-art.mjs';
 const FRONT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'front');
 const raw = (id) => JSON.parse(readFileSync(join(SCENARIO_DIR, `${id}.json`), 'utf8'));
 const all = loadAllScenarios();
-const NEW_CASES = ['old-bookshop', 'last-subway', 'last-encore', 'rooftop-greenhouse', 'night-laundry', 'small-post-office', 'hotel-lobby'];
+const NEW_CASES = ['corner-store', 'old-bookshop', 'last-subway', 'last-encore', 'rooftop-greenhouse', 'night-laundry', 'small-post-office', 'hotel-lobby'];
 
 describe('실제 사건 파일', () => {
-  test('사건 10개, 사건마다 변형 2개 이상, 모두 24개', () => {
+  test('사건 11개, 사건마다 변형 2개 이상, 모두 26개', () => {
     assert.equal(all.size, readdirSync(SCENARIO_DIR).filter((f) => f.endsWith('.json')).length);
-    assert.equal(all.size, 10);
+    assert.equal(all.size, 11);
     for (const id of NEW_CASES) assert.ok(all.has(id), id);
     for (const s of all.values()) assert.ok(s.variants.length >= 2, s.id);
-    assert.equal([...all.values()].reduce((n, s) => n + s.variants.length, 0), 24);
+    assert.equal([...all.values()].reduce((n, s) => n + s.variants.length, 0), 26);
   });
 
   for (const s of all.values()) {
