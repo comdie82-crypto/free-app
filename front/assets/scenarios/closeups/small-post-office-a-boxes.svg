@@ -1,12 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="열린 사서함: '노동 상담소에서 권도윤 님께', '퇴직금은 꼭 받아야 합니다'">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="사서함의 답장: '노동 상담소에서 권도윤 님께', '10년 일한 퇴직금은, 말로 한 약속이라도 받을 수 있습니다'">
   <defs><radialGradient id="light" cx="0.5" cy="0.4" r="0.8"><stop offset="0" stop-color="#ffe2b8" stop-opacity="0.1"/><stop offset="1" stop-color="#000" stop-opacity="0.5"/></radialGradient></defs>
   <rect width="800" height="600" fill="#26313a"/>
   <path d="M0 90 H800 M0 230 H800 M0 390 H800 M0 520 H800" stroke="#1b242b" stroke-width="4"/>
   <ellipse cx="400" cy="340" rx="290" ry="26" fill="#000" opacity="0.35"/>
     <g><g transform="rotate(-6 400 215)"><path d="M230 100 h340 v220 h-340z" fill="#f1e8d2" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M230 100 L400 226 L570 100 M230 320 L352 192 M570 320 L448 192" fill="none" stroke="#8a7d62" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="rotate(5 470 270)"><path d="M390 216 h200 v116 h-200z" fill="#cfe0e6" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><rect x="548" y="228" width="30" height="36" fill="#b4643c" stroke="#10161b" stroke-width="3"/><path d="M410 256 h104 M410 280 h104 M410 304 h72" fill="none" stroke="#5d6a73" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g></g>
-    <g font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif"><rect x="40" y="408" width="720" height="168" rx="12" fill="#121a20" opacity="0.9" stroke="#51626d" stroke-width="3"/>
-    <text x="400" y="446" font-size="24" text-anchor="middle" fill="#e8b95c" font-weight="700">열린 사서함</text>
-    <text x="400" y="488" font-size="30" text-anchor="middle" fill="#ffffff" font-weight="700" xml:space="preserve">'노동 상담소에서 권도윤 님께'</text>
-    <text x="400" y="534" font-size="30" text-anchor="middle" fill="#ffffff" font-weight="700" xml:space="preserve">'퇴직금은 꼭 받아야 합니다'</text></g>
+    <g font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif"><rect x="40" y="362" width="720" height="214" rx="12" fill="#121a20" opacity="0.9" stroke="#51626d" stroke-width="3"/>
+    <text x="400" y="400" font-size="24" text-anchor="middle" fill="#e8b95c" font-weight="700">사서함의 답장</text>
+    <text x="400" y="442" font-size="27" text-anchor="middle" fill="#d5dde2" xml:space="preserve">'노동 상담소에서 권도윤 님께'</text>
+    <text x="400" y="488" font-size="30" text-anchor="middle" fill="#ffffff" font-weight="700" xml:space="preserve">'10년 일한 퇴직금은</text>
+    <text x="400" y="534" font-size="30" text-anchor="middle" fill="#ffffff" font-weight="700" xml:space="preserve">말로 한 약속이라도 받을 수 있습니다'</text></g>
   <rect width="800" height="600" fill="url(#light)" pointer-events="none"/>
 </svg>
