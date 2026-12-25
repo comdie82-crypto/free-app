@@ -17,6 +17,7 @@
 |------|------|
 | `id` | 사건 안에서 겹치지 않는 영문 소문자·숫자. **한 번 배포한 id는 바꾸지 않는다**(진행 기록이 이 id로 저장됨) |
 | `culprit` | 범인. `people`의 `id` |
+| `culpritWords` | (선택) 범인을 관계로 부르는 말. 예: `수아아빠`. 최종 추리의 1번에서만 쓴다 |
 | `motive` `method` `cover` `proof` | 동기·범행 방법·은폐·결정적 단서. `answer`(모범 답안)와 `any`(하나라도 있으면 정답인 낱말). 묶음마다 하나씩 필요하면 `any` 대신 `all: [[…],[…]]`(proof 제외) |
 | `answers` | 질문 답 낱말 `yes` / `partial` / `no`, 필요하면 `combos`. 범인·용의자 이름, 살인·사고는 자동으로 처리된다 |
 | `hints` 4개, `hardHints` 2개, `strongHints` 3개, `hardStrongHint` 1개 | 난이도별 힌트. 범인 이름은 쓰지 않는다. 여는 턴은 자동 |

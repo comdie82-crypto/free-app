@@ -162,7 +162,8 @@ export function compileVariant(shared, v) {
     answerRules: buildAnswerRules(people, v),
     ...buildLevels(v),
     final: {
-      culprit: { type: 'any', keywords: culprit.aliases },
+      // culpritWords: 이름·직업 말고 관계로 부르는 말(예: '수아 아빠'). 최종 추리에서만 쓴다
+      culprit: { type: 'any', keywords: uniq([...culprit.aliases, ...(v.culpritWords ?? [])]) },
       motive: toFinal(v.motive),
       method: toFinal(v.method),
       cover: toFinal(v.cover),
@@ -194,7 +195,7 @@ export function checkCompactShape(shared, v) {
   const e = [];
   if (!isText(v?.id) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v.id)) return ['id: 영문 소문자·숫자·하이픈만 쓴 문자열이어야 합니다'];
   const allowed = [
-    'id', 'title', 'summary', 'intro', 'image', 'sceneText', 'people', 'culprit', 'motive', 'method', 'cover', 'proof', 'answers',
+    'id', 'title', 'summary', 'intro', 'image', 'sceneText', 'people', 'culprit', 'culpritWords', 'motive', 'method', 'cover', 'proof', 'answers',
     'hints', 'hardHints', 'strongHints', 'hardStrongHint', 'hardCloseups', 'cards', 'truth', 'clues', 'decoys', 'finalQuestions',
   ];
   for (const k of Object.keys(v)) if (!allowed.includes(k)) e.push(`${k}: 알 수 없는 항목입니다`);
@@ -207,6 +208,7 @@ export function checkCompactShape(shared, v) {
     });
     if (!people.some((p) => p?.id === v.culprit)) e.push(`culprit: people에 없는 id입니다 (${v.culprit})`);
   }
+  if (v.culpritWords !== undefined && !isWords(v.culpritWords)) e.push('culpritWords: 낱말 목록이어야 합니다');
   for (const k of ['motive', 'method', 'cover']) {
     const c = v[k];
     if (!isText(c?.answer)) e.push(`${k}.answer: 모범 답안 문장이 있어야 합니다`);
