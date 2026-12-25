@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="게시판: '물안개 분점 자리, 계약금이 들어오지 않아 취소', '저수지 돌계단, 이끼 조심', 피아노 과외">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="게시판: '가게 세놓음. 물안개 2호는 계약금이 안 들어와 취소', '저수지 돌계단, 이끼 조심', 피아노 과외">
   <defs><radialGradient id="light" cx="0.5" cy="0.4" r="0.8"><stop offset="0" stop-color="#ffe2b8" stop-opacity="0.1"/><stop offset="1" stop-color="#000" stop-opacity="0.5"/></radialGradient></defs>
   <rect width="800" height="600" fill="#26313a"/>
   <path d="M0 90 H800 M0 230 H800 M0 390 H800 M0 520 H800" stroke="#1b242b" stroke-width="4"/>
@@ -7,7 +7,7 @@
     <rect x="114" y="44" width="572" height="506" fill="#f5f0e2" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
     <text x="400" y="112" font-size="34" text-anchor="middle" font-weight="700" fill="#2b2b2b">게시판</text>
     <path d="M150 140 H650" stroke="#9a927e" stroke-width="3" stroke-dasharray="8 7"/>
-    <text x="154" y="200" font-size="21" text-anchor="start" fill="#141210" font-weight="700" xml:space="preserve">'물안개 분점 자리, 계약금이 들어오지 않아 취소'</text>
+    <text x="154" y="200" font-size="20" text-anchor="start" fill="#141210" font-weight="700" xml:space="preserve">'가게 세놓음. 물안개 2호는 계약금이 안 들어와 취소'</text>
     <text x="154" y="266" font-size="33" text-anchor="start" fill="#141210" font-weight="700" xml:space="preserve">'저수지 돌계단, 이끼 조심'</text>
     <text x="154" y="332" font-size="30" text-anchor="start" fill="#3a3833" xml:space="preserve">피아노 과외</text>
     </g>

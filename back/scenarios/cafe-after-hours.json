@@ -84,7 +84,7 @@
       "hardStrongHint": "둘이 함께 연 문을 한 사람이 몰래 닫으려 했습니다.",
       "hardCloseups": ["cups", "menu", "receipt", "report"],
       "cards": {
-        "receipt": { "kind": "paper", "title": "긴 영수증", "lines": ["커피 두 잔", "!'가게 넘기는 계약금 3천만 원 받음'", "!'지안에게는 아직 말 안 함'. 사장 한도윤"] },
+        "receipt": { "kind": "paper", "title": "긴 영수증", "lines": ["커피 두 잔", "!'받은 돈: 가게 계약금 3천만 원'", "!'지안에게는 나중에 말하기'. 사장 한도윤"] },
         "memo": { "kind": "note", "title": "계산대 쪽지", "lines": ["원두 쏟았어요", "내일 치울게요", "준호"] },
         "cups": { "kind": "object", "icon": "cups", "title": "흰 컵 두 개", "lines": ["!한 잔에만 계피 가루가 떠 있다", "씻지 않은 그대로다"] },
         "tamper-holder": { "kind": "object", "icon": "tool", "title": "커피 기계 옆", "lines": ["'탬퍼 꽂는 곳'", "!꽂는 곳은 비었고, 탬퍼만 씻겨 있다"] },
@@ -100,7 +100,7 @@
         { "name": "마른 대걸레", "explanation": "바닥은 물바다인데 대걸레는 말라 있다. 청소하던 것이 아니라 누군가 물을 뿌렸다.", "closeup": "mop" },
         { "name": "혼자 씻긴 탬퍼", "explanation": "컵도 씻지 않았는데 탬퍼만 깨끗하다. 지워야 할 것이 묻어 있었다.", "closeup": "tamper-holder" },
         { "name": "계피 커피", "explanation": "메뉴판에 지안 전용이라고 적힌 커피다. 그날 밤 서지안이 이 자리에 앉았다.", "closeup": "cups" },
-        { "name": "넘긴 가게", "explanation": "영수증 끝에 가게를 넘기는 계약금이 찍혀 있고, 서지안에게는 아직 말하지 않았다고 적혀 있다. 5년 전 함께 만든 카페를 몰래 판 것이다.", "closeup": "receipt" },
+        { "name": "넘긴 가게", "explanation": "영수증 끝에 가게를 넘기는 계약금이 찍혀 있고, 서지안에게는 나중에 말하겠다고 적혀 있다. 5년 전 함께 만든 카페를 몰래 판 것이다.", "closeup": "receipt" },
         { "name": "동그란 상처", "explanation": "바닥에 넘어졌다면 동그랗고 깊은 상처가 생기지 않는다. 커피를 누르는 쇠 탬퍼의 모양과 같다.", "closeup": "report" }
       ],
       "decoys": [
@@ -161,7 +161,7 @@
       "cards": {
         "receipt": { "kind": "paper", "title": "긴 영수증", "lines": ["마지막 손님, 라떼 두 잔", "!'갚을 돈 5천만 원'", "!빌린 사람: 이준호"] },
         "memo": { "kind": "note", "title": "계산대 쪽지", "lines": ["!준호야, 네 이름을 썼다", "미안하다", "도윤"] },
-        "cups": { "kind": "object", "icon": "cups", "title": "흰 컵 두 개", "lines": ["'마지막 손님 컵'", "내일 씻으려고 둔 것"] },
+        "cups": { "kind": "object", "icon": "cups", "title": "흰 컵 두 개", "lines": ["'모퉁이'", "커피가 조금 남았다. 내일 씻으려고 둔 것"] },
         "tamper-holder": { "kind": "object", "icon": "tool", "title": "커피 기계 옆", "lines": ["'탬퍼는 씻어서 말리기'", "늘 하던 대로다"] },
         "beans": { "kind": "object", "icon": "shelf", "title": "쏟아진 원두", "lines": ["'성찬 원두 1kg'", "낮에 떨어뜨린 것"] },
         "menu": { "kind": "paper", "title": "칠판 메뉴판", "lines": ["커피 4,500 라떼 5,000", "!'밤 11시부터 비 온대요'"] },
@@ -232,9 +232,9 @@
       "hardStrongHint": "오래 기다려 준 사람에게 이제 필요 없다고 말했습니다.",
       "hardCloseups": ["memo", "menu", "receipt", "report"],
       "cards": {
-        "receipt": { "kind": "paper", "title": "긴 영수증", "lines": ["!'원두값 못 낸 달: 24번'", "!'다음 달부터 다른 가게에서 삼'"] },
+        "receipt": { "kind": "paper", "title": "긴 영수증", "lines": ["!'원두값 외상: 24번'", "!'다음 달부터 원두는 다른 데서'"] },
         "memo": { "kind": "note", "title": "계산대 쪽지", "lines": ["!원두 쏟았어요", "!내일 치울게요. 준호"] },
-        "cups": { "kind": "object", "icon": "cups", "title": "흰 컵 두 개", "lines": ["'마지막 손님 컵'", "내일 씻으려고 둔 것"] },
+        "cups": { "kind": "object", "icon": "cups", "title": "흰 컵 두 개", "lines": ["'모퉁이'", "커피가 조금 남았다. 내일 씻으려고 둔 것"] },
         "tamper-holder": { "kind": "object", "icon": "tool", "title": "커피 기계 옆", "lines": ["'탬퍼는 씻어서 말리기'", "늘 하던 대로다"] },
         "beans": { "kind": "object", "icon": "shelf", "title": "쏟아진 원두", "lines": ["!'성찬 원두 20kg'", "!모서리가 세게 부딪혀 터졌다"] },
         "menu": { "kind": "paper", "title": "칠판 메뉴판", "lines": ["커피 4,500 라떼 5,000", "!'오늘 쉬는 사람: 준호'"] },

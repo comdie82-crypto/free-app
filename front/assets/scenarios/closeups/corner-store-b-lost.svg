@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="분실물 상자의 수첩: 나경수의 수첩, 3층 난간 고치면 200만 원, 그냥 못 들은 척할 것">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="분실물 상자의 수첩: 나경수의 수첩, 3층 난간 고치면 200만 원, 비싸다. 모른 척하자">
   <defs><radialGradient id="light" cx="0.5" cy="0.4" r="0.8"><stop offset="0" stop-color="#ffe2b8" stop-opacity="0.1"/><stop offset="1" stop-color="#000" stop-opacity="0.5"/></radialGradient></defs>
   <rect width="800" height="600" fill="#26313a"/>
   <path d="M0 90 H800 M0 230 H800 M0 390 H800 M0 520 H800" stroke="#1b242b" stroke-width="4"/>
@@ -8,7 +8,7 @@
     <text x="172" y="140" font-size="26" fill="#7a6521" font-weight="700">분실물 상자의 수첩</text>
     <text x="172" y="212" font-size="34" text-anchor="start" fill="#40361a" xml:space="preserve">나경수의 수첩</text>
     <text x="172" y="288" font-size="37" text-anchor="start" fill="#1d1606" font-weight="700" xml:space="preserve">3층 난간 고치면 200만 원</text>
-    <text x="172" y="364" font-size="37" text-anchor="start" fill="#1d1606" font-weight="700" xml:space="preserve">그냥 못 들은 척할 것</text>
+    <text x="172" y="364" font-size="37" text-anchor="start" fill="#1d1606" font-weight="700" xml:space="preserve">비싸다. 모른 척하자</text>
     </g>
   <rect width="800" height="600" fill="url(#light)" pointer-events="none"/>
 </svg>

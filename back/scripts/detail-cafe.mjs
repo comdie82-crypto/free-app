@@ -54,7 +54,8 @@ const board = (side) => chalk(757, 198, 10, '카페 모퉁이', 'middle')
   + MENU.map(([n, p], i) => chalk(684, 218 + i * 12.5, 7.4, n) + chalk(753, 217 + i * 12.5, 7, p, 'end')).join('')
   + side.map((s, i) => chalk(767, 217 + i * 11.5, i ? 7.6 : 7.8, s)).join('');
 
-export const everywhere = t(168.500, 300, 4.6, '영업 10:00 ~ 22:00', { rot: -3.5, w: 600 })
+export const everywhere = t(968, 726, 7, '모퉁이', { fill: '#4a3a30', w: 700, o: 0.7 }) + t(1066, 714, 7, '모퉁이', { fill: '#4a3a30', w: 700, o: 0.7 })
+  + t(168.500, 300, 4.6, '영업 10:00 ~ 22:00', { rot: -3.5, w: 600 })
   + t(391, 545, 7.4, '미끄럼 주의', { rot: -5, w: 700 })
   + `<g transform="translate(938 206) rotate(-1.6)">${card(0, 0, 40, 24, 0, ['*고장', '모레 고침'], { a: 'middle' })}</g>`;
 
@@ -64,19 +65,19 @@ const beans = (weight) => bag(t(19, 11, 7, '원두', { w: 700 }) + t(19, 21, wei
 const drops = [[60, 520], [72, 548], [86, 575], [97, 603], [64, 560], [92, 632]].map(([x, y]) => `<path d="M${x} ${y}c-2.500 4 -2.500 7 0 7s2.500 -3 0 -7Z" fill="#a9d3ea" stroke="${INK}" stroke-width=".5"/>`).join('');
 const shopUmbrella = tag(38, 445, 46, 452, 42, 15, 3, ['가게 우산'], { a: 'middle' });
 const mopTag = (lines) => tag(1239, 360, 1218, 372, 40, 20, -5, lines, { a: 'middle' });
-const cupNote = label(958, 672, 46, 13, 5, ['마지막 손님 컵']);
+const cupNote = '<ellipse cx="975" cy="695" rx="22" ry="3" fill="#5a3822" fill-opacity=".85"/>'; // 바닥에 남은 커피
 const washed = label(1272, 517, 58, 12, 2.5, ['탬퍼는 씻어서 말리기']);
 const HEAD = [['카페 모퉁이', 4.8, 7], ['영 수 증', 4.3, 5], ['-', 0, 7]];
-const mopWet = mopTag(['*청소 중', '물통 비우러 감']);
+const mopWet = mopTag(['*바닥 청소용']);
 
 // 테이블 위에 놓인, 구급대원이 쓴 글
-const report = (lines) => sheet([592, 471], [672, 480], [556, 499], ['*구급대원이 쓴 글', ...lines], { fill: '#d3cfbf' });
+const report = (lines) => sheet([592, 471], [672, 480], [556, 499], ['*구급 기록', ...lines], { fill: '#d3cfbf' });
 
 export const variants = {
   base: {
     report: report(['사장님 머리에 상처', '동그랗고 깊음', '동전보다 조금 큼']),
     menu: board(['계피 커피', '팔지 않아요', '지안 전용']),
-    receipt: receipt([...HEAD, ['커피 2'], ['9,000', 4.3, 8], ['-', 0, 7], ['가게 넘김', 4.8, 6], ['계약금 받음', 4.3, 6], ['3천만 원', 5, 8], ['-', 0, 7], ['지안에게는', 4.6, 6], ['아직 말', 4.6, 6], ['안 함', 4.6, 8], ['한도윤', 4.8, 8]]),
+    receipt: receipt([...HEAD, ['커피 2'], ['9,000', 4.3, 8], ['-', 0, 7], ['받은 돈', 4.8, 6], ['가게 계약금', 4.3, 6], ['3천만 원', 5, 8], ['-', 0, 7], ['지안에게는', 4.6, 6], ['나중에', 4.6, 6], ['말하기', 4.6, 8], ['한도윤', 4.8, 8]]),
     memo: memo(['원두 쏟았어요.', '내일 치울게요.', '', '      - 준호']),
     cups: `<ellipse cx="975" cy="691" rx="25" ry="5" fill="#6b3f1f"/>` + specks(975, 691, 20, 3.4, 60, '#c8742c', { r: 1 }),
     'tamper-holder': label(1272, 517, 52, 12, 2.5, ['탬퍼 꽂는 곳']) + `<path d="M1258 566l3 6M1264 560l0 7M1271 565l-3 6" stroke="#eaf6fb" stroke-width="1.300" fill="none"/>`,
@@ -94,7 +95,7 @@ export const variants = {
   c: {
     report: report(['머리 위를 맞음', '크고 무거운 것', '머리카락에 원두 조각']),
     menu: board(['오늘', '쉬는 사람', '준호']),
-    receipt: receipt([...HEAD, ['밀린 원두값', 4.6, 7], ['24번', 5.2, 9], ['-', 0, 7], ['다음 달부터', 4.3, 6], ['원두는', 4.3, 6], ['다른 가게', 4.8, 9], ['-', 0, 7], ['한도윤', 4.3, 8], ['또 오세요']]),
+    receipt: receipt([...HEAD, ['원두값 외상', 4.6, 7], ['24번', 5.2, 9], ['-', 0, 7], ['다음 달부터', 4.3, 6], ['원두는', 4.3, 6], ['다른 데서', 4.8, 9], ['-', 0, 7], ['한도윤', 4.3, 8], ['또 오세요']]),
     memo: memo(['원두 쏟았어요.', '내일 치울게요.', '', '      - 준호']),
     cups: cupNote, 'tamper-holder': washed, beans: beans('20kg') + stain(330, 668, 5, 3, 25), umbrella: shopUmbrella, mop: mopWet, sign: '',
   },
