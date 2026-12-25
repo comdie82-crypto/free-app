@@ -21,12 +21,12 @@ const all = loadAllScenarios();
 const NEW_CASES = ['old-bookshop', 'last-subway', 'last-encore', 'rooftop-greenhouse', 'night-laundry', 'small-post-office', 'hotel-lobby'];
 
 describe('실제 사건 파일', () => {
-  test('사건 10개, 사건마다 변형 2개 이상, 모두 23개', () => {
+  test('사건 10개, 사건마다 변형 2개 이상, 모두 24개', () => {
     assert.equal(all.size, readdirSync(SCENARIO_DIR).filter((f) => f.endsWith('.json')).length);
     assert.equal(all.size, 10);
     for (const id of NEW_CASES) assert.ok(all.has(id), id);
     for (const s of all.values()) assert.ok(s.variants.length >= 2, s.id);
-    assert.equal([...all.values()].reduce((n, s) => n + s.variants.length, 0), 23);
+    assert.equal([...all.values()].reduce((n, s) => n + s.variants.length, 0), 24);
   });
 
   for (const s of all.values()) {
@@ -155,7 +155,7 @@ describe('변형 고르기', () => {
 });
 
 describe('단계 상승·진행도·추천', () => {
-  const [s1, s2] = [all.get('old-bookshop'), all.get('last-encore')];
+  const [s1, s2] = [all.get('last-subway'), all.get('last-encore')];
   let clock = 0;
   const game = (o) => ({
     scenario_id: s1.id, phase: 'done', verdict: 'perfect', difficulty: 'easy', mode: 'normal', variant_id: 'a', stage: 1,

@@ -10,7 +10,7 @@ import { modelAnswer } from '../src/engine/variants.js';
 import { memoryDb } from '../scripts/memory-db.mjs';
 
 const scenarios = loadAllScenarios();
-const ID = 'old-bookshop';
+const ID = 'last-subway'; // 변형이 2개인 사건
 const file = JSON.parse(readFileSync(join(SCENARIO_DIR, `${ID}.json`), 'utf8'));
 
 let server;

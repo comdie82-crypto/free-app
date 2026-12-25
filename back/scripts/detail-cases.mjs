@@ -270,6 +270,8 @@ const bookshop = (() => {
   const wall = (lines) => sheet([1033, 263], [1066, 264], [1032, 312], lines, { fill: P, shadow: false, a: 'middle' });
   const rungs = [[636, 625], [688, 604], [737, 583], [776, 566], [821, 548], [859, 534]];
   const dust = (list) => many(list, ([x, y]) => `<g transform="translate(${x} ${y}) rotate(23)">${specks(0, 0, 25, 2.2, 34, '#d6cdb9', { r: 0.8, o: 0.8 })}</g>`);
+  // 사다리 기둥에 남은 노란 분필 가루 (손 모양)
+  const chalkHand = (x, y) => `<g transform="translate(${x} ${y}) rotate(-26)">${specks(0, 0, 17, 5, 46, '#f2d43c', { r: 0.8, o: 0.7 })}${many([[-10, 1], [-4, -1], [2, -1], [8, 0]], ([dx, dy]) => `<ellipse cx="${dx}" cy="${dy}" rx="2.100" ry="4.600" fill="#f2d43c" fill-opacity=".72"/>`)}</g>`;
   const cup = (lines) => sheet([376, 455], [402, 460], [371, 470], lines, { fill: P });
   const clock = card(653, 179, 38, 12, 3, ['건전지 없음'], { fill: P, a: 'middle' });
   const spine = (x, y, rot, s, z = 5) => card(x, y, s.length * z * 0.86, z * 1.700, rot, [s], { fill: '#e6dcb9', a: 'middle', sw: 0.6, shadow: false });
@@ -296,6 +298,18 @@ const bookshop = (() => {
           + `<g transform="translate(781 690)">${path('M-19 0v17a19 6 0 0 0 38 0v-17Z', { fill: '#a5642c', sw: 1.200 })}<ellipse rx="19" ry="6" fill="#ecd68e" stroke="${INK}" stroke-width="1.200"/>${path('M-10 0q8 4 18 -1', { stroke: '#b99a48', sw: 1.200 })}${card(-16, 8, 32, 11, 0, ['마룻바닥 왁스'], { fill: '#efe3c0', a: 'middle', sw: 0.6, shadow: false })}</g>`,
         notice: wall(['*없는 책', '지도책,', '작년에', '모두 팔림']),
         case: title + sheet([1040, 520], [1090, 527], [1040, 534], ['문기준 씨 예약'], { fill: P, a: 'middle' }) + `<g transform="translate(1130 536)">${path('M-4 0v-4a4 4 0 0 1 8 0v4', { sw: 1.6, stroke: '#d9c37c' })}${path('M-6 0h12v9h-12Z', { fill: '#b8923d', sw: 1 })}<circle cy="4" r="1.300" fill="${INK}"/></g>`,
+      },
+      c: {
+        ledger: page(['*8시, 장부 쓰기', '5시, 미옥 씨', '앞치마 받음']) + stain(315, 490, 5.500, 2.800, 8, '#7d8a3a', 0.7) + stain(316, 490, 2.500, 1.300, 10, '#5d6a28', 0.6)
+          + sheet([349, 488], [404, 474], [359, 511], ['전단 속 아이를 찾았소', '내일 본인에게 말하겠소', '그 전에 먼저 말해 주오', '- 노재만'], { fill: '#e2d9bb' }),
+        phone: call(['*사장님! 장부 넘길 때', '손가락에 침 묻히지', '마세요! - 은별']),
+        cup: cup(['*상재 씨와', '차']),
+        clock,
+        ladder: card(605, 634, 34, 9, -22, ['맨 위 칸 전용'], { fill: P, a: 'middle', sw: 0.6 }) + chalkHand(806, 592) + chalkHand(706, 577),
+        books: sheet([742, 646], [812, 650], [738, 690], ['*구급대원이 쓴 글', '입술과 손끝이 파랗다', '떨어져 다친 곳 없음'], { fill: '#e6dfca' })
+          + sheet([893, 548], [950, 556], [886, 594], ['*아이를 찾습니다', '한봄, 세 살, 2006년', '시장에서 잃어버림', '목에 별 모양 점'], { fill: '#d8c48e' }) + spine(820, 505, 5, '여행', 4.500),
+        notice: wall(['*점원 은별', '목에 있는', '별 점 때문에', '은별이래요']),
+        case: verse(['옛 여행기', '팔지 않음']) + path('M1094 524l14 -3M1114 520l14 -3M1134 516l14 -2M1154 513l14 -2', { stroke: '#f2d43c', sw: 2.200 }) + sheet([1108, 496], [1158, 493], [1107, 511], ['*미옥 수선집', '방석 고침'], { fill: P, a: 'middle' }),
       },
     },
   };

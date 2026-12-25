@@ -23,8 +23,10 @@ for (const id of IDS) {
   const scenario = loadScenarioFile(fileURLToPath(new URL(`../scenarios/${id}.json`, import.meta.url)));
   // 용의자 이름은 서버가 펼친 시나리오에 없어서 원본 파일에서 읽는다
   const file = JSON.parse(readFileSync(new URL(`../scenarios/${id}.json`, import.meta.url), 'utf8'));
-  const names = file.people.map((p) => p.name);
   for (const v of scenario.variants) {
+    // 등장인물이 따로 있는 변형은 그 사람들로 검사한다
+    const people = file.variants.find((x) => x.id === v.variantId).people ?? file.people;
+    const names = people.map((p) => p.name);
     describe(`힌트를 보고 하는 질문: ${id} ${v.variantId}`, () => {
       // 이름만 보고 답하면 "외투가 빨간색인가요?"에도 '예'가 나오고, 범인 이름에만 '예'가 나와 범인이 드러난다
       test('사람·물건 이름 뒤에 모르는 말이 오면 예·아니요로 답하지 않는다', () => {
@@ -60,7 +62,7 @@ for (const id of IDS) {
         const raw = file.variants.find((x) => x.id === v.variantId);
         for (const key of ['method', 'cover']) {
           const deed = raw[key].answer.replace(/다$/, '');
-          for (const person of file.people) {
+          for (const person of people) {
             if (deed.includes(person.name)) continue;
             const last = (person.name.charCodeAt(person.name.length - 1) - 0xac00) % 28;
             const want = person.id === raw.culprit ? 'yes' : 'no';

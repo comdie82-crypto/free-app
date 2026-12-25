@@ -23,7 +23,7 @@
 | `hardCloseups` | 하드에서 보이는 근접 사진 id 4개 |
 | `cards` | 근접 사진 id별 카드. `kind`: `paper` 문서 · `note` 쪽지 · `screen` 화면 · `object` 물건(`icon` 필요). `lines` 앞의 `!`는 강조 |
 | `truth`, `clues`, `decoys` | 전체 진실, 단서·미끼 해설(`closeup`으로 근접 사진과 연결) |
-| (선택) `people` `intro` `sceneText` `image` `finalQuestions` | 이 변형만 다르게 할 때 |
+| (선택) `people` `intro` `sceneText` `image` `finalQuestions` | 이 변형만 다르게 할 때. 등장인물과 피해자까지 새로 짤 수 있다(예: 헌책방 `c`). `people`을 바꾸면 `intro`와 `finalQuestions`도 함께 쓴다 |
 
 - 낱말은 띄어쓰기 없이 쓴다("희귀본을 훔쳐" → `희귀본을훔쳐`). 짧은 낱말은 다른 말 속에 걸릴 수 있다(예: `약을`은 "계**약을**"에도 걸림).
 - `icon` 종류는 `back/scripts/card-art.mjs`의 `ICONS`에 있다.
@@ -103,7 +103,7 @@
 
 줄거리가 자연스러운지, 그림과 맞는지는 검사할 수 없으니 한 판 직접 해 본다.
 
-테스트의 사건·변형 개수(`back/test/variants.test.js`의 10개·23개)는 추가한 만큼 고친다.
+테스트의 사건·변형 개수(`back/test/variants.test.js`의 10개·24개)는 추가한 만큼 고친다.
 
 ## 로컬에서 바로 해 보기
 
