@@ -28,8 +28,8 @@ const hotel = (() => {
         keys: board(['*열쇠 맡기는 곳', '나가실 때 열쇠를', '맡겨 주세요']),
         register: names(['204호 ~홍시우~ 방시우', '301호 채윤경', '305호 엄태섭']),
         luggage: tag(158, 520, 136, 536, 38, 22, -4, ['*305호', '경매 책자']) + `<g transform="translate(66 632) rotate(-14)">${path('M0 -2.500H52L56 0L50 1L54 3H0Z', { fill: '#5b3a20', sw: 1.200 })}${path('M62 -3L58 -1L63 1L59 3H112V-2.500Z', { fill: '#5b3a20', sw: 1.200 })}${path('M0 -3.500h-16q-9 0 -9 9h6q0 -3 4 -3h15Z', { fill: '#c9a24a', sw: 1.200 })}${t(-9, 0.8, 5, '홍', { w: 700 })}</g>` + stain(50, 632, 3, 1.800, -10),
-        phone: phone(['*204호 부탁', '젖은 외투를', '말려 주세요']),
-        coat: tag(1186, 280, 1167, 294, 33, 15, -4, ['*홍기표'], { fill: '#efe3c0', a: 'middle' }) + claim(['*외투', '말리는 중']) + specks(1181, 268, 8, 5, 26, '#f4fbff', { r: 1.100 }) + specks(1171, 318, 7, 5, 24, '#f4fbff', { r: 1.100 }) + specks(1204, 316, 8, 5, 26, '#f4fbff', { r: 1 }) + many([[1160, 470], [1182, 482], [1207, 476]], ([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="1.400" ry="2.400" fill="#d6edf6" fill-opacity=".9"/>`),
+        phone: phone(['*204호 방시우 님께', '어머니 전화: 널 버린', '아버지께 말했니?']),
+        coat: tag(1186, 280, 1167, 294, 33, 15, -4, ['*홍기표'], { fill: '#efe3c0', a: 'middle' }) + claim(['*204호 외투', '말리는 중']) + specks(1181, 268, 8, 5, 26, '#f4fbff', { r: 1.100 }) + specks(1171, 318, 7, 5, 24, '#f4fbff', { r: 1.100 }) + specks(1204, 316, 8, 5, 26, '#f4fbff', { r: 1 }) + many([[1160, 470], [1182, 482], [1207, 476]], ([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="1.400" ry="2.400" fill="#d6edf6" fill-opacity=".9"/>`),
         newspaper: paper(['*항구 일보', '내일 포도주 경매', "홍기표: '나는 평생", "가족이 없소'"]),
       },
       b: {
@@ -39,7 +39,7 @@ const hotel = (() => {
           + specks(120, 612, 34, 9, 90, '#e2c68d', { r: 1, o: 0.95 }) + specks(160, 603, 16, 5, 30, '#e2c68d', { r: 0.9 }) + `<g transform="translate(46 634) rotate(-12)">${path('M0 -1.500H42V1.500H0Z', { fill: '#a5713c', sw: 1 })}${path('M42 -4L64 -8V8L42 4Z', { fill: '#d9b765', sw: 1.100 })}${path('M48 -3L62 -5M48 0H63M48 3L62 5', { sw: 0.7 })}</g>`,
         phone: phone(['*저택에서 온 전화', '계단에 모래를 뿌려', '미끄럽지 않습니다']),
         coat: claim(['*외투 보관', '305호']) + glove(1166, 392, -8, 1.050) + path('M1150 398L1182 401L1180 408L1150 405Z', { fill: '#2b3a55', sw: 1 }),
-        newspaper: paper(['*항구 일보', '100년 된 포도밭', '주차장으로 바뀐다', '새 주인 홍기표']),
+        newspaper: paper(['*항구 일보', '홍기표, 맡아 둔', '엄태섭의 포도밭을', '주차장으로 만든다']),
       },
     },
   };
@@ -56,6 +56,8 @@ const encore = (() => {
   const drawer = (lines) => card(764, 441, 26, 12, 0, lines, { fill: '#cdb98c', a: 'middle', sw: 0.7 });
   const prop = tag(812, 706, 800, 711, 32, 13, 6, ['의상 소품'], { fill: '#bba878' });
   const choco = (x, y, nut) => path(`M${x - 3.4} ${y - 1.6}h6.8l.8 3.200h-8.400Z`, { fill: '#3a1d10', sw: 0.6 }) + (nut ? specks(x, y - 0.4, 2.6, 1, 6, '#e8c27a', { r: 0.55, o: 1 }) : path(`M${x - 2.200} ${y - 0.6}h4.400`, { stroke: '#8a5636', sw: 0.5 }));
+  const report = (lines) => sheet([330, 640], [430, 640], [306, 684], ['*구급대원이 쓴 글', ...lines], { fill: P });
+  const poster = (lines) => sheet([424, 170], [488, 170], [424, 262], lines, { fill: P });
   const cup = (x, y) => path(`M${x - 3.4} ${y - 1.6}h6.8l.8 3.200h-8.400Z`, { fill: '#cdbfa0', sw: 0.5 });
   const row = (y, f) => many([0, 1, 2, 3, 4, 5], (i) => f(784 + i * 8.9, y + i * 0.5, i));
   const box = path('M779 390L838 392L836 402.500L771 399.500Z', { fill: '#5a3426', sw: 0.6 });
@@ -63,6 +65,8 @@ const encore = (() => {
     everywhere: card(1262, 108, 44, 17, 1, ['대기실'], { fill: '#8c7440', ink: '#171008', a: 'middle' }),
     variants: {
       a: {
+        report: report(['입술과 목이 부음', '숨이 막혀 숨짐', '입가에 초콜릿']),
+        poster: poster(['*선생님께', '새 음반에 제 이름도', '넣는다고 약속', '하셨지요', '기다리겠습니다', '- 하루']),
         flowers: letter(['*손목은 좀 어떻소?', '1년째 빠른 곡은', '못 치니 걱정이오', '- 조율사']),
         rack: tag(203, 258, 206, 262, 34, 13, 5, ['류세진 외투'], { fill: '#bba878' }) + path('M203 379L229 381', { sw: 1.6 }) + `<g transform="translate(216 380) rotate(-78)">${path('M0 -2.600h15v5.200h-15Z', { fill: '#e8c33c', sw: 0.8 })}${path('M15 -1.700h4v3.400h-4Z', { fill: '#d86a2a', sw: 0.7 })}</g>`,
         chocolates: lid(['*윗줄 땅콩', '*아랫줄 우유', '- 유정']) + box + row(393, (x, y) => choco(x, y, false)) + row(399, (x, y, i) => (i === 2 || i === 3 ? cup(x - 2, y) : choco(x - 2, y, true))),
@@ -73,7 +77,9 @@ const encore = (() => {
         passlist: pinned(['*쉬는 중', '선생님', '주무십니다', '깨우지', '마세요']),
       },
       b: {
-        flowers: letter(['*졸업생 모임', '수아는 못 갑니다', '손이 아직 안', '펴져요']),
+        report: report(['목에 가는 줄 자국', '깊이 파임', '숨이 막혀 숨짐']),
+        poster: poster(['*오늘 독주회', '피아노 류세진', '제자 임하루', '조율 노태식', '매니저 한유정']),
+        flowers: letter(['*수아는 못 갑니다', '손이 안 펴져요', '수아 아빠는 오늘', '조율하러 가셨어요']),
         rack: tag(203, 258, 206, 262, 40, 20, 5, ['연주복 깃은', '꼭 접어 입기'], { fill: '#bba878' }) + path('M631 337Q643 325 661 332L679 343Q665 347 652 350Q642 344 631 337Z', { fill: '#262c30', sw: 1.300 }) + path('M634 336Q645 328 660 334L674 342', { stroke: '#7f8a86', sw: 0.8 }),
         chocolates: lid(['*수고하셨어요', '- 유정']) + box + row(393, (x, y) => choco(x, y, true)) + row(399, (x, y) => choco(x - 2, y, false)),
         drawer: drawer(['피로 회복제']) + path('M812 443h18v9h-18Z', { fill: '#b8652c', sw: 0.8 }) + t(821, 449, 3.200, '새것', { fill: '#fff1d8' }),
@@ -99,7 +105,7 @@ const subway = (() => {
     variants: {
       a: {
         locker: `<g transform="translate(1101 362)">${path('M-9 -14Q0 -20 9 -14L11 2Q7 12 0 12T-11 2Z', { fill: '#4a5a61', sw: 1.2 })}${path('M-7 -11Q0 -15 7 -11L6 -3Q0 0 -6 -3Z', { fill: '#a9d2dc', sw: 0.9 })}${path('M-4 4h8v7h-8Z', { fill: '#2a3236', sw: 0.8 })}${path('M-9 -10C-17 -8 -16 4 -10 5M9 -10C17 -8 16 4 10 5', { sw: 1.4 })}${path('M-5 -9L-2 -11M-5 -6L0 -10', { stroke: '#e6f4f5', sw: 0.6 })}${path('M7 -2L9 3M5 3L7 8M8 -8L9 -3M-3 6h6M-3 8.500h6M-8 0L-6 6', { sw: 0.6 })}</g>`
-          + sheet([1086, 373], [1117, 373], [1086, 391], ['*서버실', '소화 가스가', '나올 때'], { fill: '#e7d489' }) + path('M1121 388c-4-6 0-13 6-12s7 9 2 12-7-2-3-6', { stroke: '#d9792e', sw: 2.4 }) + sheet([1112, 340], [1135, 340], [1112, 356], ['*손수레 끈', '무거운 장비'], { fill: '#e7d489' }),
+          + sheet([1086, 373], [1117, 373], [1086, 391], ['*서버실 마스크', '가스가 나오면', '숨을 못 쉼'], { fill: '#e7d489' }) + path('M1121 388c-4-6 0-13 6-12s7 9 2 12-7-2-3-6', { stroke: '#d9792e', sw: 2.4 }) + sheet([1112, 340], [1135, 340], [1112, 356], ['*손수레 끈', '무거운 장비'], { fill: '#e7d489' }),
         kiosk: kiosk(['*잃어버린 카드', '서유리 님', '어제 신고함']),
         umbrella: tag(268, 446, 271, 452, 28, 17, 8, ['영업부', '남기태'], { fill: '#e7d489' }) + specks(292, 505, 7, 30, 34, '#d9d2c2', { r: 0.5, o: 0.6 }),
         bin: sheet([329, 402], [384, 398], [332, 434], ['*알림', '전산 담당 자리를', '없앱니다', '결재: 배성우'], { fill: '#efe9dc' }) + path('M356 400l-3 10 5 6-4 9 3 8', { sw: 1.300 }),
@@ -128,6 +134,7 @@ const museum = (() => {
   const cuff = (s, z = 3.8) => t(762.5, 495.5, z, s, { rot: 27, w: 700, fill: '#7a2320' });
   const torch = (s) => `<g transform="translate(737 650.500) rotate(18)">${path('M0 0h24v7h-24Z', { fill: '#d6cf9a', sw: 0.7 })}${t(12, 5.4, 5, s, { w: 700 })}</g>`;
   const clip = (lines) => sheet([568, 689], [614, 680.5], [586, 708], lines, { fill: '#cfcab6', stroke: null, shadow: false });
+  const report = (lines) => sheet([672, 700], [762, 700], [652, 741], ['*구급대원이 쓴 글', ...lines], { fill: P });
   const statue = memo(['*팔이 떨어짐', '손님이 부딪힘', '내일 붙일 예정']);
   const auto = box(['*계단 불', '밤에는', '저절로 꺼짐']);
   const chips = (x, y, n = 16) => specks(x, y, 17, 4, n, '#f3f1ea', { r: 1.200, o: 0.95 });
@@ -135,26 +142,29 @@ const museum = (() => {
     everywhere: card(932, 493, 40, 10, 0, ['관람 방향'], { fill: '#a9aba8', a: 'middle', sw: 0.9 }) + card(1286, 474, 40, 13, 0, ['성녀, 유화'], { fill: '#8f8f88' }),
     variants: {
       base: {
-        logbook: log(['*오늘 온 손님 412명', '손전등 2번', '문세라가 빌림']),
+        report: report(['계단 위에서 굴러 떨어짐', '등에 파란 손자국']),
+        logbook: log(['*오늘 온 손님 412명', '손전등 2번 문세라', '강도현, 큰 그림 상자', '들고 나감']),
         'painting-corner': label(['*푸른 저수지, 100년 전', '저수지에 흰 배 한 척']) + path('M735.500 285V312M723 272v11M743 270v10', { stroke: '#a9cdf2', sw: 1, o: 0.9 }) + `<ellipse cx="736" cy="321" rx="7" ry="2.200" fill="#23508f"/><ellipse cx="734" cy="320.300" rx="2.500" ry=".7" fill="#b9d8f5"/>`,
         glove: cuff('복원실'), sensor: box(['*계단 불', '손으로 끔', '고장 아님']), 'statue-note': statue, flashlight: torch('2번'),
-        clipboard: clip(['*배가 왜 없지?', '강 선생에게', '물어볼 것']),
+        clipboard: clip(['*배가 왜 없지?', '강 선생에게 묻자', '내일 모두에게 알림']),
       },
       b: {
+        report: report(['머리 위를 맞음', '상처에 하얀 가루', '계단에는 피 없음']),
         logbook: log(['*오늘 온 손님 412명', '손전등 2번', '문세라가 빌림']),
-        'painting-corner': label(['*푸른 저수지', '원래 주인: 한씨 가족']) + sheet([700, 316], [752, 316], [700, 329], ['벽 칠 덜 마름'], { fill: '#d9d3ae' }),
+        'painting-corner': label(['*푸른 저수지', '한씨 가족이', '빼앗긴 그림']) + sheet([700, 316], [752, 316], [700, 329], ['벽 칠 덜 마름'], { fill: '#d9d3ae' }),
         glove: cuff('백인호') + specks(745, 511, 12, 7, 26, '#fbfaf4', { r: 1 }), sensor: auto,
         'statue-note': memo(['*떨어진 돌 팔', '바닥에 둠', '내일 붙일 예정'])
           + `<g transform="translate(1158 690) rotate(-9)">${path('M0 -7C18 -10 32 -7 46 -4L66 -5C74 -6 80 -2 78 2L68 5L47 6C30 9 14 10 0 8L-4 3L-1 0L-5 -3Z', { fill: '#cfcabd', sw: 1.300 })}${path('M66 -4l9 3M67 0l9 1', { sw: 0.7 })}</g>` + stain(1166, 688, 6, 3, -10) + chips(1150, 700, 24) + chips(1190, 703, 20),
         flashlight: torch('2번') + many([[772, 688], [822, 690], [872, 691], [925, 692], [980, 694], [1035, 696], [1090, 698]], ([x, y]) => chips(x, y)) + chips(735, 676, 12),
-        clipboard: clip(['*그림 돌려주기', '큐레이터 문세라 O', '관장 (서명 없음)']),
+        clipboard: clip(['*그림을 한씨 가족에게', '서명은 문세라만 함', '관장: 손님이 끊긴다']),
       },
       c: {
+        report: report(['이마를 맞음', '상처에 유리 조각', '계단에는 유리 없음']),
         logbook: log(['*손전등 적는 종이', '1번  경비 오만석', '2번  문세라 (돌려줌)']),
         'painting-corner': label(['*푸른 저수지', '액자 고치는 중']) + sheet([700, 316], [752, 316], [700, 329], ['칠 덜 마름'], { fill: '#d9d3ae' }),
         glove: cuff('복원실'), sensor: auto, 'statue-note': statue,
         flashlight: torch('1번') + stain(793, 664, 3.6, 5, -10) + path('M780 657l4 3-2 5 5 3', { sw: 1.3 }) + path('M744 662L763 668', { stroke: '#eef3f5', sw: 1.2, o: 0.8 }),
-        clipboard: clip(['*지하 창고', '이불 냄비 칫솔', '누가 삶. 내일 비움']),
+        clipboard: clip(['*지하 창고에 누가 산다', '이불 냄비 경비 모자', '내일 모두 비울 것']),
       },
     },
   };
@@ -179,13 +189,13 @@ const laundry = (() => {
         washer: lcd(['수건 코스', '18분 남음']) + taped(['*물안개 홀', '고은별']),
         dryer: jacket('#f3f1ea', ['물안개', '주방'], [1, 2]),
         kiosk: pay,
-        basket: sheet([853, 497], [893, 490], [860, 519], ['*분점 낼 돈', '태겸 · 문식', '(빈 봉투)'], { fill: '#e3cd96' })
+        basket: sheet([853, 497], [893, 490], [860, 519], ['*분점 낼 돈: 태겸, 문식', '내가 다 썼네. 없는', '셈 치게. - 문식'], { fill: '#e3cd96' })
           + many([[905, 509, -12], [911, 516, -4]], ([x, y, r]) => `<g transform="translate(${x} ${y}) rotate(${r})">${path('M0 0h17v5.500h-17Z', { fill: '#c98a2b', sw: 0.8 })}${path('M0 0h5v5.500h-5Z', { fill: '#26282c', sw: 0.6 })}${path('M17 1.700h1.800v2h-1.800Z', { fill: '#d5d8da', sw: 0.5 })}${t(11, 4.200, 3.300, '건전지', { w: 700 })}</g>`),
         shoes: path('M288 684C299 691 318 693.500 340 690.500', { stroke: '#4c6b2c', sw: 1.800, o: 0.8 }) + specks(306, 689, 20, 3, 26, '#6f9440', { r: 1.100 }) + specks(338, 690, 12, 2.600, 16, '#89aa55', { r: 1 }) + specks(364, 664, 12, 3, 14, '#6f9440', { r: 0.9 }) + specks(320, 701, 34, 3.500, 26, '#a39c8c', { r: 0.8 }),
-        board: sheet([326, 230], [360, 238], [326, 278], ['*분점 자리', '물안개 2호', '계약금이 안', '들어와 취소'], { fill: '#f3ead2' }) + pin(343, 235) + sheet([328, 283], [356, 287], [328, 312], ['*벼룩시장', '지난달 말'], { fill: '#eef0e2', shadow: false }) + pin(342, 287) + small,
+        board: sheet([326, 230], [360, 238], [326, 278], ['*분점 자리', '물안개 2호', '계약금이 안', '들어와 취소'], { fill: '#f3ead2' }) + pin(343, 235) + sheet([328, 283], [356, 287], [328, 312], ['*저수지', '돌계단', '이끼 조심'], { fill: '#eef0e2', shadow: false }) + pin(342, 287) + small,
       },
       b: {
-        washer: lcd(['*멈춤', '너무 무거움']) + taped(['*낚시 조끼 1', '주머니를', '비우세요']),
+        washer: lcd(['*멈춤', '너무 무거움']) + taped(['*낚시 조끼', '추가 든', '주머니를', '비우세요']) + stain(214, 508, 5, 3.4, 20) + stain(224, 520, 3, 2, -10),
         dryer: jacket('#b9cdd0', ['물안개', '홀'], []),
         kiosk: pay,
         basket: path('M846 503L872 496L884 520L858 526Z', { fill: '#2f3d55', sw: 1.200 }) + path('M858 500l6 9 5 -12', { stroke: '#d9dde4', sw: 1.300 }) + path('M852 506L860 522M868 504L877 519M850 511L856 522M873 502L880 514', { sw: 0.55 }) + tag(872, 512, 868, 515, 27, 11, -6, ['조문식'], { fill: '#f4e7bd' })
@@ -202,7 +212,7 @@ const train = (() => {
   const P = '#bfbba9'; const GOLD = '#c79a3c'; const VIOLET = '#6a2c91';
   const lcd = sheet([141, 250], [175, 250], [138, 281], ['*특실 3호', '잠기지 않음', '다음 역 대전'], { fill: '#a5e3b6', shadow: false, ink: '#0d3a22', sw: 0.6 });
   const slip = (lines, o = {}) => sheet([462, 481], [517, 485], [449, 524], lines, { fill: P, ...o });
-  const envelope = (lines) => words([407, 510], [462, 516], [405, 536], lines, { ink: '#2a1d10' });
+  const envelope = (lines) => sheet([396, 512], [448, 518], [394, 540], lines, { fill: '#d9cba4', ink: '#2a1d10', shadow: false });
   const pill = (lines) => sheet([731, 411], [757, 405], [735, 432], lines, { fill: P, shadow: false, sw: 0.6 });
   const heart = pill(['*최명근', '심장약']);
   const cups = sheet([590, 432], [650, 432], [588, 444], ['특실 기본 두 잔'], { fill: P, a: 'middle' });
@@ -220,25 +230,29 @@ const train = (() => {
       : `<path d="M925.500 199v24h5v-24h11.500l3 -4l-3 -4h-28v8Z" fill="#4a1512" stroke="#e9c9b8" stroke-width=".9" stroke-dasharray="2.500 2"/>` + path('M919 211h6M931 211h6', { stroke: '#c9ced1', sw: 1.600 }));
   const seat = (lines) => sheet([942, 578], [980, 587], [932, 594], lines, { fill: P });
   const ticket = seat(['*부산 가는 표', '최명근']);
+  const report = (lines) => sheet([508, 716], [598, 716], [490, 750], ['*의사 손님이 쓴 글', ...lines], { fill: P });
   return {
     everywhere: words([568, 239], [659, 239], [568, 256], ['대전'], { a: 'middle', ink: '#26303a', max: 13 }) + tag(398, 66, 402, 72, 32, 13, 6, ['최명근'], { fill: '#a58f5f' }) + lcd + rope(470, 298, -1),
     variants: {
       base: {
+        report: report(['얼굴에 눌린 자국', '입안에 파란 실', '숨이 막혀 숨짐']),
         doortag: door, cups, curtain: right, hammer: holder(true), seat: ticket,
         note: slip(['*대신 감옥에', '가면 회사 반을', '준다며? 명수']) + envelope(['*답장', '그런 약속', '한 적 없다']),
         pills: pill(['*비타민', '하루 한 알']), cufflink: button('최명', '수'),
         glasses: glass + path('M606 676l4 8 -3 5M610 684l7 1M610 684l5 -6', { stroke: '#f2f6f8', sw: 0.8 }) + path('M596 684c6 -5 9 3 15 -1M590 690c5 -2 5 4 11 1', { stroke: '#5f86e0', sw: 1.300 }),
       },
       b: {
-        doortag: hang(['*아침까지', '깨우지 마세요', '최명근'], { h: 32, ink: VIOLET }), cups, hammer: holder(true), seat: ticket, pills: heart, glasses: glass, cufflink: button('최명', '수'),
+        doortag: hang(['*아침까지', '깨우지 마세요', '최명근'], { h: 32, ink: VIOLET }), cups, hammer: holder(true), seat: seat(['*내일 부산에서', '새 난로 판매 시작']), pills: heart,
+        report: report(['목에 끈 자국', '금색 실이 묻음', '숨이 막혀 숨짐']), glasses: glass, cufflink: button('최명', '수'),
         curtain: `<circle cx="893" cy="291" r="3.500" fill="${GOLD}" stroke="${INK}" stroke-width="1"/>` + path('M893 295c-2 5 2 7 -1 12M894 295c3 4 1 6 4 10', { stroke: GOLD, sw: 1.300 }),
         note: slip(['*10번 중 3번 불', '그래도 팝니까?', '유다인'], { ink: VIOLET }) + ''
           + path('M388 527C420 534 450 540 482 545M436 497C430 515 425 535 420 557', { stroke: INK, sw: 4.200 }) + path('M388 527C420 534 450 540 482 545M436 497C430 515 425 535 420 557', { stroke: GOLD, sw: 2.600 }) + path('M428 535c-10 -8 -14 2 0 1c12 -8 14 3 0 1l-6 12M428 537l8 11', { stroke: GOLD, sw: 2 }) + tag(405, 531, 384, 508, 36, 14, 8, ['*난로 시험'], { fill: '#efe3c0', a: 'middle' }),
       },
       c: {
         doortag: door, cups, curtain: right, hammer: holder(false), pills: heart,
+        report: report(['모자 속에 깊은 상처', '쇠로 된 것에', '세게 맞음']),
         seat: seat(['*모자는 가방에', '넣었습니다. 유다인']),
-        note: slip(['*공장 사고로', '박태진 씨 숨져', '명근산업']) + envelope(['*최명근 귀하', '박태진 가족 드림', '(뜯지 않음)']),
+        note: slip(['*공장 사고로', '박태진 씨 숨져', '명근산업']) + envelope(['*최명근 귀하', '박태진 동생 드림', '(뜯지 않음)']),
         cufflink: button('은하', '23호') + path('M838 719c5 -5 8 3 12 -2M838 721c6 1 6 6 11 5', { stroke: '#5571c4', sw: 1 }),
         glasses: glass + path('M606 676l4 8 -3 5M610 684l7 1M610 684l5 -6', { stroke: '#f2f6f8', sw: 0.8 }),
       },
@@ -273,7 +287,7 @@ const bookshop = (() => {
         case: verse(['첫 손주 돌날에', '- 복순']) + title,
       },
       b: {
-        ledger: page(['*맨 위 칸 지도책', '내일 아침 찾아감', '처음 온 손님', '끝번호 2417']) + sheet([352, 480], [402, 466], [362, 500], ['*가람에게', '건물은 안 판다', '빚은 네가 갚아라'], { fill: '#e2d9bb' }),
+        ledger: page(['*맨 위 칸 지도책', '내일 아침 찾아감', '처음 온 손님', '끝번호 2417']) + sheet([349, 488], [404, 474], [359, 511], ['*가람에게', '건물은 내가 죽으면 네', '것이다. 지금은 안 판다', '빚은 네가 갚아라'], { fill: '#e2d9bb' }),
         phone: call(['*가람 2417', '기준 5520', '소리 8036']),
         cup: cup(['*소리와', '저녁 차']),
         clock,
@@ -338,7 +352,7 @@ const greenhouse = (() => {
     variants: {
       a: {
         panel: lcd(['*마지막 알림', '전기가 새어', '모두 꺼졌음']) + card(150, 392, 52, 24, 1, ['불이 모두 꺼지면', '스위치를 손으로', '다시 올리세요'], { fill: P }) + pliers + tag(218, 446, 208, 450, 30, 11, 3, ['관리실 공구']),
-        orchid: plaque + sale(['팔지', '않습니다']),
+        orchid: plaque + tag(441, 417, 446, 424, 50, 26, 7, ['하나뿐이면', '10억에 사겠소', '- 구본석'], { fill: P }),
         can: wet('M452 700C470 684 520 694 560 696S640 676 690 664S800 640 832 660S790 690 742 696S690 728 612 736S440 730 452 700Z') + glint('M480 712q30 8 70 6M640 706q34 -4 62 -14M716 672q36 -10 70 -6') + gauge(0),
         shelf: dry + potName(806, 575, 10, '2', 10),
         cord: wet('M826 664C846 646 868 640 862 614S884 580 912 586S930 612 958 640S1034 660 1026 688S950 722 896 718S806 694 826 664Z') + glint('M846 676q24 -12 52 -12M968 700q28 -4 42 -16M880 600q14 -7 28 -4') + warn
@@ -358,7 +372,7 @@ const greenhouse = (() => {
         pot: potName(1124, 399, 0, '2', 11) + probe(1138, 368, true) + drops([[1093, 352], [1080, 366], [1110, 340], [1158, 344], [1146, 390], [1172, 356], [1104, 392]])
           + path('M1122 356C1120 338 1124 322 1131 312', { stroke: '#4f7a3a', sw: 2.4 }) + path('M1131 313C1125 306 1128 297 1135 294C1141 299 1140 309 1131 313Z', { fill: '#b9788a', sw: 1 }) + path('M1131 313C1130 306 1132 300 1135 294', { stroke: '#8f4658', sw: 0.8 })
           + `<g transform="translate(1116 405) rotate(3)">${path('M0 0H10L8 3L11 5L7 8H0Z', { fill: '#c9b9a0', sw: 0.7 })}${t(4, 6.2, 5.6, '버', { fill: RED, w: 700 })}</g>` + path('M1127 406h7M1128 412h6', { stroke: '#e6d6bd', sw: 0.8, o: 0.7 }),
-        notebook: page(['푸른 새벽만 키운다', '선반 1-10번은', '내일 치운다', '물도 끊었다']) + shears(),
+        notebook: page(['난초만 키운다', '다온이 키운 선반', '내일 모두 버린다']) + shears(),
         box: empties + boxLabel(['*관리실에서 빌림', '내일까지 비워 주세요']),
       },
     },

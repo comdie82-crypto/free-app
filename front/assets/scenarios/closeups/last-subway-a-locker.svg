@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="열린 보관함: 공기 마스크: '서버실, 소화 가스가 나올 때', 손수레 끈: '무거운 장비용'">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="열린 보관함: 서버실 마스크: '소화 가스가 나오면 숨을 못 쉽니다', 손수레 끈: '무거운 장비용'">
   <defs><radialGradient id="light" cx="0.5" cy="0.4" r="0.8"><stop offset="0" stop-color="#ffe2b8" stop-opacity="0.1"/><stop offset="1" stop-color="#000" stop-opacity="0.5"/></radialGradient></defs>
   <rect width="800" height="600" fill="#26313a"/>
   <path d="M0 90 H800 M0 230 H800 M0 390 H800 M0 520 H800" stroke="#1b242b" stroke-width="4"/>
@@ -6,7 +6,7 @@
     <g><path d="M318 60 L362 60 L400 168 L438 60 L482 60 Q484 124 528 156 L520 336 H280 L272 156 Q316 124 318 60z" fill="#37474f" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M400 168 V334" fill="none" stroke="#10161b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="418" cy="200" r="8" fill="#d9ab45" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="418" cy="244" r="8" fill="#d9ab45" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="418" cy="288" r="8" fill="#d9ab45" stroke="#10161b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M304 262 h62 M434 262 h62" fill="none" stroke="#90a4ae" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>
     <g font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif"><rect x="40" y="408" width="720" height="168" rx="12" fill="#121a20" opacity="0.9" stroke="#51626d" stroke-width="3"/>
     <text x="400" y="446" font-size="24" text-anchor="middle" fill="#e8b95c" font-weight="700">열린 보관함</text>
-    <text x="400" y="488" font-size="30" text-anchor="middle" fill="#ffffff" font-weight="700" xml:space="preserve">공기 마스크: '서버실, 소화 가스가 나올 때'</text>
+    <text x="400" y="488" font-size="28" text-anchor="middle" fill="#ffffff" font-weight="700" xml:space="preserve">서버실 마스크: '소화 가스가 나오면 숨을 못 쉽니다'</text>
     <text x="400" y="534" font-size="30" text-anchor="middle" fill="#ffffff" font-weight="700" xml:space="preserve">손수레 끈: '무거운 장비용'</text></g>
   <rect width="800" height="600" fill="url(#light)" pointer-events="none"/>
 </svg>
