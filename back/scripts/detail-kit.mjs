@@ -1,11 +1,17 @@
 // 장면 그림에 글자·흔적을 그려 넣는 도구 (사진 좌표 1344×756). scene-detail.mjs가 쓴다.
 // CSP 때문에 style 속성은 쓰지 않는다.
+import { createHash } from 'node:crypto';
+
+/** 그림 원본의 짧은 지문 (원본을 고치고 그림을 다시 만들지 않으면 테스트가 알아챈다) */
+export const artHash = (s) => createHash('sha256').update(s).digest('hex').slice(0, 12);
 export const INK = '#17120f';
+const n1 = (v) => +v.toFixed(2);
+const HAND = 1.17; // 손글씨 글꼴은 글자가 작아서 키운다
 export const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 export const t = (x, y, size, text, { fill = INK, a = 'middle', w = 500, rot = 0, o = 0.88 } = {}) =>
-  `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" fill-opacity="${o}" text-anchor="${a}" font-weight="${w}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${esc(text)}</text>`;
+  `<text x="${x}" y="${y}" font-size="${n1(size * HAND)}" fill="${fill}" fill-opacity="${o}" text-anchor="${a}" font-weight="${w}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${esc(text)}</text>`;
 
-const n1 = (v) => +v.toFixed(2);
+
 const em = (s) => [...s.replace(/~/g, '')].reduce((n, c) => n + (c === ' ' ? 0.36 : c === '█' ? 1 : c.charCodeAt(0) < 0x2000 ? 0.61 : c === '·' ? 0.4 : 1), 0);
 /** `~글자~`는 줄을 그어 지운 글자 */
 const spans = (s) => s.split('~').map((x, i) => (i % 2 ? `<tspan text-decoration="line-through">${esc(x)}</tspan>` : esc(x))).join('');
@@ -31,12 +37,12 @@ export function sheet(p0, p1, p2, lines, {
   const text = lines.map((l, i) => {
     const bold = l.startsWith('*');
     const x = a === 'middle' ? w / 2 : p;
-    return `<text x="${n1(x)}" y="${n1(top + gap * (i + 0.5) + size * 0.36)}" font-size="${n1(size)}" text-anchor="${a}" fill="${ink}" fill-opacity="${o}" font-weight="${bold ? 700 : weight}">${spans(bold ? l.slice(1) : l)}</text>`;
+    return `<text data-w="${n1(w - 2 * p + 0.6)}" x="${n1(x)}" y="${n1(top + gap * (i + 0.5) + size * 0.36)}" font-size="${n1(size * HAND)}" text-anchor="${a}" fill="${ink}" fill-opacity="${o}" font-weight="${bold ? 700 : weight}">${spans(bold ? l.slice(1) : l)}</text>`;
   }).join('');
   if (size < 2.7) console.warn(`  글자가 작음 ${n1(size)}: ${lines.join(' / ')}`);
   return `<g transform="matrix(${m.join(' ')})">`
     + (shadow ? `<path d="${d}" transform="translate(1.4 1.8)" fill="${INK}" fill-opacity=".3"/>` : '')
-    + (fill === 'none' ? '' : `<path d="${d}" fill="${fill}"${stroke ? ` stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"` : ''}/>`)
+    + (fill === 'none' ? '' : `<path${stroke ? '' : ' data-flat="1"'} d="${d}" fill="${fill}"${stroke ? ` stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"` : ''}/>`)
     + `${text}</g>`;
 }
 

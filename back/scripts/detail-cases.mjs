@@ -15,10 +15,10 @@ const hotel = (() => {
   }));
   const board = (lines) => card(256, 311, 72, 28, -3, lines, { fill: '#efe7d0' });
   const phone = (lines) => sheet([1064, 306], [1112, 320], [1064, 337], lines, { fill: '#efe7d0' });
-  const paper = (lines) => sheet([924, 650], [1003, 622], [998, 684], lines, { fill: '#eeeadd', shadow: false, sw: 0.4 });
+  const paper = (lines) => sheet([924, 650], [1003, 622], [998, 684], lines, { fill: '#eeeadd', shadow: false, stroke: null });
   const claim = (lines) => tag(1206, 333, 1196, 345, 31, 19, 3, lines, { fill: '#e8dcb8' });
   const names = (lines) => words([298, 373], [348, 370], [305, 390], lines, { ink: BLUE });
-  const glove = (x, y, r, s = 1) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${path('M-6 10V-2Q-6 -10 -4 -10T-2 -3V-12Q-1 -14 0 -12V-3L1 -13Q2.500 -14 3 -12L3 -3L5 -10Q6.500 -11 7 -9L6 1Q10 -4 11 -2Q11 1 5 6V10Z', { fill: '#b5342c', sw: 1 })}${path('M-6 7H5', { stroke: '#7a1d18', sw: 1 })}</g>`;
+  const glove = (x, y, r, s = 1) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${path('M-6 10V-2Q-6 -10 -4 -10T-2 -3V-12Q-1 -14 0 -12V-3L1 -13Q2.500 -14 3 -12L3 -3L5 -10Q6.500 -11 7 -9L6 1Q10 -4 11 -2Q11 1 5 6V10Z', { fill: '#a03a32', sw: 1.2 })}${path('M-4 -9V-3M1 -11V-4M4.500 -8L4 -2M-4 3Q0 1 3 3', { stroke: '#d0776a', sw: 0.6 })}${path('M-2 -3V0M2 -3V0M5 0L3 4M-6 7H5M-4 7V10M-1 7V10M2 7V10M2 4L5 1M0 5L4 2', { stroke: '#4f1512', sw: 0.7 })}</g>`;
   return {
     everywhere: t(294, 158, 6.5, '객실 열쇠', { fill: '#ecd9a8', w: 600, rot: 3 }) + rooms
       + card(424, 352, 30, 11, -4, ['프런트'], { fill: '#d8bd76', a: 'middle' })
@@ -98,7 +98,7 @@ const subway = (() => {
       + sheet([1044, 336], [1075, 341], [1044, 361], ['*보관함', '하루 2,000원'], { fill: '#e9e5d6' }),
     variants: {
       a: {
-        locker: `<g transform="translate(1101 362)">${path('M-9 -14Q0 -20 9 -14L11 2Q7 12 0 12T-11 2Z', { fill: '#4a5a61', sw: 1.2 })}${path('M-7 -11Q0 -15 7 -11L6 -3Q0 0 -6 -3Z', { fill: '#a9d2dc', sw: 0.9 })}${path('M-4 4h8v7h-8Z', { fill: '#2a3236', sw: 0.8 })}${path('M-9 -10C-17 -8 -16 4 -10 5M9 -10C17 -8 16 4 10 5', { sw: 1.4 })}</g>`
+        locker: `<g transform="translate(1101 362)">${path('M-9 -14Q0 -20 9 -14L11 2Q7 12 0 12T-11 2Z', { fill: '#4a5a61', sw: 1.2 })}${path('M-7 -11Q0 -15 7 -11L6 -3Q0 0 -6 -3Z', { fill: '#a9d2dc', sw: 0.9 })}${path('M-4 4h8v7h-8Z', { fill: '#2a3236', sw: 0.8 })}${path('M-9 -10C-17 -8 -16 4 -10 5M9 -10C17 -8 16 4 10 5', { sw: 1.4 })}${path('M-5 -9L-2 -11M-5 -6L0 -10', { stroke: '#e6f4f5', sw: 0.6 })}${path('M7 -2L9 3M5 3L7 8M8 -8L9 -3M-3 6h6M-3 8.500h6M-8 0L-6 6', { sw: 0.6 })}</g>`
           + sheet([1086, 373], [1117, 373], [1086, 391], ['*서버실', '소화 가스가', '나올 때'], { fill: '#e7d489' }) + path('M1121 388c-4-6 0-13 6-12s7 9 2 12-7-2-3-6', { stroke: '#d9792e', sw: 2.4 }) + sheet([1112, 340], [1135, 340], [1112, 356], ['*손수레 끈', '무거운 장비'], { fill: '#e7d489' }),
         kiosk: kiosk(['*잃어버린 카드', '서유리 님', '어제 신고함']),
         umbrella: tag(268, 446, 271, 452, 28, 17, 8, ['영업부', '남기태'], { fill: '#e7d489' }) + specks(292, 505, 7, 30, 34, '#d9d2c2', { r: 0.5, o: 0.6 }),
@@ -107,7 +107,7 @@ const subway = (() => {
         badge: id(['*배성우', '회계팀장']) + slip(['*서버실 이용 안내', '들어갈 때도 카드', '나올 때도 카드']),
       },
       b: {
-        locker: path('M1088 350Q1108 343 1131 350L1133 368H1086Z', { fill: '#39465a', sw: 1.2 }) + path('M1098 348L1108 356L1119 347M1108 356V367', { stroke: '#8593a8', sw: 1 }) + path('M1086 370h46v21h-46Z', { fill: '#6b4428', sw: 1.3 }) + path('M1102 370v-4h14v4M1086 378h46', { sw: 1.2 }) + tag(1112, 371, 1105, 377, 25, 11, 3, ['배성우'], { fill: '#e7d489' }),
+        locker: path('M1088 350Q1108 343 1131 350L1133 368H1086Z', { fill: '#39465a', sw: 1.2 }) + path('M1098 348L1108 356L1119 347M1108 356V367', { stroke: '#8593a8', sw: 1 }) + path('M1092 352L1090 366M1096 354L1095 366M1125 352L1127 366M1121 356L1122 366M1100 360L1104 366M1115 358L1112 366', { sw: 0.6 }) + path('M1088 374h12M1088 387h14M1090 389h14', { sw: 0.6 }) + path('M1086 370h46v21h-46Z', { fill: '#6b4428', sw: 1.3 }) + path('M1102 370v-4h14v4M1086 378h46', { sw: 1.2 }) + tag(1112, 371, 1105, 377, 25, 11, 3, ['배성우'], { fill: '#e7d489' }),
         kiosk: kiosk(['*정기권', '서유리 님', '사용 중', '이상 없음']),
         umbrella: tag(268, 446, 271, 452, 38, 18, 8, ['한들물산 1층', '함께 쓰는 우산'], { fill: '#e7d489' }) + puddle(322, 575, 26, 7) + many([[292, 500], [300, 524], [309, 548], [286, 480], [296, 512]], ([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="1.300" ry="2.200" fill="#dff1fa" fill-opacity=".9"/>`) + path('M240 409l4 -2 1 4M246 405l3 3', { stroke: '#e6e2d6', sw: 1.1 }) + stain(243, 413, 2.2, 3, 10),
         bin: sheet([330, 404], [381, 399], [333, 432], ['*남기태', '이사', '한들물산'], { fill: '#f4f0e2' }) + sheet([341, 418], [385, 420], [340, 437], ['*남기태', '이사'], { fill: '#fbf8ee' }),
@@ -168,7 +168,7 @@ const laundry = (() => {
   const pin = (x, y) => `<circle cx="${x}" cy="${y}" r="1.500" fill="#b3362e" stroke="${INK}" stroke-width=".5"/>`;
   const small = sheet([361, 284], [383, 288], [361, 311], ['*피아노', '과외'], { shadow: false, a: 'middle' }) + pin(372, 288);
   // 건조기 안의 윗옷: 단추 자리 네 개 가운데 torn에 든 것은 실밥만 남았다
-  const jacket = (fill, lines, torn) => path('M1143 324L1142 292L1136 299L1131 288Q1140 268 1155 261L1173 261Q1188 268 1195 287L1190 298L1185 291L1184 324Z', { fill }) + path('M1155 261L1164 271L1173 261M1164 271V324', { sw: 0.8 })
+  const jacket = (fill, lines, torn) => path('M1143 324L1142 292L1136 299L1131 288Q1140 268 1155 261L1173 261Q1188 268 1195 287L1190 298L1185 291L1184 324Z', { fill }) + path('M1155 261L1164 271L1173 261M1164 271V324', { sw: 0.8 }) + path('M1147 286L1144 300M1150 300L1147 316M1153 311L1150 322M1178 284L1181 298M1179 303L1182 319M1174 313L1177 322M1137 285L1141 281M1190 285L1186 280M1158 316L1160 323', { sw: 0.55 })
     + many([0, 1, 2, 3], (i) => (torn.includes(i) ? path(`M1168 ${279 + i * 12}l2 -2M1168.500 ${280 + i * 12}l3 1.500M1168 ${280 + i * 12}l-.5 3`, { stroke: '#8a1f1f', sw: 0.6 }) + `<circle cx="1168" cy="${279.500 + i * 12}" r="1.100" fill="#2a211c"/>` : `<circle cx="1168" cy="${279.500 + i * 12}" r="2" fill="#4a5a66" stroke="${INK}" stroke-width=".6"/>`))
     + card(1143, 281, 18, 13, 0, lines, { fill: '#f6e9b8', a: 'middle', shadow: false, sw: 0.6 });
   return {
@@ -188,10 +188,10 @@ const laundry = (() => {
         washer: lcd(['*멈춤', '너무 무거움']) + taped(['*낚시 조끼 1', '주머니를', '비우세요']),
         dryer: jacket('#b9cdd0', ['물안개', '홀'], []),
         kiosk: pay,
-        basket: path('M846 503L872 496L884 520L858 526Z', { fill: '#2f3d55', sw: 1.200 }) + path('M858 500l6 9 5 -12', { stroke: '#d9dde4', sw: 1.300 }) + tag(872, 512, 868, 515, 27, 11, -6, ['조문식'], { fill: '#f4e7bd' })
+        basket: path('M846 503L872 496L884 520L858 526Z', { fill: '#2f3d55', sw: 1.200 }) + path('M858 500l6 9 5 -12', { stroke: '#d9dde4', sw: 1.300 }) + path('M852 506L860 522M868 504L877 519M850 511L856 522M873 502L880 514', { sw: 0.55 }) + tag(872, 512, 868, 515, 27, 11, -6, ['조문식'], { fill: '#f4e7bd' })
           + sheet([897, 498], [940, 500], [897, 519], ['*내일 첫 기차', '한 명, 가는 표', '돌아오는 표 없음'], { fill: '#f7f1dd' }),
         shoes: tag(322, 662, 330, 668, 34, 17, 6, ['세탁 끝', '빨래방 주인']),
-        board: sheet([326, 230], [360, 238], [326, 300], ['*동욱에게', '집 판 돈을', '빌리네', '올해 안에', '갚겠네.문식'], { torn: true, fill: '#f3ead2' }) + pin(343, 236) + small,
+        board: sheet([326, 230], [360, 238], [326, 300], ['*동욱에게', '집 판 돈을', '빌리네. 올해', '안에 갚겠네', '문식'], { torn: true, fill: '#f3ead2' }) + pin(343, 236) + small,
       },
     },
   };
@@ -216,7 +216,7 @@ const train = (() => {
   const right = rope(876, 298, 1);
   // 벽의 비상 망치 자리
   const holder = (full) => card(905, 172, 46, 66, 0, [], { fill: '#8f2a22' }) + t(928, 184, 8, '비상 망치', { fill: '#f7efdc', w: 700 }) + t(928, 233, 5, '유리창을 깰 때만', { fill: '#f7efdc' })
-    + (full ? path('M925.500 199h5v24h-5Z', { fill: '#d8a13a', sw: 1.100 }) + path('M914 191h28l3 4-3 4h-28Z', { fill: '#c9ced1', sw: 1.200 })
+    + (full ? path('M925.500 199h5v24h-5Z', { fill: '#a87a3c', sw: 1.100 }) + path('M927.500 202V221M929 206V217', { sw: 0.4 }) + path('M914 191h28l3 4-3 4h-28Z', { fill: '#a9adac', sw: 1.200 }) + path('M916 197H939M918 195.500H935', { sw: 0.4 })
       : `<path d="M925.500 199v24h5v-24h11.500l3 -4l-3 -4h-28v8Z" fill="#4a1512" stroke="#e9c9b8" stroke-width=".9" stroke-dasharray="2.500 2"/>` + path('M919 211h6M931 211h6', { stroke: '#c9ced1', sw: 1.600 }));
   const seat = (lines) => sheet([942, 578], [980, 587], [932, 594], lines, { fill: P });
   const ticket = seat(['*부산 가는 표', '최명근']);
@@ -381,7 +381,7 @@ const post = (() => {
     variants: {
       a: {
         parcel: label(['*깨진 카메라', '고쳐 주세요', '보낸 사람 임정호']) + hole
-          + `<g transform="translate(1149 606) rotate(6)">${path('M-18 -11H-7L-4 -15H8L11 -11H18V12H-14L-18 7Z', { fill: '#555d63', sw: 1.200 })}${path('M-18 -5H18', { stroke: '#8f999f', sw: 1 })}<circle cx="2" cy="2" r="8" fill="#20262b" stroke="${INK}" stroke-width="1.100"/><circle cx="2" cy="2" r="5.500" fill="#7fa3b1"/>${path('M-2 -2L3 2L0 6M3 2L7 -1M3 2L7 5', { stroke: '#f0fafc', sw: 0.7 })}</g>` + stain(1134, 613, 3, 2, 20),
+          + `<g transform="translate(1149 606) rotate(6)">${path('M-18 -11H-7L-4 -15H8L11 -11H18V12H-14L-18 7Z', { fill: '#555d63', sw: 1.200 })}${path('M-18 -5H18', { stroke: '#8f999f', sw: 1 })}${path('M-17 -1V7M-15 -1V9M-13 0V10M13 1V10M15 -1V10M-5 -13H7', { sw: 0.6 })}<circle cx="2" cy="2" r="8" fill="#20262b" stroke="${INK}" stroke-width="1.100"/><circle cx="2" cy="2" r="5.500" fill="#7fa3b1"/>${path('M-2 -2L3 2L0 6M3 2L7 -1M3 2L7 5', { stroke: '#f0fafc', sw: 0.7 })}</g>` + stain(1134, 613, 3, 2, 20),
         stamp: book(['*오늘 접수', '첫 소포', '보낸 사람 임정호']),
         boxes: envelope(['*노동 상담소', '권도윤 님께', '10년 일한 퇴직금은', '말로 한 약속이라도', '받을 수 있습니다']),
         ticket: screen(['*고장', '어제부터']),

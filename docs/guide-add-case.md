@@ -85,7 +85,7 @@
 1. JSON의 `image` 아래에 `"detail": true`를 넣는다.
 2. 새 장면이면 `python back/scripts/scene-hd.py <사건 id>`로 선명한 사진을 만든다. 사진에 읽을 수 없는 낙서 글자가 있으면 그 자리를 스크립트의 `ERASE`에 적는다.
 3. `back/scripts/detail-cases.mjs`에 변형마다 `closeups` 자리별로 글자와 흔적을 그린다. 배경 물건의 글자는 `everywhere`에 넣는다. 단서에만 글자가 있으면 티가 나므로 미끼·배경에도 넣는다.
-4. `cd back && npm run detail` → `npm test`.
+4. `cd back && npm run detail` → `npm test`. 한 사건만 다시 그리려면 `npm run detail -- <사건 id>`. Windows의 Edge나 Chrome과 글꼴 휴먼편지체·Segoe Print가 있어야 하고, 없으면 글씨체가 달라진다.
 5. 화면 확인: 목업 화면 주소에 `&case=<사건>&v=<변형>`을 붙이면 그 그림이 보인다.
 
 ### 2.2 단서를 짤 때 (PRD 4.6 '맞춰서 푸는 단서 기준')

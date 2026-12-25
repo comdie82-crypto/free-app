@@ -281,6 +281,7 @@ DB와 상관없는 **순수 함수**로 만들어 단위 테스트한다.
 - 시나리오 JSON의 `"detail": true`면 서버(`sceneDetail()`, `back/src/routes/publicState.js`)가 `scenario.imageHd`(선명한 사진)와 `scenario.detail`(글자 그림) 경로를 준다. 없으면 둘 다 `null`이고 화면은 근접 사진 방식으로 보인다.
 - `imageHd`: 1344×756 사진을 3배로 키워 다듬은 webp. `python back/scripts/scene-hd.py [사건 id…]`(Pillow 필요)로 만든다. 원래 사진의 읽을 수 없는 낙서 글자는 이때 지운다. AI 생성 표시는 지우지 않는다.
 - `detail`: 사진 좌표(1344×756)의 투명 SVG. `npm run detail`이 `back/scripts/detail-cases.mjs`(카페는 `detail-cafe.mjs`)로 `details/<사건>-<변형>.svg`와 하드용 `-hard.svg`를 만든다. `-hard`에는 배경 글자와 하드 `closeups` 자리의 글자만 들어 있다. CSP 때문에 `style` 속성은 쓰지 않는다.
+  - 그림체: `paint-page.js`가 창 없는 브라우저(`paint-browser.mjs`, Edge·Chrome) 안에서 도형을 펜 선·수채화·손글씨 그림(webp)으로 바꿔 SVG에 `<image href="data:…">`로 넣는다. 그 자리의 빛 색을 입힌다. 글은 그림으로만 들어가고 `<text>`는 남지 않는다. `data-art="자리:지문"`으로 원본과 그림이 맞는지 테스트한다.
 - 화면(`front/js/scene.js`)은 사진 크기를 실제로 키워 그리고, 글자 SVG의 `viewBox`를 보이는 부분에 맞춰 바꾸므로 확대해도 글자가 또렷하다. SVG를 못 받으면 근접 사진 방식으로 돌아간다.
 
 ## 10. 보안 구현
