@@ -13,6 +13,7 @@ import { memoryDb } from './memory-db.mjs';
 
 const PORT = Number(process.env.PREVIEW_PORT) || 5180;
 const FRONT = fileURLToPath(new URL('../../front/', import.meta.url));
+const GUEST = process.env.PREVIEW_GUEST === '1'; // 로그인 안 한 상태로 보기: 맛보기 화면 확인용 (/login.html)
 const USER = 'preview.preview.preview'; // 메모리 DB는 토큰을 사용자 id로 쓴다
 const scenarios = loadAllScenarios();
 const db = memoryDb();
@@ -31,7 +32,7 @@ app.get('/play', async (req, res) => {
 // 화면 코드는 그대로 쓰고, 서버 주소와 로그인만 미리보기용으로 바꿔 준다
 app.get('/js/config.js', (_req, res) => js(res, readFileSync(`${FRONT}js/config.js`, 'utf8').replace(/API_BASE_URL: '[^']*'/, "API_BASE_URL: ''")));
 app.get('/js/auth.js', (_req, res) => js(res, readFileSync(`${FRONT}js/auth.js`, 'utf8')
-  .replace(/export async function getSession\(\) \{/, `export async function getSession() {\n  return { user: { email: '미리보기' }, access_token: '${USER}' };`)));
+  .replace(/export async function getSession\(\) \{/, `export async function getSession() {\n  return ${GUEST ? 'null' : `{ user: { email: '미리보기' }, access_token: '${USER}' }`};`)));
 app.use(express.static(FRONT, { etag: false, setHeaders: (res) => res.set('Cache-Control', 'no-store') }));
 app.use(createApp({ allowedOrigins: [`http://localhost:${PORT}`, `http://127.0.0.1:${PORT}`], scenarios, db }));
 app.listen(PORT, '127.0.0.1', () => console.log(`미리보기: http://localhost:${PORT}/play`));

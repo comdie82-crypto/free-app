@@ -1,6 +1,6 @@
 # 2. 기술명세서 (TECH SPEC)
 
-> 문서 상태: v1.0 (2026-12-23) — 사진 그대로 확대(9.2): `imageHd`·`detail` 추가 (이전 v0.9: 사건 10개·변형 23개(WU-18, 형식·API 변경 없음), 근접 사진 물건 그림 11종 추가 (이전 v0.8: 변형 풀(9.1)·games 컬럼 3개·최종 추리 5항목·진행도 API (이전 v0.7: 목록 API에 `inProgressUpdatedAt`(첫 화면 [이어하기]가 마지막에 한 판으로) (v0.6: 난이도: `games.difficulty`, API `difficulty`, 시나리오 `difficulties`, D6 (v0.5: 질문 받는 캐릭터를 진행자 하린(`host-harin.png`)으로 변경 (v0.4: 질문 20번, 강한 힌트 API·`strong_hints` 컬럼, 캐릭터·근접 사진 필드, D5)))
+> 문서 상태: v1.1 (2027-01-01) — 맛보기 API·손님 저장소(5.3) (이전 v1.0: 사진 그대로 확대(9.2): `imageHd`·`detail` 추가 (이전 v0.9: 사건 10개·변형 23개(WU-18, 형식·API 변경 없음), 근접 사진 물건 그림 11종 추가 (이전 v0.8: 변형 풀(9.1)·games 컬럼 3개·최종 추리 5항목·진행도 API (이전 v0.7: 목록 API에 `inProgressUpdatedAt`(첫 화면 [이어하기]가 마지막에 한 판으로) (v0.6: 난이도: `games.difficulty`, API `difficulty`, 시나리오 `difficulties`, D6 (v0.5: 질문 받는 캐릭터를 진행자 하린(`host-harin.png`)으로 변경 (v0.4: 질문 20번, 강한 힌트 API·`strong_hints` 컬럼, 캐릭터·근접 사진 필드, D5))))
 > 이전 문서: [1_PRD.md](1_PRD.md) · 다음 문서: [3_WORK_UNITS.md](3_WORK_UNITS.md)
 
 ## 1. 전체 구성
@@ -116,6 +116,13 @@ Supabase CLI 3.7부터 `supabase init`은 `config.toml` 대신 `config.jsonc`(JS
 | HaveIBeenPwned 검사 | 끔 | MVP 결정 |
 | CAPTCHA | 끔 | MVP 결정 |
 
+### 5.3 맛보기 (로그인 없이 한 판, PRD 4.16)
+
+- `back/src/guest.js`: 사건·변형·난이도는 `TRIAL`에 정해 둔다. 저장소는 `db.js`와 같은 모양의 메모리 저장소라 `gamesRouter`를 그대로 쓴다. Supabase에는 쓰지 않는다.
+- `POST /api/guest` → `{ token, gameId, scenarioId }`. 화면은 이것을 `localStorage`의 `guestGame`에 두고, 그 판의 요청에만 `Authorization: Guest <표>`를 붙인다. 손님 표로는 `/api/games/:id…`만 되고 목록과 새 판은 401.
+- 한도: 판 1,000개(넘으면 오래된 것부터 비움), 보관 24시간, 한 IP에서 한 시간에 200판(넘으면 429).
+- 로그인 뒤 새 판을 시작할 때 화면이 `afterGuest`(몇 번째 판인지)를 함께 보내고 서버는 로그에만 남긴다. 게임 규칙에는 쓰지 않는다.
+
 ## 6. DB 설계
 
 ### 6.1 테이블
@@ -169,11 +176,12 @@ Supabase CLI 3.7부터 `supabase init`은 `config.toml` 대신 `config.jsonc`(JS
 
 ## 7. 백엔드 API
 
-모든 `/api/*`(health 제외)는 로그인 필요. 응답은 JSON.
+모든 `/api/*`(health와 맛보기 5.3 제외)는 로그인 필요. 응답은 JSON.
 
 | 메서드 | 경로 | 설명 | 주요 응답 |
 |--------|------|------|-----------|
 | GET | `/api/health` | 상태 확인 (로그인 불필요) | `{ ok: true }` |
+| POST | `/api/guest` | 로그인 없이 맛보기 한 판 시작 (5.3) | `{ token, gameId, scenarioId }` |
 | GET | `/api/scenarios` | 시나리오 목록 + 내 진행 중 판·최고 판정·난이도 요약 | `[{ id, title, inProgressGameId, inProgressDifficulty, inProgressUpdatedAt, bestVerdict, bestVerdicts: { easy, normal, hard }, difficulties: [{ id, label, hintCount, strongHintCount, strongHintCost, closeupCount, closeupSpots }] }]` |
 | POST | `/api/games` | `{ scenarioId, difficulty }` 진행 중 판이 있으면 그 판(난이도는 무시), 없으면 고른 난이도로 새 판. `difficulty`가 없으면 `normal`(옛 화면 호환), `easy`/`normal`/`hard`가 아니면 400 | 공개 상태 |
 | GET | `/api/games/:id` | 판 상태 | 공개 상태 (끝난 판이면 결과 포함) |
@@ -209,6 +217,7 @@ Supabase CLI 3.7부터 `supabase init`은 `config.toml` 대신 `config.jsonc`(JS
 | 401 | 토큰 없음·만료·위조 |
 | 404 | 판이 없거나 **내 판이 아님** (남의 판이 있는지도 알려 주지 않음) |
 | 409 | 단계가 맞지 않음 (20턴 소진 뒤 질문, 강한 힌트를 다 썼거나 남은 질문이 비용(난이도별 1·2·3번) 미만, 최종 추리 두 번 등) |
+| 429 | 같은 곳에서 맛보기를 너무 많이 시작함 |
 | 500 | 서버 오류 (내부 정보·스택은 응답에 넣지 않음) |
 
 ## 8. 게임 엔진 (`back/src/engine/`)
@@ -290,7 +299,7 @@ DB와 상관없는 **순수 함수**로 만들어 단위 테스트한다.
 |--------|------|
 | SEC-01 | Supabase Auth만 사용. 백엔드는 비밀번호를 받지 않는다 |
 | SEC-02 | `config.jsonc` Auth 설정 (5.2) + 가입 화면에 규칙 안내 |
-| SEC-03 | `auth.js` 미들웨어가 `/api/*` 전체에 적용 |
+| SEC-03 | `auth.js` 미들웨어가 `/api/*` 전체에 적용. 손님 표가 있는 요청만 그 앞의 `guest.js`가 손님 저장소로 처리 |
 | SEC-04 | 비밀 키는 `back/.env`·Render 환경 변수에만. `front/js/config.js`에는 공개 키만. 커밋 전 `sb_secret_`, `service_role`, `rnd_` 문자열 검색 |
 | SEC-05 | 6.2 RLS. 배포 뒤 계정 2개로 확인 |
 | SEC-06 | 시나리오 JSON은 `back/`에만. 응답 형태를 7장대로 고정 |

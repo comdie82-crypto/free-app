@@ -13,12 +13,16 @@ import { createDb } from './db.js';
 import { requireAuth } from './auth.js';
 import { loadAllScenarios } from './scenarios.js';
 import { gamesRouter } from './routes/games.js';
+import { createGuestStore, guestRouter, TRIAL } from './guest.js';
 import { notFoundHandler, errorHandler } from './routes/errors.js';
 
 /**
  * @param {{ allowedOrigins: string[], scenarios: Map<string, object>, db: object }} deps
  */
-export function createApp({ allowedOrigins, scenarios, db }) {
+export function createApp({ allowedOrigins, scenarios, db, guests = createGuestStore() }) {
+  if (!scenarios.get(TRIAL.scenarioId)?.variants.some((v) => v.variantId === TRIAL.variantId)) {
+    throw new Error(`맛보기 사건이 없습니다: ${TRIAL.scenarioId} ${TRIAL.variantId}`);
+  }
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1); // Render 프록시 뒤 (HTTPS 판단용)
@@ -49,6 +53,8 @@ export function createApp({ allowedOrigins, scenarios, db }) {
   app.use(express.json({ limit: '10kb' }));
 
   app.get('/api/health', (_req, res) => res.json({ ok: true }));
+  // 맛보기 (로그인 없이 한 판). 손님 표가 없는 요청은 그대로 아래 로그인 확인으로 간다
+  app.use('/api', guestRouter({ store: guests, games: gamesRouter({ scenarios, db: guests }) }));
   app.use('/api', requireAuth(db), gamesRouter({ scenarios, db }));
 
   app.use(notFoundHandler);

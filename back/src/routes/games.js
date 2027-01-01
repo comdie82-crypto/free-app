@@ -13,6 +13,7 @@ import {
   gameScenario, playsOf, recommendScenario, scenarioProgress, stageFor, stagedSummary,
 } from '../engine/progress.js';
 import { publicState, openHints, openStrongHints, FINAL_LABEL } from './publicState.js';
+import { logAfterGuest } from '../guest.js';
 import { badRequest, notFound, conflict } from './errors.js';
 
 const MAX_LEN = 200;
@@ -118,6 +119,7 @@ export function gamesRouter({ scenarios, db }) {
           stage: cold ? 1 : stageFor(games, level),
         });
         created = true;
+        logAfterGuest(req.body);
       } catch (err) {
         // 같은 순간 다른 요청이 먼저 만들었다 (부분 유니크 인덱스) → 그 판을 돌려준다
         if (err.code !== '23505') throw err;

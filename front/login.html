@@ -4,6 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>로그인 — 그림 추리 게임</title>
+  <meta name="description" content="사진 한 장 속 단서를 찾아 범인을 밝히는 추리 게임. 로그인 없이 한 판 해 볼 수 있어요.">
+  <!-- 공유한 링크의 미리보기 -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="그림 추리 게임">
+  <meta property="og:description" content="사진 한 장 속 단서를 찾아 범인을 밝혀 보세요. 로그인 없이 한 판!">
+  <meta property="og:image" content="https://free-app-web.onrender.com/assets/scenarios/cafe-after-hours.png">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/login.css">
 </head>
@@ -29,6 +35,10 @@
         <span class="host-name">진행자 하린</span>
         기다리고 있었습니다, 탐정님. 오늘 밤의 사건을 맡아 주시겠습니까?
       </p>
+      <div id="trial" class="trial" hidden>
+        <button type="button" id="trialBtn">로그인 없이 한 판 해 보기</button>
+        <p id="trialMessage" class="message" role="alert" aria-live="polite"></p>
+      </div>
     </section>
 
     <section class="login-card" aria-labelledby="loginTitle">

@@ -249,6 +249,7 @@
 .sheet label { color: var(--ink); }
 .game-page .sheet-hide { min-height: 36px; padding: 4px 12px; font-size: 0.85rem; font-weight: 500; }
 .sheet h3 { color: var(--accent); margin-top: 20px; }
+.guest-invite { margin: 20px 0 0; color: var(--accent); }
 .result-progress { margin: 10px 0 6px; padding: 6px 12px; width: fit-content; max-width: 100%; border-radius: 8px; font-size: 0.9rem; color: var(--accent); background: rgba(217, 164, 65, 0.12); }
 .item-results li { padding: 8px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 .item-results .mine { color: var(--ink-dim); font-size: 0.9rem; white-space: pre-wrap; }

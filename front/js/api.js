@@ -3,6 +3,7 @@
 // 실패하면 ApiError(status, message)를 던진다. status: 400 / 401 / 404 / 409 / 500, 네트워크 오류는 0.
 import { CONFIG, USE_MOCK } from './config.js';
 import { getSession, clearLocalSession } from './auth.js';
+import { guestTokenFor, guestInfo, saveGuest, nextAfterGuest } from './guest.js';
 import { mockRequest } from './mock/mockApi.js';
 import { wakeServer, WAKE_EVENT } from './wake.js';
 
@@ -19,6 +20,7 @@ const DEFAULT_MESSAGE = {
   400: '입력값을 확인하세요.',
   401: '로그인이 필요합니다.',
   404: '게임을 찾을 수 없습니다.',
+  429: '요청이 너무 많습니다. 잠시 후 다시 시도하세요.',
   409: '게임 진행 단계가 바뀌었습니다. 화면을 새로 불러옵니다.',
   500: '서버에 문제가 생겼습니다. 잠시 후 다시 시도하세요.',
 };
@@ -42,7 +44,8 @@ async function sendAwake(send, repeatable) {
 }
 
 async function request(method, path, body, { repeatable = method === 'GET' } = {}) {
-  const session = await getSession();
+  const guest = guestTokenFor(path); // 맛보기 판이면 로그인 대신 손님 표를 보낸다
+  const session = guest ? null : await getSession();
   let status;
   let data;
   if (USE_MOCK) {
@@ -52,6 +55,7 @@ async function request(method, path, body, { repeatable = method === 'GET' } = {
       method,
       headers: {
         'Content-Type': 'application/json',
+        ...(guest ? { Authorization: `Guest ${guest}` } : {}),
         ...(session ? { Authorization: `Bearer ${session.access_token}` } : {}),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -67,6 +71,15 @@ async function request(method, path, body, { repeatable = method === 'GET' } = {
   throw new ApiError(known, message);
 }
 
+/** POST /api/guest → 로그인 없이 맛보기 한 판. 이미 한 판이 있으면 그 판. 돌려주는 값은 판 id */
+export async function startGuest(from) {
+  const mine = guestInfo();
+  if (mine) return mine.gameId;
+  const made = await request('POST', '/api/guest', from ? { from } : {}, { repeatable: true });
+  saveGuest(made);
+  return made.gameId;
+}
+
 const gamePath = (id) => '/api/games/' + encodeURIComponent(id);
 
 /** GET /api/scenarios → [{ id, title, summary, progress, recommended, inProgressGameId, inProgressDifficulty, bestVerdict, bestVerdicts, difficulties }] */
@@ -74,7 +87,7 @@ export const listScenarios = () => request('GET', '/api/scenarios');
 
 /** POST /api/games → 공개 상태 (진행 중 판이 있으면 그 판, 난이도는 무시). difficulty: easy/normal/hard, mode: 'cold'면 재수사 (WU-17) */
 export const startGame = (scenarioId, difficulty, mode) =>
-  request('POST', '/api/games', { scenarioId, ...(difficulty ? { difficulty } : {}), ...(mode ? { mode } : {}) },
+  request('POST', '/api/games', { scenarioId, ...(difficulty ? { difficulty } : {}), ...(mode ? { mode } : {}), ...nextAfterGuest() },
     { repeatable: true }); // 사건마다 진행 중인 판은 하나라서 다시 보내도 같은 판이 온다 (R11)
 
 /** GET /api/games/:id → 공개 상태 (끝난 판이면 결과 포함) */

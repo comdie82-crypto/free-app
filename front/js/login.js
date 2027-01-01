@@ -4,7 +4,9 @@ import {
   getSession, signIn, signUp, normalizeEmail, validateEmail, validatePassword, safeNext,
 } from './auth.js';
 import { $, showMessage } from './ui.js';
-import { wakeServer } from './wake.js';
+import { wakeServer, WAKE_EVENT, WAKE_TEXT } from './wake.js';
+import { startGuest } from './api.js';
+import { guestInfo } from './guest.js';
 
 const form = $('#authForm');
 const message = $('#authMessage');
@@ -18,6 +20,33 @@ if (!USE_MOCK) wakeServer(CONFIG.API_BASE_URL); // 로그인하는 동안 백엔
 
 // 이미 로그인했으면 목록(또는 가려던 곳)으로 (X-10)
 if (await getSession()) location.replace(next);
+
+// 맛보기: 로그인 없이 한 판 (PRD 4.16)
+const trialBtn = $('#trialBtn');
+const trialMessage = $('#trialMessage');
+$('#trial').hidden = USE_MOCK;
+const trial = guestInfo();
+if (trial) trialBtn.textContent = trial.done ? '맛보기 결과 다시 보기' : '하던 맛보기 이어서 하기';
+trialBtn.addEventListener('click', async () => {
+  if (busy) return;
+  busy = true;
+  trialBtn.disabled = true;
+  showMessage(trialMessage, '사건을 준비하는 중…', 'info');
+  const waking = () => showMessage(trialMessage, WAKE_TEXT, 'info');
+  window.addEventListener(WAKE_EVENT, waking);
+  const slow = setTimeout(waking, 3000);
+  try {
+    const from = new URLSearchParams(location.search).get('from') === 'share' ? 'share' : undefined;
+    location.href = 'game.html?id=' + encodeURIComponent(await startGuest(from));
+  } catch (err) {
+    showMessage(trialMessage, err.message || '잠시 후 다시 시도하세요.');
+  } finally {
+    clearTimeout(slow);
+    window.removeEventListener(WAKE_EVENT, waking);
+    busy = false;
+    trialBtn.disabled = false;
+  }
+});
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();

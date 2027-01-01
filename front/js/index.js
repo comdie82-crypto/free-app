@@ -3,6 +3,7 @@ import { USE_MOCK } from './config.js';
 import { requireLogin, signOut, goToLogin } from './auth.js';
 import { listScenarios, startGame, DIFFICULTY_LABEL } from './api.js';
 import { $, el, showMessage } from './ui.js';
+import { guestInfo, countAfterGuest } from './guest.js';
 import { WAKE_EVENT, WAKE_TEXT } from './wake.js';
 
 // 난이도 (WU-13, PRD 4.10). 숫자는 서버가 준 요약(difficulties)으로 쓰고, 한 줄 설명만 화면에 둔다.
@@ -61,7 +62,9 @@ const pickOne = (list) => list[Math.floor(Math.random() * list.length)] || null;
 /** [게임 시작]이 고를 사건: 진행 중이 아니고 못 푼 변형이 남은 사건 가운데 가장 덜 푼 사건에서 무작위. 다 풀었으면 아무 사건 */
 function nextCase(scenarios) {
   const free = scenarios.filter((s) => !s.inProgressGameId);
-  const open = free.filter((s) => !s.progress?.master);
+  const left = free.filter((s) => !s.progress?.master);
+  const fresh = left.filter((s) => s.id !== guestInfo()?.scenarioId); // 맛보기로 해 본 사건은 나중에
+  const open = fresh.length ? fresh : left;
   const solved = (s) => s.progress?.variantsSolved || 0;
   const least = Math.min(...open.map(solved));
   return pickOne(open.length ? open.filter((s) => solved(s) === least) : free);
@@ -95,6 +98,7 @@ async function go(scenarioId, difficulty, errorBox, mode) {
   window.addEventListener(WAKE_EVENT, waking);
   try {
     const state = await startGame(scenarioId, difficulty, mode);
+    if (state.turn === 0) countAfterGuest();
     location.href = 'game.html?id=' + encodeURIComponent(state.id);
   } catch (err) {
     if (err.status === 401) return goToLogin();

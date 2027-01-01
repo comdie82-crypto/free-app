@@ -3,6 +3,8 @@
 // 이 파일은 서버가 준 공개 상태를 그리기만 한다. 사용자 입력은 textContent로만 넣는다.
 import { USE_MOCK } from './config.js';
 import { requireLogin, signOut, goToLogin } from './auth.js';
+import { isGuestGame, markGuestDone, forgetGuest } from './guest.js';
+import { shareResult } from './share.js';
 import {
   getGame,
   askQuestion,
@@ -57,12 +59,17 @@ const scene = createScene({
   onPeek: showPeek,
 });
 
-const session = await requireLogin();
-if (session) {
+const guest = isGuestGame(gameId); // 맛보기 판은 로그인 없이 연다
+if (guest || (await requireLogin())) {
   $('header').hidden = false;
   $('main').hidden = false;
   $('#mockBadge').hidden = !USE_MOCK;
-  $('#logoutBtn').addEventListener('click', signOut);
+  if (guest) $('#logoutBtn').textContent = '가입·로그인';
+  $('#logoutBtn').addEventListener('click', guest ? () => { location.href = 'login.html'; } : signOut);
+  $('#shareBtn').addEventListener('click', async () => {
+    const text = await shareResult(state);
+    if (text) toast(text);
+  });
   sound.unlockOnFirstGesture();
   bindEvents();
   window.addEventListener(WAKE_EVENT, () => { if (state) toast(WAKE_TEXT, 'info', 75000); }); // 게임 중에 서버가 잠들었을 때
@@ -88,6 +95,10 @@ async function load(infoText = '') {
 
 function handleError(err) {
   if (err.status === 401) return goToLogin();
+  if (err.status === 404 && guest) {
+    forgetGuest(); // 서버가 쉬었다 켜지면 맛보기 판이 사라진다 → 처음부터 다시 할 수 있게
+    $('#notFound p').textContent = '맛보기 판이 오래되어 사라졌습니다. 첫 화면에서 다시 시작할 수 있습니다.';
+  }
   if (err.status === 404) return showOnly(mainSections, $('#notFound'));
   if (err.status === 409) {
     closeHost();
@@ -410,8 +421,8 @@ function renderAccuseFields() {
 function renderProgress() {
   const p = state.progress;
   const box = $('#resultProgress');
-  box.hidden = !p;
-  if (!p) return;
+  box.hidden = !p || guest;
+  if (box.hidden) return;
   const parts = [`이 사건 ${p.variantsSolved}/${p.variantsTotal} 해결`];
   const best = state.mode === 'cold' ? p.coldBest : p.best;
   if (best) parts.push(`최고 기록 질문 ${best.turns}번 · 힌트 ${best.hints}개`);
@@ -421,6 +432,12 @@ function renderProgress() {
 }
 
 function renderResult() {
+  if (guest) {
+    markGuestDone();
+    $('#guestInvite').hidden = false;
+    $('#nextLink').textContent = '가입하고 다음 사건 풀기';
+    $('#nextLink').href = 'login.html';
+  }
   renderProgress();
   $('#verdictText').textContent = VERDICT_LABEL[state.verdict] || state.verdict;
   $('#verdictText').className = `verdict v-${state.verdict}`;
