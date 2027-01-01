@@ -474,7 +474,155 @@ const store = (() => {
   };
 })();
 
+// ---------------------------------------------------------------- 새벽 빵집
+const bakery = (() => {
+  const first = (lines) => words([874, 117], [928, 109], [874, 192], lines);
+  const second = (lines) => words([942, 131], [1001, 126], [938, 222], lines);
+  const third = (lines) => words([1017, 106], [1083, 99], [1015, 194], lines);
+  const duty = first(['*이번 주 청소', '월 태준', '화 하람', '수 태준', '목 하람']);
+  // 계산대 옆에 꽂힌 장부: 앞표지 하나와 책등 넷
+  const ledgers = (front, spines) => sheet([1207, 442], [1243, 449], [1206, 455], [front], { a: 'middle', fill: '#f0e6cc', shadow: false, sw: 0.7 })
+    + many(spines.map((n, i) => [n, [1280, 1294.5, 1307, 1318.5][i], [464, 459, 452, 446][i]]), ([n, x, y]) => card(x - 3.6, y - 8, 7.6, 13, 4, [n], { a: 'middle', fill: '#f3ead2', shadow: false, sw: 0.7, w: 700, pad: 0 }));
+  const cash = many([[1150, 577, -26, '#8fb08a'], [1172, 566, -26, '#d9a96c'], [1193, 555, -26, '#8fa9bf'], [1214, 545, -26, '#8fb08a']], ([x, y, r, fill]) => `<g transform="translate(${x} ${y}) rotate(${r})">${path('M-10 -4H9L11 3H-8Z', { fill, sw: 0.9 })}${path('M-4 -1.500H4', { sw: 0.6 })}</g>`);
+  const names = many([['경애', 1162, 232], ['태준', 1218, 232], ['하람', 1276, 233]], ([n, x, y]) => t(x, y, 9, n, { fill: '#7b3b2c', w: 700, rot: 2 }));
+  // 앞치마 아래로 늘어진 파란 줄무늬 끈. 한 벌에 둘씩이다
+  const ribbon = (x, y, h, cut) => path(`M${x - 2.5} ${y}H${x + 2.5}V${y + h}${cut ? `L${x} ${y + h - 3}` : ''}L${x - 2.5} ${y + h}Z`, { fill: '#e9eef2', sw: 0.9 }) + path(`M${x - 2.5} ${y + 6}H${x + 2.5}M${x - 2.5} ${y + 12}H${x + 2.5}M${x - 2.5} ${y + 18}H${x + 2.5}M${x - 2.5} ${y + 24}H${x + 2.5}`, { stroke: '#33557e', sw: 2 });
+  const strings = (last) => many([[1150, 372], [1176, 373], [1205, 379], [1230, 381]], ([x, y]) => ribbon(x, y, 27)) + last;
+  return {
+    everywhere: many([[300, 190, '단팥빵'], [369, 190, '식빵'], [439, 188, '밤빵'], [300, 267, '크림빵'], [376, 265, '모카빵'], [441, 261, '호밀빵'], [376, 338, '소금빵'], [443, 332, '옥수수']], ([x, y, n]) => t(x, y, 5.2, n, { w: 600 }))
+      + words([20, 646], [88, 648], [20, 676], ['밀가루', '20kg'], { a: 'middle', ink: '#5d4a35' }) + words([126, 650], [206, 648], [128, 684], ['밀가루', '20kg'], { a: 'middle', ink: '#5d4a35' }) + words([236, 606], [304, 598], [240, 634], ['밀가루', '20kg'], { a: 'middle', ink: '#5d4a35' })
+      + names + t(1082, 384, 8, '0', { fill: '#bfe3b4', w: 700, rot: -12 }) + words([256, 306], [334, 320], [256, 330], ['뜨거움 주의'], { a: 'middle', ink: '#e7d6b2' }),
+    variants: {
+      a: {
+        oven: `<g transform="translate(118 404) rotate(-7)">${path('M-34 8L-30 -12L28 -14L26 -6L32 -2L25 3L29 8L16 12L8 8L-4 13L-14 9L-24 13Z', { fill: '#8a5a3c', sw: 1.400 })}${path('M26 -6L32 -2L25 3L29 8L16 12L8 8L-4 13L-14 9L-24 13L-34 8', { stroke: '#120d0a', sw: 4 })}</g>` + card(92, 395, 48, 12, -7, ['외상 장부 3'], { fill: '#efe3c6', a: 'middle', shadow: false, sw: 0.6 }) + specks(110, 424, 46, 8, 26, '#1b1613', { r: 1.1 }),
+        sacks: sheet([270, 655], [316, 648], [275, 690], ['*배달 쪽지', '세 포대 놓고 가요', '지난달 값도', '부탁드려요. 강민수'], { fill: '#f6efd9' }),
+        table: many([[640, 373, 1, 10], [660, 366, 1.3, 75], [684, 371, 1.1, 140], [652, 381, 1, 200], [676, 382, 1, 320], [668, 356, 0.9, 30], [702, 380, 0.6, 90], [622, 381, 0.6, 250], [694, 361, 0.6, 15]], ([x, y, k, a]) => `<g transform="translate(${x} ${y}) scale(${k} ${k * 0.68}) rotate(${a})">${path('M-15 2L-12 -7L-6 -6L-2 -11L5 -8L11 -9L15 -1L11 4L13 9L4 8L-2 12L-8 7L-13 8Z', { fill: '#fbf3dc', sw: 1 })}${path('M-7 -1l1 1M-1 -5l1.500 .5M4 1l1 1M-3 5l1.500 0M8 -3l.5 1', { stroke: '#a98e5b', sw: 1.300 })}</g>`) + specks(664, 372, 62, 17, 40, '#fff9e8', { r: 1.400 }) + specks(660, 372, 30, 9, 16, '#b39b6c', { r: 0.7 }),
+        box: path('M800 498L842 490L862 515L818 526Z', { stroke: '#3a1c0e', sw: 2 }) + path('M800 498L842 490L862 515L818 526Z', { stroke: '#f2dfb6', sw: 0.7 }) + many([[812, 493, 806, 486], [833, 489, 836, 481], [854, 502, 863, 497], [842, 521, 848, 529], [808, 512, 799, 516]], ([x0, y0, x1, y1]) => path(`M${x0} ${y0}L${x1} ${y1}`, { stroke: '#2c1a10', sw: 2.2 }) + path(`M${x0} ${y0}L${x1} ${y1}`, { stroke: '#e9cf97', sw: 1.2 })) + sheet([752, 604], [800, 627], [752, 636], ['*빵값 냄', '태준'], { fill: '#f6efd9' }),
+        counter: ledgers('외상 장부 1', ['2', '4', '5', '6']) + cash,
+        board: duty + second(['*상장', '빵 대회 1등', '밤빵', '만든 사람', '봉태준']) + third(['*도경애 님께', '새 요리책에', "'도경애가 만든", "밤빵'으로 싣겠습니다", '공책은 내일 아침', '받으러 갑니다', '한솔 출판사']),
+      },
+      b: {
+        oven: specks(112, 415, 42, 12, 20, '#4a433d', { r: 1 }),
+        sacks: path('M137 588C148 595 163 595 173 586L172 593C163 601 148 601 138 595Z', { fill: '#e9eef2', sw: 1.200 }) + path('M143 592L143 598M150 594L150 600M157 594.500L157 600M164 592L165 598', { stroke: '#33557e', sw: 2.200 }) + path('M160 597L176 632L183 629L168 594Z', { fill: '#e9eef2', sw: 1.100 }) + path('M164 605L171 602M168 614L175 611M172 623L179 620', { stroke: '#33557e', sw: 2.200 }) + path('M152 598L140 626L146 629L157 599Z', { fill: '#e9eef2', sw: 1.100 }) + path('M149 606L155 608M145 615L151 617', { stroke: '#33557e', sw: 2.200 })
+          + path('M118 700L196 692L205 738', { stroke: '#8b8474', sw: 1.800 }) + path('M118 700L124 746', { stroke: '#8b8474', sw: 1.400 }) + path('M124 707L190 700M188 698L197 730', { stroke: '#fffdf4', sw: 1.600 }) + path('M200 700L209 697M202 708L211 704M204 717L213 713M206 727L215 723', { stroke: '#6d675b', sw: 0.9 }),
+        table: sheet([610, 372], [668, 360], [642, 397], ['*태준 씨', '월요일에 우리 가게로', '면접 보러 오세요', '해솔 빵집'], { fill: '#f6efd9' }),
+        box: sheet([752, 604], [800, 627], [752, 636], ['*예약 낮 12시', '할머니 생신'], { fill: '#f6efd9' }),
+        counter: ledgers('외상 장부 1', ['2', '3', '4', '5']) + cash,
+        board: duty + second(['*하람이에게', '네가 크면', '이 빵집은', '네 거야', '이모가']) + third(['*도경애 님께', '빵집과 요리 공책을', '함께 사겠습니다', '공책이 없으면', '계약은 없습니다', '계약일 내일', '큰솥 제과']),
+        aprons: strings(`<path data-flat="1" d="M1288 388H1298V408H1288Z" fill="#efe3c8"/>` + ribbon(1263, 384, 25) + ribbon(1292, 385, 7, true)),
+      },
+    },
+  };
+})();
+
+// ---------------------------------------------------------------- 동물병원
+const clinic = (() => {
+  const upper = (lines) => words([1031, 475], [1107, 462], [1069, 497], lines, { pad: 0.02 });
+  const lower = (lines) => words([1091, 505], [1168, 488], [1139, 533], lines, { pad: 0.02 });
+  const paw = (x, y, s, rot, fill, flat = 0.6) => `<g transform="translate(${x} ${y}) scale(${s} ${+(s * flat).toFixed(2)}) rotate(${rot})"><path d="M-5 4C-6 0 -3 -2 0 -2S6 0 5 4C4 7 2 5 0 5S-4 7 -5 4ZM-7.500 -3a2 2.600 0 1 0 .1 0ZM-3 -6.500a2 2.700 0 1 0 .1 0ZM2.900 -6.500a2 2.700 0 1 0 .1 0ZM7.400 -3a2 2.600 0 1 0 .1 0Z" fill="${fill}" stroke="${fill}" stroke-width=".5"/></g>`;
+  const hairs = (x, y, n, w, h) => many([...Array(n).keys()], (i) => { const a = (i * 37) % w, b = (i * 23) % h; return path(`M${x + a} ${y + b}q${3 + (i % 3)} ${i % 2 ? -4 : 3} ${7 + (i % 4)} ${i % 2 ? 1 : -1}`, { stroke: '#b07c28', sw: 0.6 }); });
+  const boardA = (lines) => words([863, 199], [903, 198], [863, 254], lines);
+  const boardB = (lines) => words([919, 225], [955, 225], [919, 275], lines);
+  const boardC = (lines) => words([975, 198], [1001, 199], [974, 227], lines);
+  const cageTag = (lines) => sheet([484, 381], [537, 370], [484, 424], lines, { fill: '#f6efd9' });
+  const film = (x0, x1, body, lines) => `<path d="M${x0} 217H${x1}V270H${x0}Z" fill="#33393b" stroke="${INK}" stroke-width="1.200"/>` + body + many(lines.map((s, i) => [s, i]), ([s, i]) => t((x0 + x1) / 2, 261 + i * 7, 6.2, s, { fill: '#eef4f4', w: 600 }));
+  const bone = '#d9e4e6';
+  const label = (x, y, w, h, lines) => card(x, y, w, h, 0, lines, { a: 'middle', fill: '#f8f5ea', shadow: false, sw: 0.6, pad: 0.02 });
+  const leash = (x, y, n) => card(x, y, 23, 12, 2, [n], { a: 'middle', fill: '#f3ead2', sw: 0.8, pad: 0.02 });
+  const basketTag = (lines) => tag(266, 492, 226, 522, 56, 36, 3, lines, { fill: '#f3ead2' });
+  return {
+    everywhere: leash(129, 322, '콩이') + leash(147, 346, '초코') + leash(170, 312, '두부') + leash(108, 346, '보리')
+      + card(700, 347, 52, 20, 0, ['*나비', '밥 하루 두 번'], { fill: '#f6efd9' }) + card(590, 226, 32, 13, 0, ['빈 칸'], { a: 'middle', fill: '#f6efd9' }) + card(716, 226, 32, 13, 0, ['빈 칸'], { a: 'middle', fill: '#f6efd9' })
+      + sheet([244, 652], [312, 674], [246, 687], ['*빌려 드립니다', '쓰고 나면', '닦아 주세요'], { fill: '#f6efd9', shadow: false })
+      + film(417, 455, path('M424 228C434 224 444 232 436 240C430 246 440 250 448 246', { stroke: bone, sw: 2.4 }), ['나비 꼬리'])
+      + label(1277, 213, 29, 13, ['과자']) + t(1134, 246, 6, '사료', { w: 600 }) + t(1135, 302, 6.5, '사료', { w: 600 }) + t(1167, 303, 6, '모래', { w: 600 }) + words([871, 273], [889, 273], [871, 291], ['일요일', '쉽니다'], { a: 'middle' }),
+    variants: {
+      a: {
+        counter: upper(['*보리 진료 기록', '1월, 3월 목에 상처', '5월 목과 앞발']) + lower(['짧은 줄에 묶어 둔 탓', '주인 말: 묶어 놔야', '말을 듣죠'])
+          + many([[1137, 480]], ([x, y]) => paw(x, y, 0.8, -10, '#3c4f80', 0.75)) + paw(1196, 511, 1.1, -10, '#3c4f80', 0.75)
+          + path('M1201 582C1208 590 1230 591 1238 582L1238 586C1230 594 1208 594 1201 587Z', { fill: '#6b4a2b', sw: 0.8 }) + specks(1219, 594, 24, 4, 26, '#6b4a2b', { r: 1.3 }),
+        cage: cageTag(['*보리', '앞발 붕대', '걷지 않게', '해 주세요']) + many([[604, 478], [580, 489], [556, 484], [532, 497], [508, 495], [484, 510], [460, 510], [436, 525], [412, 527], [390, 541]], ([x, y]) => paw(x, y, 1.15, -62, '#6b4a2b')),
+        basket: path('M150 489C165 476 182 492 196 480S222 470 232 482L229 489C219 479 208 488 198 488S168 484 155 496Z', { fill: '#fbfaf4', sw: 1.300 }) + path('M163 485L166 490M178 485L180 490M193 482L195 488M208 477L209 484M222 476L221 483', { stroke: '#a9a79c', sw: 0.9 }) + stain(186, 486, 3.500, 1.800, 8, '#9c3a2c', 0.6) + hairs(166, 498, 12, 62, 12)
+          + basketTag(['*담요 세탁', '어젯밤 집에서', '해 옴. 다솜']),
+        hooks: path('M127 284C131 298 131 312 125 325', { stroke: '#efe2c8', sw: 3.600 }) + stain(128.5, 300, 1.800, 5, 0, '#8c1f1b', 0.95) + stain(127.500, 314, 1.700, 3.500, 8, '#8c1f1b', 0.9) + path('M119 359C117 366 122 372 119 380', { stroke: INK, sw: 4.500 }) + path('M119 359C117 366 122 372 119 380', { stroke: '#a88a58', sw: 2.600 }) + path('M115 380a4.500 4.500 0 1 0 8 0a4.500 4.500 0 1 0 -8 0Z', { fill: '#a88a58', sw: 1.100 }),
+        xray: film(466, 509, path('M478 224L486 238L480 253', { stroke: bone, sw: 4 }) + path('M494 224L500 238L495 253', { stroke: bone, sw: 4 }) + path('M474 222H498', { stroke: bone, sw: 3 }), ['콩이 뒷다리', '이상 없음']),
+        shelf: label(1208, 227, 15, 16, ['소독약']) + label(1230, 216, 16, 21, ['눈약']) + label(1249, 228, 11, 12, ['귀약']),
+        board: boardA(['*쉼터 도우미', '버려진 개를', '돌봐 주세요', '토요일 오전', '유다솜']) + boardB(['*짖는 버릇', '고치기 모임', '일요일 공원', '하나 훈련소']) + boardC(['*강아지', '사고팔 때', '꼭 확인']),
+      },
+      b: {
+        counter: upper(['*보리 맡김', '5월 12일', '구본희']) + lower(['*보리 데려감', '밤 8시', '구본희'])
+          + path('M1116 482L1136 478L1146 487L1126 491.500Z', { sw: 0.7, o: 0.7 }) + `<ellipse cx="1131" cy="484.500" rx="9" ry="4.600" fill="#c0392b" fill-opacity=".25" stroke="#c0392b" stroke-width="1.300" transform="rotate(-10 1131 484.500)"/>` + t(1131, 486.5, 5, '본희', { fill: '#b02c20', w: 700, rot: -10 })
+          + path('M1180 515L1203 509.500L1214 517L1191 523Z', { sw: 0.8, o: 0.8 }) + t(1191, 510, 5, '도장', { rot: -13, o: 0.7 }),
+        cage: cageTag(['*보리', '내일 수술', '아무것도', '먹이지 마세요']) + `<g transform="translate(622 419) rotate(-12)">${path('M-13 -3C-17 -8 -9 -12 -6 -6L6 -5L8 -2L5 1L8 4L-6 5C-8 12 -17 8 -13 3C-17 1 -17 -2 -13 -3Z', { fill: '#c98f4c', sw: 1.300 })}</g>` + specks(618, 417, 11, 5, 34, '#ffffff', { r: 1.1, o: 0.95 }) + specks(622, 426, 20, 4, 24, '#ffffff', { r: 0.9, o: 0.95 }),
+        carrier: sheet([398, 701], [458, 694], [413, 735], ['*금은방 예약표', '파란 돌 반지', '값 알아보기', '5월 8일', '손님 구찬희'], { fill: '#f6efd9' }) + hairs(350, 672, 12, 34, 20),
+        basket: basketTag(['*담요 세탁', '금요일']),
+        xray: film(466, 509, path('M472 226Q488 219 504 226M472 232Q488 225 504 232', { stroke: bone, sw: 1.800, o: 0.6 }) + `<circle cx="487" cy="244" r="5.500" fill="none" stroke="#ffffff" stroke-width="2.200"/>` + path('M483 238L487 233L491 238L487 241Z', { fill: '#ffffff', stroke: '#33393b', sw: 0.6 }), ['보리 배 속']),
+        shelf: label(1208, 227, 15, 16, ['소독약']) + label(1229, 214, 18, 24, ['잠', '오는 약']) + label(1249, 228, 11, 12, ['눈약']) + path('M1235 205V196H1246V205Z', { fill: '#eef1ee', sw: 1 }) + `<ellipse cx="1240.500" cy="196" rx="5.800" ry="2.200" fill="#4b5353" stroke="${INK}" stroke-width="1"/>` + path('M1222 247V252Q1229 255 1236 252V247Z', { fill: '#dfe3e0', sw: 1 }) + `<ellipse cx="1229" cy="247" rx="7" ry="2.300" fill="#f4f5f1" stroke="${INK}" stroke-width="1"/>` + specks(1248, 246, 10, 2.500, 20, '#ffffff', { r: 1, o: 0.95 }),
+        board: boardA(['*반지를 찾습니다', '파란 돌 반지', '어머니 유품', '5월 9일 없어짐', '구본희']) + boardB(['*내일 수술', '보리', '오전 10시', '배 속 물건', '꺼내기']) + boardC(['*짖는 버릇', '고치기', '모임']),
+      },
+    },
+  };
+})();
+
+// ---------------------------------------------------------------- 사진관
+const studio = (() => {
+  // 사진 속 사람: 발끝이 (x, y)
+  const face = (hair, style) => path('M-5 -31C-5.500 -38 5.500 -38 5 -31C5 -26 2.500 -23.500 0 -23.500S-5 -26 -5 -31Z', { fill: '#e6c3a0', sw: 0.8 }) + path(style === 'bob' ? 'M-5 -25C-8 -40 8 -40 5 -25L4 -31C2 -34 -1 -35 -4 -32Z' : 'M-5.200 -30C-6.500 -39 6.500 -39 5.200 -30L4 -33C1 -34.500 -2 -34.500 -4 -33Z', { fill: hair, sw: 0.7 }) + path('M-3 -31.200h1.600M1.400 -31.200h1.600M-2.200 -29.800v.5M2.200 -29.800v.5M0 -29.500L-.5 -27.800H.4M-1.500 -26.400q1.500 1 3 0', { sw: 0.5 });
+  const man = (x, y, s, top, { hair = '#2b211b', low = '#4b5058', style = '', extra = '' } = {}) => `<g transform="translate(${x} ${y}) scale(${s})">${path('M-3.600 0L-4 -12H4L3.600 0H.8L0 -9L-.8 0Z', { fill: low, sw: 0.7 })}${path('M-1.800 -24V-22C-5 -21.500 -6.500 -20 -7 -17L-7.500 -9L-5.300 -8.700L-4.600 -11H4.600L5.300 -8.700L7.500 -9L7 -17C6.500 -20 5 -21.500 1.800 -22V-24Z', { fill: top, sw: 0.8 })}${path('M-4.700 -17L-4.600 -11M4.700 -17L4.600 -11M-1.800 -22L0 -19.500L1.800 -22', { sw: 0.5 })}${face(hair, style)}${extra}</g>`;
+  // 가슴까지 나온 사진
+  const bust = (x, y, s, top, { hair = '#2b211b', style = '', extra = '' } = {}) => `<g transform="translate(${x} ${y}) scale(${s})">${path('M-2 -25V-21.500C-6 -20.500 -9 -19 -10 -15L-11 -6H11L10 -15C9 -19 6 -20.500 2 -21.500V-25Z', { fill: top, sw: 0.7 })}${path('M-2 -21.500L0 -18L2 -21.500M-7 -13L-6.500 -6M7 -13L6.500 -6', { sw: 0.5 })}${face(hair, style)}${extra}</g>`;
+  const scarf = path('M-4.500 -23.500Q0 -20.500 4.500 -23.500L5.500 -19.500Q0 -16.500 -5.500 -19.500ZM1 -18.500L5 -19L5.500 -9.500L2 -9Z', { fill: '#b8322a', sw: 0.7 }) + path('M-3 -22.300L-3.300 -18.500M0 -21.500V-17.600M3 -22.300L3.300 -18.500M1.500 -15.500L5.100 -16M1.700 -12.500L5.300 -13M3.300 -18.500L3.700 -9.500', { stroke: '#ecd2c0', sw: 0.5 });
+  const box = path('M4 -19H15V-10H4Z', { fill: '#f2c52c', sw: 1 }) + path('M7 -17H12', { sw: 1.100 });
+  const wheel = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">${path('M-7.500 -21L-6.500 -7H5L7 0', { stroke: '#3b4650', sw: 1.500 })}<circle cx="-3" cy="-6" r="6.300" fill="#d8d3c4" fill-opacity=".5" stroke="${INK}" stroke-width="1.200"/>${path('M-3 -12V0M-9 -6H3M-7 -10L1 -2M1 -10L-7 -2', { stroke: '#55585a', sw: 0.4 })}<circle cx="7" cy="-1.500" r="1.800" fill="#777" stroke="${INK}" stroke-width=".8"/>${path('M-4.500 -8L-5 -15C-4 -19 3 -19 4 -15L4 -11.500L9.500 -10.500L9 -2.500H6L6 -7H-4Z', { fill: '#6d8ea6', sw: 0.8 })}<g transform="translate(-.3 2.500) scale(.86)">${face('#2b211b', '')}</g></g>`;
+  const tops = ['#7c8a6c', '#a8875a', '#85718a', '#66808f', '#b39a66'];
+  // 단체 사진 한 장. 가로 100, 세로 70의 종이 좌표에 그린다
+  const group = (m, { behind = '', end = '', note }) => `<g transform="matrix(${m})"><path d="M0 0H100V56H0Z" fill="#e9e2cb" stroke="${INK}" stroke-width=".8"/><path d="M0 0H100V30H0Z" fill="#cfdde0"/>${path('M4 30V12H34V30M50 30V9H80V30', { fill: '#dccfb0', sw: 0.7 })}${path('M10 17H16V23H10ZM22 17H28V23H22ZM57 14H63V20H57Z', { fill: '#a9bcc2', sw: 0.5 })}${path('M0 30H100', { sw: 0.6 })}${behind}${many(tops.map((c, i) => [c, i]), ([c, i]) => man(9 + i * 13.2, 54, 1.06 + (i % 3) * 0.05, c, { hair: i === 1 ? '#8d8a85' : '#2b211b', style: i % 2 ? 'bob' : '' }))}${end}${t(50, 66, 7.2, note, { w: 600 })}</g>`;
+  const LEFT = '1.14,-.26,1.7,1.21,854,592', RIGHT = '1.05,-.24,1.76,1.02,1014,562';
+  const memo = (lines) => words([1026, 562], [1118, 541], [1139, 628], lines);
+  const hung = (m, body, note) => `<g transform="matrix(${m})"><path d="M5 12H59V68H5Z" fill="#e6e0cd" stroke="${INK}" stroke-width=".8"/>${body}${t(32, 79, 8, note, { w: 600 })}</g>`;
+  const line = hung('1,.2,-.13,1.01,1032,281', bust(21, 75, 1.45, '#7c8a6c') + bust(43, 75, 1.4, '#a06a62', { style: 'bob' }) + bust(32, 73.5, 0.95, '#b39a66'), '가족사진')
+    + hung('1.1,.13,-.07,1.08,1116,301', path('M14 66H50V54H14Z', { fill: '#9c5560', sw: 0.9 }) + man(32, 64, 1.05, '#c99b45', { extra: path('M-5.500 -33Q0 -43 5.500 -33Z', { fill: '#31466e', sw: 0.8 }) }), '돌 사진')
+    + hung('1.2,-.06,.05,1.22,1204,311', bust(32, 80, 1.9, '#2f3742', { extra: path('M-8.500 -35.500L0 -38.500L8.500 -35.500L0 -32.500ZM7.500 -35.500V-29', { fill: '#1d242d', sw: 0.8 }) }), '졸업 사진')
+    + hung('.84,-.15,.13,1.2,1292,305', man(16, 66, 1.25, '#66808f') + man(32, 66, 1.25, '#b39a66', { style: 'bob' }) + man(48, 66, 1.25, '#7c8a6c'), '소풍 사진');
+  const frame = (x, y, body, notes) => `<g transform="translate(${x} ${y})"><path d="M0 0H58V81H0Z" fill="#cfc8b4"/>${body}<path d="M0 62H58V81H0Z" fill="#efe9d8"/>${path('M0 62H58', { sw: 0.7 })}${many(notes.map((s, i) => [s, i]), ([s, i]) => t(29, 69 + i * 8, 6.8, s, { w: 600 }))}</g>`;
+  const opening = `<g transform="translate(597.500 139)"><path d="M0 0H54V74H20L18 67L12 63L4 62L0 63Z" fill="#cfc8b4"/>${path('M6 50V20H48V50Z', { fill: '#b9a27e', sw: 0.8 })}${path('M9 48V26H22V48ZM12 30H19V40H12Z', { fill: '#8fa3a3', sw: 0.6 })}${path('M4 20H50V10H4Z', { fill: '#55716b', sw: 0.8 })}${t(27, 17.500, 6, '사진관', { fill: '#fff8e6', w: 700 })}${man(37, 54, 0.95, '#8d7a5c', { hair: '#55504b' })}</g>` + t(634, 200, 5.8, '노정한', { w: 600 }) + t(634, 208, 5.6, '여는 날', { w: 600 });
+  const noticeA = (lines) => words([1000, 148], [1027, 146], [997, 190], lines);
+  const noticeB = (lines) => words([1043, 146], [1081, 141], [1039, 202], lines);
+  const shoot = noticeA(['*단체 사진', '찍는 날', '5월 2일', '낮 2시']);
+  const repair = tag(514, 357, 495, 369, 56, 36, 3, ['*수리표', '뒤 뚜껑 고리', '새것으로 바꿈', '5월 1일'], { fill: '#f3ead2' });
+  const lid = (lines) => sheet([157, 572], [217, 549], [165, 595], lines, { fill: '#f3ead2', shadow: false, a: 'middle' });
+  const bottle = (x, y, lines) => words([x, y], [x + 28, y], [x, y + 31], lines, { a: 'middle' });
+  const name = card(815, 266, 20, 10, 3, ['세린'], { a: 'middle', fill: '#f3ead2', shadow: false, sw: 0.7, pad: 0.02 });
+  return {
+    everywhere: line + opening + shoot + repair + name + t(474, 375, 5.5, '노정한', { fill: '#1d1d1b', w: 700 }),
+    variants: {
+      a: {
+        camera: `<path data-flat="1" d="M310 453H317V483H310Z" fill="#5d4738"/><path data-flat="1" d="M317 453H336V483H317Z" fill="#3d4241"/>` + path('M317 452V484', { sw: 1.600 }) + path('M319 451L331 449L332 461L328 465L325 461L321 467L318 463Z', { fill: '#c9ccc8', sw: 1.300 }) + path('M322 474L330 471L331 479L323 481Z', { fill: '#c9ccc8', sw: 1.200 }) + path('M338 456L347 450M337 463L349 457M339 470L348 466', { stroke: '#d5d8d2', sw: 1.100 })
+          + path('M325 462C318 470 334 474 327 484S314 494 322 504S336 510 330 520', { stroke: '#2a0f0c', sw: 3.200 }) + path('M325 462C318 470 334 474 327 484S314 494 322 504S336 510 330 520', { stroke: '#d8342a', sw: 2 }) + path('M328 466C338 472 330 478 338 484', { stroke: '#d8342a', sw: 1.500 }),
+        lamp: `<path data-flat="1" d="M196 384L248 326L336 588L140 600Z" fill="#ffe9a0" fill-opacity=".3"/>` + path('M319 580C323 600 300 606 264 612C250 622 300 630 301 650C303 672 292 684 280 680', { stroke: '#0d0b0a', sw: 10, o: 0.72 }) + lid(['*마을 단체 사진', '열지 말 것']),
+        desk: group(LEFT, { behind: man(81, 46, 1, '#5c6b4f', { extra: scarf + box }), note: '5월 2일 낮 2시' }) + memo(['*마을 단체 사진', '시험으로 작게 뽑음', '축제에는', '크게 뽑을 것', '노정한']),
+        bottles: bottle(1023.5, 447, ['*1번 약', '2026년', '5월']) + bottle(1066.5, 454, ['*2번 약', '2026년', '3월']) + bottle(1109.5, 464, ['*3번 약', '2026년', '4월']),
+        frames: frame(504, 133.5, bust(29, 73, 1.750, '#5c6b4f', { extra: scarf }), ['이장', '표기덕']),
+        board: noticeB(['*모금함을', '찾습니다', '노란 상자', '5월 2일', '낮 2시쯤', '없어짐']),
+      },
+      b: {
+        lamp: `<g transform="translate(216 352.500) rotate(-46)"><ellipse cx="0" cy="0" rx="43" ry="17" fill="#9a9a92" stroke="${INK}" stroke-width="1.600"/><circle cx="-3" cy="-2" r="11" fill="#c8cac4" stroke="${INK}" stroke-width="1.200"/>${path('M-7 -6Q-4 -10 1 -9', { stroke: '#f4f4ef', sw: 1.500 })}</g>` + lid(['*연습용', '필름']),
+        desk: group(LEFT, { end: wheel(81, 54, 1.02) + path('M67 18L97 56M96 19L68 56', { stroke: '#26262b', sw: 2 }), note: '이 아이는 빼고 다시 찍음' }) + group(RIGHT, { note: '이걸로 결정' }),
+        bottles: `<path data-flat="1" d="M1036 417H1050C1051 428 1063 434 1063 446V492Q1062 499 1054 499H1032Q1023 499 1023 492V446C1023 434 1035 428 1036 417Z" fill="#dfe9e8" fill-opacity=".9"/>` + path('M1024 440Q1043 444 1062 440', { stroke: '#7e989b', sw: 1.200 }) + path('M1057 448V488M1028 486V492', { stroke: '#ffffff', sw: 2 }) + path('M1023 447H1052V479H1023Z', { fill: '#f6f2e6', sw: 1 })
+          + bottle(1023.5, 447, ['*1번 약', ' ', '5월']) + many([['2', 1027.5], ['0', 1032.3], ['6', 1042.3], ['년', 1048]], ([n, x]) => t(x, 465.5, n === '년' ? 5 : 6.4, n, { w: 600 })) + t(1037.2, 465.5, 6.4, '2', { w: 600, o: 0.75 }) + path('M1036 461L1037.600 459.500V466.500', { stroke: '#1f3f9a', sw: 1 })
+          + bottle(1066.5, 454, ['*2번 약', '2026년', '3월']) + bottle(1109.5, 464, ['*3번 약', '2026년', '4월'])
+          + `<path data-flat="1" d="M968 470C970 462 990 458 1002 460S1018 464 1016 470S1000 477 988 478S968 477 968 470Z" fill="#6b3d17" fill-opacity=".88"/>` + specks(958, 488, 14, 5, 12, '#6b3d17', { r: 1.500 }),
+        frames: frame(504, 133.5, man(17, 60, 1.35, '#a39a86', { style: 'bob' }) + wheel(38, 60, 1.12), ['세린과', '동생 세찬']),
+        board: noticeB(['*약 배달표', '1번 약 새것', '2026년', '5월 1일', '한빛 약품']),
+        vest: stain(801, 300, 4, 6, 12, '#6b3d17', 0.9) + stain(804, 313, 2.6, 3.600, -8, '#6b3d17', 0.9) + stain(829, 297, 3, 4, 10, '#6b3d17', 0.85) + stain(834, 311, 1.800, 2.600, 0, '#6b3d17', 0.85) + specks(812, 306, 20, 14, 16, '#6b3d17', { r: 1.1 }),
+      },
+    },
+  };
+})();
+
 export const CASES = {
+  'animal-clinic': clinic,
+  'dawn-bakery': bakery,
   'corner-store': store,
   'hotel-lobby': hotel,
   'last-encore': encore,
@@ -483,6 +631,7 @@ export const CASES = {
   'night-laundry': laundry,
   'night-train': train,
   'old-bookshop': bookshop,
+  'photo-studio': studio,
   'rooftop-greenhouse': greenhouse,
   'small-post-office': post,
 };

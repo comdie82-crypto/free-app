@@ -11,7 +11,7 @@ import { ANSWERS } from './engine/judgeQuestion.js';
 import { FINAL_ITEMS } from './engine/judgeFinal.js';
 import { DIFFICULTIES, levelScenario } from './engine/difficulty.js';
 import {
-  BASE_VARIANT, checkCompactShape, checkVariantLogic, compileVariant,
+  BASE_VARIANT, checkCompactShape, checkCrime, checkVariantLogic, compileVariant,
 } from './engine/variants.js';
 
 export const SCENARIO_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'scenarios');
@@ -21,6 +21,7 @@ const TOP_KEYS = [
   'answerRules', 'hints', 'strongHints', 'strongHintCost', 'character', 'closeups', 'difficulties',
   'final', 'finalQuestions', 'truth', 'clues', 'decoys',
   'summary', 'people', 'variants', // WU-17: 변형 풀 (engine/variants.js)
+  'crime', // 살인이 아닌 사건
 ];
 /** 엔진 형식의 첫 변형(base)이 파일 위쪽에 있을 때 함께 있는 항목 */
 const CONTENT_KEYS = ['answerRules', 'hints', 'strongHints', 'strongHintCost', 'difficulties', 'final', 'truth', 'clues', 'decoys'];
@@ -335,6 +336,8 @@ export function compileScenario(data) {
   const errors = [];
   for (const key of Object.keys(data)) if (!TOP_KEYS.includes(key)) errors.push(`${key}: 알 수 없는 항목입니다`);
   if (!isText(data.summary)) errors.push('summary: 사건 카드에 쓸 한 줄 요약이 있어야 합니다');
+  errors.push(...checkCrime(data.crime));
+  if (data.crime !== undefined && data.answerRules !== undefined) errors.push('crime: 위쪽에 answerRules가 있는 옛 형식에는 쓸 수 없습니다');
   if (data.variants !== undefined && !Array.isArray(data.variants)) errors.push('variants: 배열이어야 합니다');
   const shared = { options: DEFAULT_OPTIONS, character: DEFAULT_CHARACTER, maxTurns: 20, ...data };
   if (!Array.isArray(shared.closeups)) errors.push('closeups: 배열이어야 합니다 (없으면 [])');

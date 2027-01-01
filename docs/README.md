@@ -26,7 +26,7 @@
 | 4 | [4_FINAL_CHECKLIST.md](4_FINAL_CHECKLIST.md) | 다 됐는가: 정상 동작, 비정상 사용 대응, 보안 40개, 배포·설정, 실사용 전 할 일, 코드·문서 | WU-10, 또는 보안 기준을 확인할 때 |
 | 5 | README.md (이 파일) | 문서 목록, 작업 인덱스, 진행 현황 | 모든 세션 맨 처음 |
 | - | [guide-add-case.md](guide-add-case.md) | 새 사건·새 변형을 넣을 때 어디에 어떤 필드를 쓰는지 | 사건·변형을 추가할 때 |
-| - | [art-prompts.md](art-prompts.md) | 새 사건 7개 장면 그림을 그릴 때 쓴 글(Gemini) | 장면 그림을 새로 그리거나 고칠 때 |
+| - | [art-prompts.md](art-prompts.md) | 새 사건들의 장면 그림을 그릴 때 쓴 글(Gemini) | 장면 그림을 새로 그리거나 고칠 때 |
 | - | `handoff/WU-xx.md` | 각 WU가 끝날 때 쓴 인수인계 메모 | 다음 WU 시작할 때 |
 
 ## 4. 작업 인덱스 — WU별로 읽을 것
@@ -159,3 +159,4 @@
 | 2026-12-25 | PRD·FINAL_CHECKLIST·guide-add-case | 사용자 결정으로 하드에서 글자가 보이는 곳을 2곳 → 4곳으로 늘림 (PRD 4.10) |
 | 2026-12-26 | PRD·guide-add-case | 사용자 요청으로 사용자 의견 없이 새 이야기 1개를 시험 제작(헌책방 `c`). 변형 23개 → 24개 |
 | 2026-12-26 | PRD·guide-add-case·art-prompts | 사용자 요청으로 장소까지 새로운 사건 1개를 사용자 의견 없이 제작(`corner-store`). 사용자 결정: 새 사건의 그림은 사건 현장이 아닌 곳으로 한다(현장 배경이 너무 많음). 사건 10개·변형 24개 → 11개·26개 |
+| 2027-01-01 | PRD·guide-add-case·art-prompts | 사용자 요청으로 살인이 아닌 사건 3개(`animal-clinic`, `dawn-bakery`, `photo-studio`, 변형 2개씩)를 추가. 살인이 아닌 일을 나타내는 `crime` 항목을 새로 만듦. 사건 11개·변형 26개 → 14개·32개 |

@@ -9,6 +9,7 @@ import { loadScenarioFile } from '../src/scenarios.js';
 import { judgeQuestion } from '../src/engine/judgeQuestion.js';
 
 const IDS = [
+  'animal-clinic', 'dawn-bakery', 'photo-studio',
   'cafe-after-hours', 'corner-store', 'hotel-lobby', 'last-encore', 'last-subway', 'museum-after-close',
   'night-laundry', 'night-train', 'old-bookshop', 'rooftop-greenhouse', 'small-post-office',
 ];
@@ -23,6 +24,7 @@ for (const id of IDS) {
   const scenario = loadScenarioFile(fileURLToPath(new URL(`../scenarios/${id}.json`, import.meta.url)));
   // 용의자 이름은 서버가 펼친 시나리오에 없어서 원본 파일에서 읽는다
   const file = JSON.parse(readFileSync(new URL(`../scenarios/${id}.json`, import.meta.url), 'utf8'));
+  const what = file.crime ? '이 일' : '죽음';
   for (const v of scenario.variants) {
     // 등장인물이 따로 있는 변형은 그 사람들로 검사한다
     const people = file.variants.find((x) => x.id === v.variantId).people ?? file.people;
@@ -42,7 +44,7 @@ for (const id of IDS) {
         const pairs = names.flatMap((name) => [
           [`${name}은 이 사건과 관련이 있나요?`, `${name}은 이 사건과 관련이 없나요?`],
           [`${name}은 이 사건과 관련이 있나요?`, `${name}은 이 사건과 관련 없는 사람인가요?`],
-          [`${name}이 죽음에 관련이 있냐?`, `${name}이 죽음에 관련이 없냐?`],
+          [`${name}이 ${what}에 관련이 있냐?`, `${name}이 ${what}에 관련이 없냐?`],
           [`${name}은 관련이 있나요?`, `${name}은 관련이 없나요?`],
           [`${name}은 이 사건과 관계가 있습니까?`, `${name}은 이 사건과 무관한가요?`],
           [`${name}은 범인인가요?`, `${name}은 범인이 아니죠?`],
@@ -77,9 +79,9 @@ for (const id of IDS) {
       test('두 사람을 묶어 물은 답과 따로 물은 답이 맞는다', () => {
         const [x, y, z] = names;
         for (const [p, q] of [[x, y], [y, z], [x, z]]) {
-          const each = [p, q].map((n) => judgeQuestion(v, `${n}이 죽음에 관련이 있냐?`).answer);
-          const both = judgeQuestion(v, `${p}과 ${q}이 죽음에 관련이 있냐?`).answer;
-          const none = judgeQuestion(v, `${p}과 ${q}이 죽음에 관련이 없냐?`).answer;
+          const each = [p, q].map((n) => judgeQuestion(v, `${n}이 ${what}에 관련이 있냐?`).answer);
+          const both = judgeQuestion(v, `${p}과 ${q}이 ${what}에 관련이 있냐?`).answer;
+          const none = judgeQuestion(v, `${p}과 ${q}이 ${what}에 관련이 없냐?`).answer;
           if (each.every((n) => n === 'no')) assert.deepEqual([both, none], ['no', 'yes'], `${p}, ${q}`);
           else assert.deepEqual([both, none], ['partial', 'partial'], `${p}, ${q}`);
         }

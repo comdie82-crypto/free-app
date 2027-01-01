@@ -18,15 +18,15 @@ import { allCards } from '../scripts/build-case-art.mjs';
 const FRONT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'front');
 const raw = (id) => JSON.parse(readFileSync(join(SCENARIO_DIR, `${id}.json`), 'utf8'));
 const all = loadAllScenarios();
-const NEW_CASES = ['corner-store', 'old-bookshop', 'last-subway', 'last-encore', 'rooftop-greenhouse', 'night-laundry', 'small-post-office', 'hotel-lobby'];
+const NEW_CASES = ['animal-clinic', 'corner-store', 'dawn-bakery', 'photo-studio', 'old-bookshop', 'last-subway', 'last-encore', 'rooftop-greenhouse', 'night-laundry', 'small-post-office', 'hotel-lobby'];
 
 describe('실제 사건 파일', () => {
-  test('사건 11개, 사건마다 변형 2개 이상, 모두 26개', () => {
+  test('사건 14개, 사건마다 변형 2개 이상, 모두 32개', () => {
     assert.equal(all.size, readdirSync(SCENARIO_DIR).filter((f) => f.endsWith('.json')).length);
-    assert.equal(all.size, 11);
+    assert.equal(all.size, 14);
     for (const id of NEW_CASES) assert.ok(all.has(id), id);
     for (const s of all.values()) assert.ok(s.variants.length >= 2, s.id);
-    assert.equal([...all.values()].reduce((n, s) => n + s.variants.length, 0), 26);
+    assert.equal([...all.values()].reduce((n, s) => n + s.variants.length, 0), 32);
   });
 
   for (const s of all.values()) {
@@ -42,7 +42,8 @@ describe('실제 사건 파일', () => {
     test(`${s.id}: 최종 질문은 피해자 이름을 1번에만 쓰고 말을 인용하지 않는다`, () => {
       for (const v of s.variants) {
         const { culprit, ...rest } = v.finalQuestions;
-        const victim = culprit.match(/^(\S+)[을를] 죽인 사람은/)?.[1];
+        // 살인이 아닌 사건은 없어지거나 망가진 것을 1번에만 쓴다 (예: 요리 공책을 훔친 사람은)
+        const victim = culprit.match(raw(s.id).crime ? /^(.+)[을를] \S+ 사람은/ : /^(\S+)[을를] 죽인 사람은/)?.[1];
         assert.ok(victim, culprit);
         for (const q of Object.values(rest)) {
           assert.ok(!/[“”"]/.test(q), q);
@@ -60,7 +61,7 @@ describe('실제 사건 파일', () => {
       for (const v of file.variants) {
         const compiled = variantOf(s, v.id);
         for (const p of v.people ?? file.people) {
-          assert.equal(judgeQuestion(compiled, `${p.name} 씨가 죽였나요?`).answer, p.id === v.culprit ? 'yes' : 'no', `${v.id} ${p.name}`);
+          assert.equal(judgeQuestion(compiled, `${p.name} 씨가 ${file.crime?.past ?? '죽였'}나요?`).answer, p.id === v.culprit ? 'yes' : 'no', `${v.id} ${p.name}`);
         }
       }
     });

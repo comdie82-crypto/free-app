@@ -41,6 +41,24 @@ const DID = '었았했렸쳤썼졌겼꿨뒀놨냈췄껐섰됐뺐봤줬갔왔샀�
 const doer = (p) => p.aliases.flatMap((a) => ['이', '가', '은', '는', '인', '도', '맞', '씨가', '씨는'].map((x) => a + x));
 const withs = (p) => p.aliases.flatMap((a) => ['과', '와', '랑', '이랑', '하고'].map((x) => a + x));
 
+/**
+ * 살인이 아닌 사건 (사건 파일의 crime). 예: { "noun": "도난", "deeds": ["훔쳤", "훔친"], "past": "훔쳤" }
+ * noun 사건을 부르는 말, deeds 범인이 한 일을 묻는 말, past '누가 ○○나요?'에 넣을 말.
+ * 아무도 죽지 않았으므로 죽음을 묻는 말에는 늘 '아니요'라고 답한다.
+ */
+const DEATH = ['살인', '타살', '살해', '죽였', '죽인', '죽이', '죽었', '죽은', '죽음', '숨졌', '숨진', '숨지', '사망', '시신', '시체', '자살'];
+const KILL = new Set(['살인', '타살', '살해', '죽였', '죽인', '죽이', '숨지게']);
+const HAPPENED = ['일부러', '고의', '누가', '계획'];
+const crimeWords = (crime) => (crime
+  ? {
+    crime: [...CRIME.filter((w) => !KILL.has(w)), ...crime.deeds, ...DEATH],
+    murder: [...MURDER.filter((w) => !KILL.has(w)), ...crime.deeds, crime.noun, ...HAPPENED],
+    cases: [...CASE.filter((w) => !DEATH.includes(w)), crime.noun, '이일'],
+    together: ['범행', '범인', ...crime.deeds],
+    death: [{ all: [DEATH], answer: 'no' }],
+  }
+  : { crime: CRIME, murder: MURDER, cases: CASE, together: ['죽였', '죽인', '살해', '범행', '범인'], death: [] });
+
 const uniq = (list) => [...new Set(list)];
 const wordsOf = (cond) => (cond.all ? cond.all.flat() : cond.any);
 const toFinal = (cond) => (cond.all ? { type: 'allGroups', groups: cond.all } : { type: 'any', keywords: cond.any });
@@ -53,19 +71,20 @@ export function peopleOf(shared, variant) {
 }
 
 /** 간단 양식 → answerRules */
-export function buildAnswerRules(people, v) {
+export function buildAnswerRules(people, v, crime) {
+  const W = crimeWords(crime);
   const culprit = people.find((p) => p.id === v.culprit);
   const others = people.filter((p) => p.id !== v.culprit);
   const extra = v.answers ?? {};
   const yesFacts = uniq([
     ...wordsOf(v.motive), ...wordsOf(v.method), ...wordsOf(v.cover), ...v.proof.any, ...(extra.yes ?? []),
   ]);
-  const yes = uniq([...yesFacts, ...MURDER, ...STAGED, ...culprit.aliases]);
+  const yes = uniq([...yesFacts, ...W.murder, ...STAGED, ...culprit.aliases]);
   const partial = extra.partial ?? ['관련', '관계'];
   const norm = yesFacts.map(normalize);
   // 이 변형에서 사실인 말은 공통 '아니요' 목록에서 뺀다 (예: 약을 탄 변형에서 '약을'). 사고·자살 같은 말은 늘 '아니요'
   const lexicon = [
-    ...NOT_MURDER,
+    ...(crime ? NOT_MURDER.filter((w) => !norm.some((y) => y.includes(normalize(w)))) : NOT_MURDER),
     ...METHODS.filter((w) => {
       const n = normalize(w);
       return !norm.some((y) => y.includes(n) || n.includes(y));
@@ -82,6 +101,7 @@ export function buildAnswerRules(people, v) {
   const named = (c) => c.all.some((group) => group.some((w) => allNames.some((n) => w === n || (n.length > 2 && w.includes(n)))));
 
   const combos = [
+    ...W.death,
     ...(extra.combos ?? []).filter(named),
     // 물건만 보고 답하기 전에 '누가 했는지'를 먼저 본다. 범인이 한 일을 다른 용의자가 했느냐고 물으면 '아니요'
     ...others.map((p) => ({ all: [doer(culprit), withs(p), deeds, DID], answer: 'partial' })),
@@ -89,18 +109,18 @@ export function buildAnswerRules(people, v) {
     { all: [doer(culprit), wordsOf(v.cover), DID], answer: 'yes' },
     ...others.map((p) => ({ all: [doer(p), deeds, DID], answer: 'no' })),
     ...(extra.combos ?? []).filter((c) => !named(c)),
-    { all: [['둘이', '두사람', '두명', '공범', '같이', '함께'], ['죽였', '죽인', '살해', '범행', '범인']], answer: 'no' },
+    { all: [['둘이', '두사람', '두명', '공범', '같이', '함께'], W.together], answer: 'no' },
     ...others.map((p) => ({ all: [culprit.aliases, p.aliases], answer: 'partial' })),
-    ...others.map((p) => ({ all: [p.aliases, CRIME], answer: 'no' })),
-    { all: [culprit.aliases, CRIME], answer: 'yes' },
+    ...others.map((p) => ({ all: [p.aliases, W.crime], answer: 'no' })),
+    { all: [culprit.aliases, W.crime], answer: 'yes' },
     ...others.map((p) => ({ all: [p.aliases, NIGHT, MET], answer: 'no' })),
     { all: [culprit.aliases, MET], answer: 'yes' },
-    ...others.map((p) => ({ all: [p.aliases, CASE, RELATED], answer: 'no' })),
-    { all: [culprit.aliases, CASE, RELATED], answer: 'yes' },
+    ...others.map((p) => ({ all: [p.aliases, W.cases, RELATED], answer: 'no' })),
+    { all: [culprit.aliases, W.cases, RELATED], answer: 'yes' },
     ...others.map((p) => ({ all: [p.aliases, INVOLVED], answer: 'no' })),
     { all: [culprit.aliases, INVOLVED], answer: 'yes' },
     { all: [[...ACCIDENT, '자살', '지병', '자연사'], STAGED], answer: 'yes' },
-    { all: [[...ACCIDENT, '자살', '지병', '자연사'], ['아니라', '아니고'], [...MURDER, ...CRIME]], answer: 'yes' },
+    { all: [[...ACCIDENT, '자살', '지병', '자연사'], ['아니라', '아니고'], [...W.murder, ...W.crime]], answer: 'yes' },
     ...(guarded.length ? [{ all: [guarded], answer: 'yes' }] : []),
   ];
   // 사람 이름과 단서 물건 이름. 이것만 걸리고 모르는 말이 남은 질문에는 '예'·'아니요'로 답하지 않는다
@@ -159,7 +179,7 @@ export function compileVariant(shared, v) {
     id: shared.id,
     variantId: v.id,
     closeups: buildCloseups(shared, v),
-    answerRules: buildAnswerRules(people, v),
+    answerRules: buildAnswerRules(people, v, shared.crime),
     ...buildLevels(v),
     final: {
       // culpritWords: 이름·직업 말고 관계로 부르는 말(예: '수아 아빠'). 최종 추리에서만 쓴다
@@ -189,6 +209,13 @@ export function modelAnswer(shared, v) {
 
 const isText = (x) => typeof x === 'string' && x.trim() !== '';
 const isWords = (x) => Array.isArray(x) && x.length > 0 && x.every((w) => typeof w === 'string' && normalize(w) !== '');
+
+/** crime 항목의 형식 검사 */
+export function checkCrime(crime) {
+  if (crime === undefined) return [];
+  if (!isText(crime?.noun) || !isText(crime?.past) || !isWords(crime?.deeds)) return ['crime: noun, past, deeds가 있어야 합니다'];
+  return Object.keys(crime).filter((k) => !['noun', 'past', 'deeds'].includes(k)).map((k) => `crime.${k}: 알 수 없는 항목입니다`);
+}
 
 /** 간단 양식의 형식 검사. 통과해야 compileVariant를 부를 수 있다 */
 export function checkCompactShape(shared, v) {
@@ -263,7 +290,10 @@ export function checkVariantLogic(shared, list) {
       }
       if (want === 'no' && judgeFinal(s, { culprit: person.name }).items.culprit.met) e.push(`${p}: ${person.name}도 범인으로 판정됩니다`);
     }
-    for (const [q, want] of [['사고로 죽었나요?', 'no'], ['누군가 사고처럼 꾸몄나요?', 'yes'], ['살인 사건인가요?', 'yes']]) {
+    const basics = shared.crime
+      ? [['그냥 사고인가요?', 'no'], ['누군가 일부러 한 일인가요?', 'yes'], ['살인 사건인가요?', 'no'], ['누가 죽었나요?', 'no'], [`누군가 ${shared.crime.past}나요?`, 'yes']]
+      : [['사고로 죽었나요?', 'no'], ['누군가 사고처럼 꾸몄나요?', 'yes'], ['살인 사건인가요?', 'yes']];
+    for (const [q, want] of basics) {
       const got = judgeQuestion(s, q).answer;
       if (got !== want) e.push(`${p}: "${q}" → ${got} (기대 ${want})`);
     }
