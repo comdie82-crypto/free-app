@@ -17,13 +17,13 @@ const MURDER = ['살인', '타살', '살해', '죽였', '죽인', '범행', '범
 const STAGED = ['꾸민', '꾸며', '꾸몄', '꾸밈', '위장', '조작', '연출', '처럼보이', '것처럼'];
 const ACCIDENT = ['사고', '실수', '넘어져', '넘어졌', '넘어진', '미끄러', '헛디', '실족'];
 const NOT_MURDER = [
-  ...ACCIDENT, '자살', '스스로', '극단적', '자연사', '지병', '병으로', '심장마비',
+  ...ACCIDENT, '자살', '스스로', '극단적', '자연사', '과로사', '지병', '병으로', '심장마비',
   '강도가', '강도의', '강도짓', '도둑이들', '외부인', '침입', '낯선사람', '모르는사람', '혼자', '홀로',
   '애인', '연인', '불륜', '치정', '삼각관계', '공범', '귀신', '유령',
 ];
 /** 흔히 묻는 범행 방법. 그 변형의 방법이 아니면 '아니요' */
 const METHODS = [
-  '칼로', '칼에', '찔려', '찔렸', '찔러', '총으로', '총에', '총상', '목졸', '목을졸', '질식', '숨을막',
+  '칼로', '칼에', '독탄', '독을탔', '독탔', '독묻', '독발', '찔려', '찔렸', '찔러', '총으로', '총에', '총상', '목졸', '목을졸', '질식', '숨을막',
   '독살', '독극물', '독약', '독을', '수면제', '약을', '둔기', '흉기', '때려', '때렸', '내리쳤', '맞아',
   '밀쳤', '밀었', '떠밀', '감전', '가스', '일산화탄소', '불을', '익사', '얼려', '동사',
 ];
@@ -71,7 +71,7 @@ export function peopleOf(shared, variant) {
 }
 
 /** 간단 양식 → answerRules */
-export function buildAnswerRules(people, v, crime) {
+export function buildAnswerRules(people, v, crime, siblings = []) {
   const W = crimeWords(crime);
   const culprit = people.find((p) => p.id === v.culprit);
   const others = people.filter((p) => p.id !== v.culprit);
@@ -126,7 +126,19 @@ export function buildAnswerRules(people, v, crime) {
   // 사람 이름과 단서 물건 이름. 이것만 걸리고 모르는 말이 남은 질문에는 '예'·'아니요'로 답하지 않는다
   const objects = (extra.combos ?? []).filter((c) => c.all[1]?.includes('단서')).flatMap((c) => c.all[0]);
   const weak = uniq([...culprit.aliases, ...otherNames, ...v.proof.any, ...objects]);
-  return { combos, no, partial, yes, weak };
+  // 공통 질문(commonQuestions.js)에서 쓰는 사람 이름과 계획 여부
+  const names = { culprit: culprit.aliases, others: otherNames, planned: yes.includes('계획') && !(extra.no ?? []).includes('계획') };
+  // 같은 그림의 다른 이야기에서만 사실인 말. 방법·이유를 묻는데 이 말뿐이면 '아니요' (judgeQuestion ④)
+  const known = [...yes, ...partial, ...(extra.combos ?? []).filter((c) => c.answer !== 'no').flatMap((c) => c.all.flat())].map(normalize);
+  const foreign = uniq(siblings.filter((o) => o.id !== v.id && isCompact(o)).flatMap((o) => [...wordsOf(o.motive), ...wordsOf(o.method), ...o.proof.any]))
+    .filter((w) => { const n = normalize(w); return n.length > 1 && !known.some((k) => k.includes(n) || n.includes(k)); });
+  // 다른 이야기에서 '예'인 말의 짝. 이 이야기의 사람이나 '예'인 말이 섞인 짝은 쓰지 않는다
+  const mineToo = (w) => { const n = normalize(w); return known.some((k) => k === n || (n.length > 1 && k.length > 1 && (k.includes(n) || n.includes(k)))); };
+  const foreignPairs = siblings.filter((o) => o.id !== v.id && isCompact(o)).flatMap((o) => o.answers?.combos ?? [])
+    .filter((c) => c.answer === 'yes' && c.all.length > 1 && !c.all[1].includes('단서'))
+    .map((c) => c.all.map((g) => g.filter((w) => normalize(w).length > 1)))
+    .filter((groups) => groups.every((g) => g.length > 0) && groups.some((g) => !g.some(mineToo)));
+  return { combos, no, partial, yes, weak, names, foreign, foreignPairs };
 }
 
 /** 간단 양식의 힌트 문장 → hints·strongHints·difficulties */
@@ -179,7 +191,7 @@ export function compileVariant(shared, v) {
     id: shared.id,
     variantId: v.id,
     closeups: buildCloseups(shared, v),
-    answerRules: buildAnswerRules(people, v, shared.crime),
+    answerRules: buildAnswerRules(people, v, shared.crime, shared.variants),
     ...buildLevels(v),
     final: {
       // culpritWords: 이름·직업 말고 관계로 부르는 말(예: '수아 아빠'). 최종 추리에서만 쓴다
