@@ -43,6 +43,9 @@ test('로그인 없이 한 판을 끝까지 하고, 진행 중에는 정답이 �
   }
   const asked = await call(g.auth, 'POST', `${g.path}/questions`, { question: '사람이 죽었나요?' });
   assert.deepEqual([asked.body.answer, asked.body.state.turn, asked.body.state.history.length], ['no', 1, 1]);
+  // 못 알아들은 질문은 턴도 기록도 쓰지 않는다 (R2, WU-24)
+  const lost = await call(g.auth, 'POST', `${g.path}/questions`, { question: '입장료는 얼마인가요?' });
+  assert.deepEqual([lost.status, lost.body.answer, lost.body.newHint, lost.body.state.turn, lost.body.state.history.length], [200, 'irrelevant', null, 1, 1]);
   const strong = await call(g.auth, 'POST', `${g.path}/strong-hints`);
   assert.deepEqual([strong.status, strong.body.state.strongHints.length], [200, 1]);
   assert.equal((await call(g.auth, 'POST', `${g.path}/finalize`)).body.phase, 'accusing');

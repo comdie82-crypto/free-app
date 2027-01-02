@@ -182,8 +182,9 @@ function bindEvents() {
     run($('#askBtn'), async () => {
       setHostLine('…', null);
       const res = await askQuestion(gameId, text);
-      question.value = '';
-      $('#counter').textContent = `0/${MAX_LEN}`;
+      // 못 알아들은 질문은 횟수를 쓰지 않았다. 쓴 글을 남겨 고쳐 물을 수 있게 한다 (R2)
+      if (res.answer !== 'irrelevant') question.value = '';
+      $('#counter').textContent = `${question.value.length}/${MAX_LEN}`;
       render(res.state);
       sayAnswer(res.answer, res.newHint ? [res.newHint] : []);
     });
@@ -506,11 +507,13 @@ function closeHost() {
 function sayAnswer(answer, newHints) {
   sound.play(ANSWER_LABEL[answer] ? answer : 'irrelevant');
   const hint = newHints[0];
+  const retry = answer === 'irrelevant';
   openHost({
     line: host.answerLine(answer),
     answer,
     extra: hint ? { intro: `${host.AUTO_HINT_INTRO} (힌트 ${hint.no}/${hintsTotal()})`, text: hint.text } : null,
-    closeAfter: state.phase === 'asking' ? (hint ? HOST_HINT_MS : HOST_ANSWER_MS) : 0,
+    form: retry, // 바로 다시 묻게 입력 칸을 열어 둔다
+    closeAfter: state.phase === 'asking' && !retry ? (hint ? HOST_HINT_MS : HOST_ANSWER_MS) : 0,
   });
   if (hint) setTimeout(() => sound.play('hint'), 450);
   if (state.phase === 'accusing') afterOutOfQuestions(hint ? HOST_HINT_MS : 2600);

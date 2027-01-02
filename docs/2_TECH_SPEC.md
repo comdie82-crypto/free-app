@@ -173,6 +173,7 @@ Supabase CLI 3.7부터 `supabase init`은 `config.toml` 대신 `config.jsonc`(JS
 ### 6.3 동시 요청 처리
 - 질문 처리 시 `UPDATE games SET turn = turn + 1 ... WHERE id = $1 AND user_id = $2 AND phase = 'asking' AND turn = $3`처럼 **현재 턴을 조건으로** 올린다. 바뀐 행이 없으면 409. 질문을 두 번 빨리 보내도 턴이 건너뛰지 않는다.
 - `(game_id, turn)` 유니크 제약이 한 번 더 막는다.
+- 답이 `irrelevant`(못 알아들음)이면 DB에 쓰지 않고 지금 상태를 그대로 돌려준다. 턴·힌트·기록이 바뀌지 않는다 (R2, WU-24).
 
 ## 7. 백엔드 API
 

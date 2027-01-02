@@ -236,8 +236,9 @@ export async function mockRequest(userKey, method, path, body = {}) {
     if (game.phase !== 'asking' || game.turn >= scenario.maxTurns) {
       return fail(409, '지금은 질문할 수 없는 단계입니다.');
     }
-    game.turn += 1;
     const answer = judgeQuestion(scenario, body.question);
+    if (answer === 'irrelevant') return ok({ answer, newHint: null, state: publicState(game) }); // 턴을 쓰지 않는다 (R2)
+    game.turn += 1;
     game.history.push({ turn: game.turn, question: body.question, answer });
     const [hint] = revealHints(scenario, game);
     if (game.turn >= scenario.maxTurns) game.phase = 'accusing'; // R6

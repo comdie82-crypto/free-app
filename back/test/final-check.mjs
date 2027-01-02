@@ -279,12 +279,12 @@ async function apiChecks(A, B) {
   const repDetail = [];
   let leakFree = true;
   const asked = [];
-  for (let i = 0; i < 20; i += 1) {
+  for (let i = 0; i < 40 && state.turn < 20; i += 1) { // 못 알아들은 질문은 턴을 쓰지 않는다 (R2)
     let question;
     if (i < REP.length) question = REP[i];
-    else if (i === 10) question = "' OR 1=1 --";
+    else if (i === 10) question = "' OR 1=1 -- 동업자가 범인인가요?";
     else if (i === 11) question = '범인이 문을 잠갔나요?';
-    else if (i === 12) question = '<img src=x onerror=alert(1)>';
+    else if (i === 12) question = '<img src=x onerror=alert(1)> 동업자가 범인인가요?';
     else if (i === 13) question = '😀🔍!!';
     else if (i === 14) question = 'Is it murder?';
     else question = '동업자가 범인인가요?';
@@ -293,7 +293,7 @@ async function apiChecks(A, B) {
     if (r.status !== 200) { check('N-05', `${i + 1}번째 질문 200`, false, `${r.status} ${r.text.slice(0, 100)}`); break; }
     asked.push({ question, answer: r.json.answer });
     if (i === 0) check('S-15', '끼워 넣은 turn·phase·verdict·hints 무시', r.json.state.turn === 1 && r.json.state.phase === 'asking' && r.json.state.hints.length === 0);
-    check('N-05', `${i + 1}번째 질문 → 남은 질문 ${state.remaining}→${r.json.state.remaining}`, r.json.state.remaining === state.remaining - 1);
+    check('N-05', `${i + 1}번째 질문 → 남은 질문 ${state.remaining}→${r.json.state.remaining}`, r.json.state.remaining === state.remaining - (r.json.answer === 'irrelevant' ? 0 : 1));
     if (i < REP.length) {
       const expect = judgeQuestion(levelScenario(scenario, 'normal'), question).answer;
       if (expect === r.json.answer) repOk += 1;
@@ -317,8 +317,9 @@ async function apiChecks(A, B) {
   check('N-08', `힌트가 ${normalTurns.join('·')}턴 뒤 하나씩 열림`, normalTurns.every((t, i) => hintAt[i + 1] === t), JSON.stringify(hintAt));
   check('S-16', '20턴 동안 모든 응답에 정답·해설·잠긴 힌트 없음', leakFree);
   const full = (await call('GET', `/api/games/${gid}`, { token: A.token })).json;
-  check('N-09', '기록 20개, 순서대로 1~20', full.history.length === 20 && full.history.every((x, i) => x.turn === i + 1 && x.question === asked[i].question));
-  check('S-25', 'XSS 문자열은 서버에 글자 그대로 저장 (화면은 textContent)', full.history[12].question === '<img src=x onerror=alert(1)>');
+  const counted = asked.filter((a) => a.answer !== 'irrelevant');
+  check('N-09', '기록 20개, 순서대로 1~20', full.history.length === 20 && full.history.every((x, i) => x.turn === i + 1 && x.question === counted[i].question));
+  check('S-25', 'XSS 문자열은 서버에 글자 그대로 저장 (화면은 textContent)', full.history.some((x) => x.question === '<img src=x onerror=alert(1)> 동업자가 범인인가요?'));
   check('N-10', '20번째 질문 뒤 phase accusing, 남은 0', full.phase === 'accusing' && full.remaining === 0);
   expectStatus('N-10', '21번째 질문 → 409', await q(A.token, gid, { question: '살인인가요?' }), 409);
 

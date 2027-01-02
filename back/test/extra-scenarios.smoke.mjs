@@ -153,8 +153,9 @@ async function run() {
     const listMid = await call('GET', '/api/scenarios', { token });
     const row = listMid.json?.find((x) => x.id === id);
     check('목록에 진행 중인 판(이어하기)과 난이도', row?.inProgressGameId === gameId && row?.inProgressDifficulty === 'normal');
+    const counted = play.questions.filter(([, a]) => a !== 'irrelevant').length; // 못 알아들은 질문은 세지 않는다 (R2)
     const resumed = await call('GET', `/api/games/${gameId}`, { token });
-    check('이어하기 GET → 같은 판, 턴·기록 그대로', resumed.status === 200 && resumed.json.turn === play.questions.length && resumed.json.history.length === play.questions.length);
+    check('이어하기 GET → 같은 판, 턴·기록 그대로', resumed.status === 200 && resumed.json.turn === counted && resumed.json.history.length === counted);
     const again = await call('POST', '/api/games', { token, body: { scenarioId: id, difficulty: 'hard' } });
     check('같은 사건 다시 시작 → 진행 중인 판(200, 노멀 그대로)', again.status === 200 && again.json.id === gameId && again.json.difficulty === 'normal');
 

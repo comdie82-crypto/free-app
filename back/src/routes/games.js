@@ -150,9 +150,16 @@ export function gamesRouter({ scenarios, db }) {
       throw conflict('지금은 질문할 수 없는 단계입니다.');
     }
 
+    const { answer, matched } = judgeQuestion(scenario, text);
+    if (answer === 'irrelevant') {
+      // 못 알아들은 질문은 턴을 쓰지 않고 기록에도 남기지 않는다 (R2, WU-24)
+      // 키워드 보강용 기록 (WU-02 메모 P1). 질문 글만 남기고 사용자 정보는 남기지 않는다
+      console.info(`[irrelevant] ${scenario.id}: ${JSON.stringify(text)}`);
+      return res.json({ answer, newHint: null, state: await stateOf(userId, scenario, game) });
+    }
+
     const fromTurn = game.turn;
     const toTurn = fromTurn + 1;
-    const { answer, matched } = judgeQuestion(scenario, text);
     const before = new Set(game.revealed_hints ?? []);
     const revealedHints = hintsToReveal(scenario, toTurn);
 
@@ -173,13 +180,8 @@ export function gamesRouter({ scenarios, db }) {
       throw err;
     }
 
-    if (answer === 'irrelevant') {
-      // 키워드 보강용 기록 (WU-02 메모 P1). 질문 글만 남기고 사용자 정보는 남기지 않는다
-      console.info(`[irrelevant] ${scenario.id}: ${JSON.stringify(text)}`);
-    }
-
     const newHint = openHints(scenario, revealedHints.filter((no) => !before.has(no)))[0] ?? null;
-    res.json({ answer, newHint, state: await stateOf(userId, scenario, updated) });
+    return res.json({ answer, newHint, state: await stateOf(userId, scenario, updated) });
   });
 
   // POST /api/games/:id/strong-hints — 강한 힌트 1개 (R13). 본문은 읽지 않는다

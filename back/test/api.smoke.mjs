@@ -274,14 +274,14 @@ async function run() {
     r1.json.state.hints.length === 0 && r1.json.newHint === null && !('verdict' in r1.json.state));
   check('응답 모양 { answer, newHint, state }', Object.keys(r1.json).sort().join() === 'answer,newHint,state');
   check('⑤ 1턴 응답에 정답·키워드·잠긴 힌트 없음', leaksDuringGame(r1.json, r1.json.state).length === 0, leaksDuringGame(r1.json, r1.json.state).join(', '));
-  const r2 = await q(A.token, gameId, { question: "' OR 1=1 --" });
+  const r2 = await q(A.token, gameId, { question: "' OR 1=1 -- 동업자가 범인인가요?" });
   check('SQL 주입 문자열은 일반 질문 (S-27)', r2.status === 200 && r2.json.state.turn === 2);
 
   // ③ 같은 턴 동시 질문
   section('③ 같은 턴 동시 질문 (6.3)');
   for (let round = 1; round <= 3; round += 1) {
     const before = (await call('GET', `/api/games/${gameId}`, { token: A.token })).json.turn;
-    const rs = await Promise.all([1, 2].map((i) => q(A.token, gameId, { question: `동시 질문 ${round}-${i} 물인가요?` })));
+    const rs = await Promise.all([1, 2].map((i) => q(A.token, gameId, { question: `동업자가 범인인가요?${'?'.repeat(round * 2 + i)}` })));
     const after = (await call('GET', `/api/games/${gameId}`, { token: A.token })).json;
     const codes = rs.map((r) => r.status).sort();
     rs.filter((r) => r.status >= 400).forEach((r) => errorResponses.push({ label: '동시 질문 409', r }));
@@ -289,6 +289,12 @@ async function run() {
       codes.join() === '200,409' && after.turn === before + 1 && after.history.length === before + 1,
       `코드 ${codes.join()}, 턴 ${after.turn}, 기록 ${after.history.length}`);
   }
+
+  // 못 알아들은 질문은 턴을 쓰지 않는다 (R2, WU-24)
+  const t0 = (await call('GET', `/api/games/${gameId}`, { token: A.token })).json;
+  const lost = await q(A.token, gameId, { question: '입장료는 얼마인가요?' });
+  check('못 알아들은 질문 → 턴·기록 그대로', lost.status === 200 && lost.json.answer === 'irrelevant' && lost.json.newHint === null &&
+    lost.json.state.turn === t0.turn && lost.json.state.history.length === t0.history.length);
 
   // 20턴까지 + 힌트
   section('② 20턴 소진 뒤 질문');
